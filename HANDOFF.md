@@ -1,6 +1,6 @@
 # HANDOFF — start here (new Claude Code session)
 
-> Last updated 2026-11-24 (evening), after real sign-in, push notifications and the pitch deck went live.
+> Last updated 2026-11-24 (late evening), after the academic deliverables (research paper, abstract, technical poster). App code unchanged since `9fe6a65`.
 > Read this, then `AGENTS.md`, `CLAUDE.md`, `NOTES.md` (decision log) and the newest files in `docs/changes/`. Update this file at the end of each session.
 
 ## Where we are
@@ -14,6 +14,14 @@
   - **Push:** VAPID subscriptions saved per device (`lib/actions/push.ts`, `lib/push/send.ts`, `public/sw.js` push + click handlers). UI: "Phone notifications" switch in Profile and "Remind me" on the assignment sheet (`components/pwa/usePush.ts`, `PushToggle.tsx`). Permission only after a tap; iPhone shows the "Add to Home Screen" hint.
   - PWA: manifest, icons, offline page, service worker (registered in production only).
 - **Checks at last merge:** typecheck, lint, 55 vitest tests, `next build` pass; Playwright at 390 px locally and on the live site, no errors.
+
+## Academic deliverables (this session)
+- **Team DevZ:** Adarsh Pathade, Aashi Sajjan, Aashi Bindal, Farhin Khan. The user said **no guide name** on the poster/abstract. College name and logo are still unknown.
+- **Research paper:** `docs/academic/paper/Weave-Research-Paper.pdf` (6 pages, IEEE two-column, A4) from `weave-paper.html`. Re-render: `node docs/academic/paper/render.cjs docs/academic/paper/weave-paper.html docs/academic/paper/Weave-Research-Paper.pdf`. It describes the full system incl. planned parts; Table V marks each module Implemented / In progress / Designed. **Yellow placeholders** = author block still says [Student Name]/[College]/[email] (update to the 4 names above), and all evaluation results (Lighthouse, k6, SUS study, tutor test set). Never fill them with made-up numbers. References are real but written from memory; check page numbers before final submission.
+- **Abstract:** `docs/academic/paper/Weave-Abstract.pdf` (1 page, ~330 words, no placeholders) from `weave-abstract.html`. Shorten if the teacher gives a word limit.
+- **Poster (technical v2, teacher's request):** `docs/academic/poster/Weave-Poster-A1.pdf` (A1 landscape, light background, **no black footer bar**, 4 columns, 14 sections: architecture, ER, sign-in sequence, PWA/push, progress code, RAG params marked planned, testing). Re-render: `node docs/academic/poster/render-poster.cjs` (needs internet for Google Fonts + qrcode-generator from cdnjs). Screenshots come from `public/deck/img/`.
+- The user also got a reusable poster prompt for a friend (text only, in the chat). A **separate session** ran a version of it in this repo: `docs/academic/poster-technical/` + `docs/changes/2026-11-24-technical-poster.md` (team "Bro X Code"). That's not ours and isn't committed; ask the user before deleting or committing it.
+- Sheet entries given to the user: description, domains (EdTech, Web Dev, PWA, AI/RAG), category "Web Application (Mobile-first PWA)", front/back-end stacks, GitHub + sigma-sepia links.
 
 ## Data and secrets
 - **Neon** project `proud-sky-40049407` (Singapore). Schema in `lib/db/schema/` (incl. `push_subscriptions`, `push_log`). Seed: `npm run db:seed` (idempotent): 44 subjects, 1,100 **drafted** topics, 270 students, demo student data.
@@ -35,7 +43,9 @@
 - Local dev weirdness (Turbopack panic, "module factory is not available", instant-validation errors) usually means a stale cache: stop the server, `rm -rf .next`, restart.
 
 ## Open items / next steps
-1. **Review and merge b3** (teammate) when her PR arrives.
+0. **Academic:** get the college name/logo and emails if needed, then fill in the paper's author block. Run Lighthouse + k6 (we can do these) and help the user run the SUS survey, then fill in the paper's results.
+1. **Review and merge b3:** her PR is up, **#17 `feat/b3-push-reminders`** (not reviewed yet).
+1b. PR **#19** (`docs/handoff-2026-11-24-evening`: handoff + academic files) is open for the user to merge.
 2. **Schedule the reminder cron** after b3: add a Vercel Schedule (or `crons`) calling `/api/cron/push-reminders` with `Authorization: Bearer $CRON_SECRET`, e.g. every hour. This isn't in b3's `files_allowed`, so it's our task.
 3. **Real-device tests (user):** sign in with a real student email (code arrives?), install the PWA on a phone and turn on Phone notifications, then trigger a test push.
 4. **Rich-text editor** (Tiptap) needs the user's OK for a new dependency.
