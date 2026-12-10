@@ -1,0 +1,1556 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team progress — Weave</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Tokens copied from app/globals.css and public/deck/index.html (light paper theme) */
+:root {
+  --c-bg: #ECECE8;
+  --c-app: #F4F4F1;
+  --c-surface: #FFFFFF;
+  --c-ink: #0B0B0C;
+  --c-muted: #6E6E73;
+  --c-line: #D8D8D3;
+  --c-night: #0B0B0C;
+  --c-on-night: #F4F4F1;
+  --c-night-line: #2C2C30;
+  --c-lime: #62E04E;
+  --c-on-lime: #0B0B0C;
+  --c-accent: #6D6AF4;
+  --c-on-accent: #FFFFFF;
+  --c-late: #FFB21E;
+  --c-missing: #FF4F3A;
+  --c-on-status: #0B0B0C;
+
+  --font-sans: "Urbanist", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --r-xs: 8px;
+  --r-sm: 14px;
+  --r-md: 22px;
+  --r-pill: 999px;
+
+  --d-fast: 140ms;
+  --d-base: 260ms;
+  --e-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--c-app);
+  color: var(--c-ink);
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--c-app);
+  color: var(--c-ink);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, p, ul, ol, dl, dt, dd, pre {
+  margin: 0;
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+a {
+  color: inherit;
+}
+
+button, input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 3px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 18px;
+}
+
+.mono-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 12px;
+  z-index: 50;
+  padding: 10px 16px;
+  border-radius: var(--r-pill);
+  background: var(--c-ink);
+  color: var(--c-app);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  left: 16px;
+}
+
+/* Header */
+.site-header {
+  border-bottom: 1px solid var(--c-line);
+  padding: 20px 0 28px;
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.wordmark {
+  font-size: 1.5rem;
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.hero {
+  padding: 28px 0 24px;
+}
+
+.hero h1 {
+  margin-top: 10px;
+  font-size: clamp(2.4rem, 7vw, 4.4rem);
+  font-weight: 900;
+  line-height: 0.94;
+  letter-spacing: -0.04em;
+}
+
+.hero-sub {
+  margin-top: 14px;
+  max-width: 62ch;
+  font-size: 1.0625rem;
+  color: var(--c-muted);
+}
+
+.meta-strip {
+  display: grid;
+  grid-template-columns: 1fr;
+  border-top: 1px solid var(--c-line);
+  border-bottom: 1px solid var(--c-line);
+}
+
+.meta-cell {
+  padding: 12px 0;
+  border-top: 1px solid var(--c-line);
+  min-width: 0;
+}
+
+.meta-cell:first-child {
+  border-top: 0;
+}
+
+.meta-val {
+  margin-top: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.inline-link {
+  text-decoration: underline;
+  text-decoration-color: var(--c-line);
+  text-underline-offset: 4px;
+  transition: text-decoration-color var(--d-fast) var(--e-out), color var(--d-fast) var(--e-out);
+}
+
+.inline-link:hover {
+  text-decoration-color: var(--c-ink);
+}
+
+.code-chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--c-line);
+  background: var(--c-surface);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--c-ink);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  background: transparent;
+  color: var(--c-ink);
+  transition: background var(--d-fast) var(--e-out), transform var(--d-fast) var(--e-out);
+}
+
+.btn:hover {
+  background: var(--c-surface);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-lime {
+  background: var(--c-lime);
+  border-color: var(--c-lime);
+  color: var(--c-on-lime);
+}
+
+.btn-lime:hover {
+  background: var(--c-lime);
+}
+
+.btn-ghost {
+  border-color: var(--c-line);
+}
+
+.btn-sm {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 0.82rem;
+}
+
+.jump-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.jump-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--c-line);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--c-muted);
+  transition: border-color var(--d-fast) var(--e-out), color var(--d-fast) var(--e-out), background var(--d-fast) var(--e-out);
+}
+
+.jump-nav a:hover {
+  border-color: var(--c-ink);
+  color: var(--c-ink);
+  background: var(--c-surface);
+}
+
+/* Sections */
+main {
+  padding-bottom: 64px;
+}
+
+.section {
+  padding: 44px 0;
+  border-bottom: 1px solid var(--c-line);
+  scroll-margin-top: 16px;
+}
+
+.section:last-child {
+  border-bottom: 0;
+}
+
+.section-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.section-head h2 {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+.section-lead {
+  max-width: 64ch;
+  color: var(--c-muted);
+  font-size: 0.96875rem;
+}
+
+/* Status pills (shape + text label, never colour alone) */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--c-line);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: var(--c-surface);
+  color: var(--c-ink);
+}
+
+.status-pill::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+}
+
+.status-done {
+  background: var(--c-lime);
+  border-color: var(--c-lime);
+  color: var(--c-on-lime);
+}
+
+.status-done::before {
+  border-radius: 50%;
+  background: var(--c-on-lime);
+}
+
+.status-in_progress {
+  background: var(--c-late);
+  border-color: var(--c-late);
+  color: var(--c-on-status);
+}
+
+.status-in_progress::before {
+  border-radius: 1px;
+  background: var(--c-on-status);
+}
+
+.status-next {
+  background: var(--c-surface);
+  border-color: var(--c-ink);
+  color: var(--c-ink);
+}
+
+.status-next::before {
+  border-radius: 50%;
+  border: 1.5px solid var(--c-ink);
+  background: transparent;
+}
+
+.status-later {
+  background: transparent;
+  border-style: dashed;
+  border-color: var(--c-muted);
+  color: var(--c-muted);
+}
+
+.status-later::before {
+  transform: rotate(45deg);
+  border: 1.5px solid var(--c-muted);
+  background: transparent;
+}
+
+/* At a glance */
+.glance-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  padding: 16px 0;
+  border-top: 1px solid var(--c-line);
+  border-bottom: 1px solid var(--c-line);
+}
+
+.count-text {
+  font-size: clamp(1.2rem, 3vw, 1.65rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.checks-note {
+  margin-top: 12px;
+  font-size: 0.9rem;
+  color: var(--c-muted);
+}
+
+.areas-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.area-group {
+  border-top: 2px solid var(--c-ink);
+  padding-top: 14px;
+  min-width: 0;
+}
+
+.area-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.area-list {
+  list-style: none;
+  padding: 0;
+}
+
+.area-list li {
+  padding: 10px 0;
+  border-top: 1px solid var(--c-line);
+}
+
+.area-list b {
+  display: block;
+  font-size: 0.96875rem;
+  font-weight: 700;
+}
+
+.area-list span {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.875rem;
+  color: var(--c-muted);
+}
+
+/* Team */
+.team-list {
+  border-top: 1px solid var(--c-line);
+}
+
+.team-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.team-name {
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.team-role {
+  color: var(--c-muted);
+  font-size: 0.9375rem;
+}
+
+.team-access {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.gh-handle {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+
+/* Backend work */
+.backend-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px;
+}
+
+.owner-block {
+  border-top: 2px solid var(--c-ink);
+  padding-top: 16px;
+  min-width: 0;
+}
+
+.owner-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 12px;
+}
+
+.owner-head h3 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.owner-counts {
+  margin-top: 4px;
+}
+
+.task-list {
+  list-style: none;
+  padding: 0;
+}
+
+.task-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-top: 1px solid var(--c-line);
+}
+
+.task-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  min-width: 0;
+}
+
+/* How it works */
+.explainers {
+  border-top: 1px solid var(--c-line);
+}
+
+.explainer-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.explainer-left {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.explainer-left h3 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.file-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.file-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--c-line);
+  background: var(--c-surface);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: border-color var(--d-fast) var(--e-out);
+}
+
+.file-pill:hover {
+  border-color: var(--c-ink);
+}
+
+.explainer-body {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.explainer-body p {
+  font-size: 0.96875rem;
+  color: var(--c-ink);
+}
+
+.formula-box {
+  margin-top: 4px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--c-lime);
+  background: var(--c-surface);
+  border-radius: 0 var(--r-xs) var(--r-xs) 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.55;
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+/* Code map */
+.codemap-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.search-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.search-wrap {
+  position: relative;
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.search-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  border: 1.5px solid var(--c-line);
+  background: var(--c-surface);
+  font-size: 0.9375rem;
+  transition: border-color var(--d-fast) var(--e-out);
+}
+
+.search-input:focus {
+  border-color: var(--c-ink);
+}
+
+.codemap-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.folder-list {
+  display: grid;
+  gap: 12px;
+}
+
+.folder-group {
+  border-top: 1px solid var(--c-line);
+}
+
+.folder-group:last-child {
+  border-bottom: 1px solid var(--c-line);
+}
+
+.folder-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 4px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.folder-summary::-webkit-details-marker {
+  display: none;
+}
+
+.folder-name-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.folder-caret {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-right: 1.75px solid var(--c-ink);
+  border-bottom: 1.75px solid var(--c-ink);
+  transform: rotate(-45deg);
+  transition: transform var(--d-fast) var(--e-out);
+  flex-shrink: 0;
+}
+
+.folder-group[open] .folder-caret {
+  transform: rotate(45deg);
+}
+
+.folder-name {
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.folder-count {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--c-muted);
+  white-space: nowrap;
+}
+
+.file-rows {
+  list-style: none;
+  padding: 0 0 8px;
+}
+
+.file-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px 20px;
+  padding: 9px 4px;
+  border-top: 1px solid var(--c-line);
+}
+
+.file-link {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--c-line);
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+  transition: text-decoration-color var(--d-fast) var(--e-out);
+}
+
+.file-link:hover {
+  text-decoration-color: var(--c-ink);
+}
+
+.file-desc {
+  font-size: 0.9rem;
+  color: var(--c-muted);
+  min-width: 0;
+}
+
+.empty-state {
+  padding: 28px 0;
+  border-top: 1px solid var(--c-line);
+  border-bottom: 1px solid var(--c-line);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.empty-state strong {
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+/* Start here */
+.start-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px;
+}
+
+.steps-list {
+  list-style: none;
+  padding: 0;
+  border-top: 1px solid var(--c-line);
+}
+
+.step-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.step-tag {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+
+.step-body strong {
+  display: block;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.step-body p {
+  margin-top: 4px;
+  font-size: 0.9375rem;
+  color: var(--c-muted);
+}
+
+.cmd-box {
+  margin-top: 8px;
+  display: inline-block;
+  max-width: 100%;
+  padding: 6px 10px;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--c-line);
+  background: var(--c-surface);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.must-read {
+  border-top: 2px solid var(--c-ink);
+  padding-top: 16px;
+}
+
+.must-read h3 {
+  font-size: 1.125rem;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+
+.doc-links {
+  list-style: none;
+  padding: 0;
+}
+
+.doc-links li {
+  padding: 12px 0;
+  border-top: 1px solid var(--c-line);
+}
+
+.doc-links a {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--c-line);
+  text-underline-offset: 4px;
+}
+
+.doc-links a:hover {
+  text-decoration-color: var(--c-ink);
+}
+
+.doc-links p {
+  margin-top: 4px;
+  font-size: 0.875rem;
+  color: var(--c-muted);
+}
+
+/* Glossary */
+.glossary-list {
+  border-top: 1px solid var(--c-line);
+}
+
+.glossary-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px 24px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.glossary-row dt {
+  font-weight: 800;
+  font-size: 0.96875rem;
+}
+
+.glossary-row dd {
+  font-size: 0.9375rem;
+  color: var(--c-muted);
+}
+
+/* Error fallback */
+.data-error {
+  margin: 32px 0;
+  padding: 20px;
+  border: 1px solid var(--c-missing);
+  border-radius: var(--r-sm);
+  background: var(--c-surface);
+}
+
+/* Footer */
+.site-footer {
+  border-top: 1px solid var(--c-line);
+  padding: 24px 0 40px;
+  color: var(--c-muted);
+  font-size: 0.875rem;
+}
+
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+/* Tablet and desktop breakpoints */
+@media (min-width: 720px) {
+  .wrap {
+    padding: 0 32px;
+  }
+
+  .meta-strip {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .meta-cell {
+    padding: 14px 18px;
+    border-top: 0;
+    border-left: 1px solid var(--c-line);
+  }
+
+  .meta-cell:first-child {
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  .areas-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 28px 32px;
+  }
+
+  .team-row {
+    grid-template-columns: 200px 1fr auto;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .explainer-row {
+    grid-template-columns: 280px 1fr;
+    gap: 28px;
+  }
+
+  .file-row {
+    grid-template-columns: minmax(260px, 380px) 1fr;
+    align-items: baseline;
+  }
+
+  .step-row {
+    grid-template-columns: 110px 1fr;
+    gap: 16px;
+  }
+
+  .glossary-row {
+    grid-template-columns: 220px 1fr;
+    align-items: baseline;
+  }
+}
+
+@media (min-width: 1024px) {
+  .areas-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+  }
+
+  .backend-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .start-grid {
+    grid-template-columns: 1.5fr 1fr;
+    gap: 36px;
+    align-items: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+<header class="site-header" id="top">
+  <div class="wrap" id="header-root"></div>
+</header>
+
+<main class="wrap" id="main-content">
+  <div id="app-root"></div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner" id="footer-root"></div>
+</footer>
+
+<script src="./data.js"></script>
+<script>
+(function () {
+  var data = window.WEAVE_TEAM;
+  var headerRoot = document.getElementById("header-root");
+  var appRoot = document.getElementById("app-root");
+  var footerRoot = document.getElementById("footer-root");
+
+  if (!data || !data.meta) {
+    appRoot.innerHTML =
+      '<div class="data-error" role="alert"><strong>Could not load team data.</strong><p>Make sure <code>data.js</code> sits next to <code>index.html</code>.</p></div>';
+    return;
+  }
+
+  var REPO_BLOB_BASE = data.meta.repoBlobBase;
+
+  function esc(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function githubFileUrl(path) {
+    return (
+      REPO_BLOB_BASE +
+      "/" +
+      String(path)
+        .split("/")
+        .map(function (segment) {
+          return encodeURIComponent(segment);
+        })
+        .join("/")
+    );
+  }
+
+  function statusMeta(status) {
+    if (status === "done") return { label: "Done", cls: "status-done" };
+    if (status === "in_progress") return { label: "In progress", cls: "status-in_progress" };
+    if (status === "later") return { label: "Later", cls: "status-later" };
+    return { label: "Next", cls: "status-next" };
+  }
+
+  function renderStatusPill(status, customLabel) {
+    var meta = statusMeta(status);
+    return '<span class="status-pill ' + meta.cls + '">' + esc(customLabel || meta.label) + "</span>";
+  }
+
+  function renderHeader() {
+    var m = data.meta;
+    headerRoot.innerHTML =
+      '<div class="topbar">' +
+      '  <a class="wordmark" href="#top">' + esc(m.wordmark) + "</a>" +
+      '  <span class="mono-label">' + esc(m.department) + "</span>" +
+      "</div>" +
+      '<div class="hero">' +
+      '  <span class="mono-label">Team onboarding and status</span>' +
+      "  <h1>" + esc(m.pageTitle) + "</h1>" +
+      '  <p class="hero-sub">' + esc(m.subtitle) + "</p>" +
+      '  <div class="cta-row">' +
+      '    <a class="btn btn-lime" href="' + esc(m.liveUrl) + '" target="_blank" rel="noopener noreferrer">Open live app</a>' +
+      '    <a class="btn" href="' + esc(m.repoUrl) + '" target="_blank" rel="noopener noreferrer">GitHub repo</a>' +
+      '    <a class="btn btn-ghost" href="' + esc(m.deckUrl) + '" target="_blank" rel="noopener noreferrer">Pitch deck</a>' +
+      "  </div>" +
+      '  <nav class="jump-nav" aria-label="Page sections">' +
+      '    <a href="#at-a-glance">At a glance</a>' +
+      '    <a href="#team">Team</a>' +
+      '    <a href="#backend">Backend work</a>' +
+      '    <a href="#how-it-works">How it works</a>' +
+      '    <a href="#code-map">Code map</a>' +
+      '    <a href="#start-here">Start here</a>' +
+      '    <a href="#glossary">Glossary</a>' +
+      "  </nav>" +
+      "</div>" +
+      '<div class="meta-strip">' +
+      '  <div class="meta-cell">' +
+      '    <div class="mono-label">Last updated</div>' +
+      '    <div class="meta-val">' + esc(m.lastUpdated) + "</div>" +
+      "  </div>" +
+      '  <div class="meta-cell">' +
+      '    <div class="mono-label">Built from main</div>' +
+      '    <div class="meta-val"><a class="inline-link code-chip" href="' + esc(m.commitUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(m.commit) + "</a></div>" +
+      "  </div>" +
+      '  <div class="meta-cell">' +
+      '    <div class="mono-label">Demo login</div>' +
+      '    <div class="meta-val"><code class="code-chip">' + esc(m.demoEmail) + '</code><span class="mono-label">No code needed</span></div>' +
+      "  </div>" +
+      "</div>";
+  }
+
+  function renderAtAGlance() {
+    var counts = {};
+    data.areas.forEach(function (group) {
+      counts[group.key] = group.items.length;
+    });
+    var summaryParts = [
+      (counts.done || 0) + " done",
+      (counts.in_progress || 0) + " in progress",
+      (counts.next || 0) + " next",
+      (counts.later || 0) + " later"
+    ];
+
+    var groupsHtml = data.areas
+      .map(function (group) {
+        var itemsHtml = group.items
+          .map(function (item) {
+            return (
+              "<li>" +
+              "<b>" + esc(item.title) + "</b>" +
+              "<span>" + esc(item.note) + "</span>" +
+              "</li>"
+            );
+          })
+          .join("");
+        return (
+          '<div class="area-group">' +
+          '  <div class="area-group-head">' +
+          '    <span class="mono-label">' + esc(group.label) + " (" + group.items.length + ")</span>" +
+               renderStatusPill(group.key, group.label) +
+          "  </div>" +
+          '  <ul class="area-list">' + itemsHtml + "</ul>" +
+          "</div>"
+        );
+      })
+      .join("");
+
+    return (
+      '<section class="section" id="at-a-glance" aria-labelledby="h-glance">' +
+      '  <div class="section-head">' +
+      '    <span class="mono-label">Progress by area</span>' +
+      '    <h2 id="h-glance">At a glance</h2>' +
+      "  </div>" +
+      '  <div class="glance-summary">' +
+      '    <p class="count-text">' + esc(summaryParts.join(" · ")) + "</p>" +
+      "  </div>" +
+      '  <p class="checks-note">' + esc(data.meta.checksNote) + "</p>" +
+      '  <div class="areas-grid">' + groupsHtml + "</div>" +
+      "</section>"
+    );
+  }
+
+  function renderTeam() {
+    var rowsHtml = data.team
+      .map(function (member) {
+        var handleHtml = member.github
+          ? '<a class="inline-link gh-handle" href="' + esc(member.githubUrl) + '" target="_blank" rel="noopener noreferrer">@' + esc(member.github) + "</a>"
+          : '<span class="mono-label">GitHub pending</span>';
+        return (
+          '<div class="team-row">' +
+          '  <div class="team-name">' + esc(member.name) + "</div>" +
+          '  <div class="team-role">' + esc(member.role) + "</div>" +
+          '  <div class="team-access">' + handleHtml + renderStatusPill(member.stateKind, member.inviteState) + "</div>" +
+          "</div>"
+        );
+      })
+      .join("");
+
+    return (
+      '<section class="section" id="team" aria-labelledby="h-team">' +
+      '  <div class="section-head">' +
+      '    <span class="mono-label">Team DevZ</span>' +
+      '    <h2 id="h-team">Team</h2>' +
+      '    <p class="section-lead">Four teammates splitting frontend, review, push notifications, faculty tools, and admin data.</p>' +
+      "  </div>" +
+      '  <div class="team-list">' + rowsHtml + "</div>" +
+      "</section>"
+    );
+  }
+
+  function renderBackendOwners() {
+    var blocksHtml = data.backendOwners
+      .map(function (owner) {
+        var doneCount = 0;
+        var activeCount = 0;
+        var nextCount = 0;
+        owner.tasks.forEach(function (t) {
+          if (t.status === "done") doneCount += 1;
+          else if (t.status === "in_progress") activeCount += 1;
+          else nextCount += 1;
+        });
+        var ownerSummary = [
+          doneCount + " done",
+          activeCount + " in progress",
+          nextCount + " next"
+        ].join(" · ");
+
+        var tasksHtml = owner.tasks
+          .map(function (task) {
+            return (
+              '<li class="task-item">' +
+              '  <span class="task-title">' + esc(task.title) + "</span>" +
+                 renderStatusPill(task.status) +
+              "</li>"
+            );
+          })
+          .join("");
+
+        return (
+          '<article class="owner-block">' +
+          '  <div class="owner-head">' +
+          '    <span class="mono-label">' + esc(owner.area) + "</span>" +
+          "    <h3>" + esc(owner.name) + "</h3>" +
+          '    <span class="mono-label owner-counts">' + esc(ownerSummary) + "</span>" +
+          "  </div>" +
+          '  <ul class="task-list">' + tasksHtml + "</ul>" +
+          "</article>"
+        );
+      })
+      .join("");
+
+    return (
+      '<section class="section" id="backend" aria-labelledby="h-backend">' +
+      '  <div class="section-head">' +
+      '    <span class="mono-label">Backend ownership</span>' +
+      '    <h2 id="h-backend">Who does what</h2>' +
+      '    <p class="section-lead">Each backend teammate owns one clear slice of the server, database, and automation work.</p>' +
+      "  </div>" +
+      '  <div class="backend-grid">' + blocksHtml + "</div>" +
+      "</section>"
+    );
+  }
+
+  function renderHowItWorks() {
+    var itemsHtml = data.howItWorks
+      .map(function (topic) {
+        var linksHtml = topic.files
+          .map(function (file) {
+            return (
+              '<a class="file-pill" href="' +
+              esc(githubFileUrl(file)) +
+              '" target="_blank" rel="noopener noreferrer">' +
+              esc(file) +
+              "</a>"
+            );
+          })
+          .join("");
+        var sentencesHtml = topic.sentences
+          .map(function (sentence) {
+            return "<p>" + esc(sentence) + "</p>";
+          })
+          .join("");
+        var formulaHtml = topic.formula
+          ? '<pre class="formula-box">' + esc(topic.formula.join("\n")) + "</pre>"
+          : "";
+
+        return (
+          '<article class="explainer-row">' +
+          '  <div class="explainer-left">' +
+          "    <h3>" + esc(topic.title) + "</h3>" +
+          '    <div class="file-pills">' + linksHtml + "</div>" +
+          "  </div>" +
+          '  <div class="explainer-body">' + sentencesHtml + formulaHtml + "</div>" +
+          "</article>"
+        );
+      })
+      .join("");
+
+    return (
+      '<section class="section" id="how-it-works" aria-labelledby="h-how">' +
+      '  <div class="section-head">' +
+      '    <span class="mono-label">Architecture in plain words</span>' +
+      '    <h2 id="h-how">How it works</h2>' +
+      '    <p class="section-lead">Short walkthroughs of the core flows. Click any file pill to open the source on GitHub.</p>' +
+      "  </div>" +
+      '  <div class="explainers">' + itemsHtml + "</div>" +
+      "</section>"
+    );
+  }
+
+  function renderCodeMapShell() {
+    var totalFiles = 0;
+    data.codeMap.groups.forEach(function (g) {
+      totalFiles += g.files.length;
+    });
+
+    var groupsHtml = data.codeMap.groups
+      .map(function (group) {
+        var rowsHtml = group.files
+          .map(function (file, idx) {
+            return (
+              '<li class="file-row" data-group="' + esc(group.id) + '" data-idx="' + idx + '">' +
+              '  <a class="file-link" href="' +
+              esc(githubFileUrl(file.path)) +
+              '" target="_blank" rel="noopener noreferrer">' +
+              esc(file.path) +
+              "</a>" +
+              '  <span class="file-desc">' + esc(file.desc) + "</span>" +
+              "</li>"
+            );
+          })
+          .join("");
+
+        return (
+          '<details class="folder-group" data-group="' + esc(group.id) + '"' + (group.defaultOpen ? " open" : "") + ">" +
+          '  <summary class="folder-summary">' +
+          '    <span class="folder-name-wrap">' +
+          '      <span class="folder-caret" aria-hidden="true"></span>' +
+          '      <span class="folder-name">' + esc(group.name) + "</span>" +
+          "    </span>" +
+          '    <span class="folder-count" data-count-for="' + esc(group.id) + '">' + group.files.length + " files</span>" +
+          "  </summary>" +
+          '  <ul class="file-rows">' + rowsHtml + "</ul>" +
+          "</details>"
+        );
+      })
+      .join("");
+
+    return (
+      '<section class="section" id="code-map" aria-labelledby="h-codemap">' +
+      '  <div class="section-head">' +
+      '    <span class="mono-label">Every tracked file on main</span>' +
+      '    <h2 id="h-codemap">Code map</h2>' +
+      '    <p class="section-lead">Click any path to view it on GitHub. Filter by file path or plain-English description.</p>' +
+      "  </div>" +
+      '  <div class="codemap-controls">' +
+      '    <div class="search-row">' +
+      '      <div class="search-wrap">' +
+      '        <input id="code-search" class="search-input" type="search" placeholder="Search files or what they do (e.g. push, notes, schema)..." aria-label="Search files in code map" autocomplete="off">' +
+      "      </div>" +
+      '      <button type="button" id="toggle-all-btn" class="btn btn-ghost btn-sm">Expand all</button>' +
+      "    </div>" +
+      '    <div class="codemap-meta">' +
+      '      <span id="code-count" class="mono-label" aria-live="polite">' + totalFiles + " of " + totalFiles + " files</span>" +
+      "    </div>" +
+      "  </div>" +
+      '  <div id="folder-list" class="folder-list">' + groupsHtml + "</div>" +
+      '  <div id="code-empty" class="empty-state" role="status" aria-live="polite" hidden>' +
+      "    <strong>No files match</strong>" +
+      '    <p class="section-lead" id="code-empty-detail">Try another keyword or clear the search box.</p>' +
+      '    <button type="button" id="clear-search-btn" class="btn btn-sm">Show all files</button>' +
+      "  </div>" +
+      "</section>"
+    );
+  }
+
+  function renderStartHere() {
+    var stepsHtml = data.startHere.steps
+      .map(function (step) {
+        var cmdHtml = step.code ? '<code class="cmd-box">' + esc(step.code) + "</code>" : "";
+        return (
+          '<li class="step-row">' +
+          '  <span class="step-tag">' + esc(step.tag) + "</span>" +
+          '  <div class="step-body">' +
+          "    <strong>" + esc(step.title) + "</strong>" +
+          "    <p>" + esc(step.text) + "</p>" +
+               cmdHtml +
+          "  </div>" +
+          "</li>"
+        );
+      })
+      .join("");
+
+    var docsHtml = data.startHere.mustRead
+      .map(function (doc) {
+        return (
+          "<li>" +
+          '  <a href="' + esc(githubFileUrl(doc.path)) + '" target="_blank" rel="noopener noreferrer">' + esc(doc.label) + "</a>" +
+          "  <p>" + esc(doc.note) + "</p>" +
+          "</li>"
+        );
+      })
+      .join("");
+
+    return (
+      '<section class="section" id="start-here" aria-labelledby="h-start">' +
+      '  <div class="section-head">' +
+      '    <span class="mono-label">For new teammates</span>' +
+      '    <h2 id="h-start">Start here</h2>' +
+      '    <p class="section-lead">Get the app running locally, pick up your branch, and read the two core guides first.</p>' +
+      "  </div>" +
+      '  <div class="start-grid">' +
+      '    <ol class="steps-list">' + stepsHtml + "</ol>" +
+      '    <aside class="must-read">' +
+      "      <h3>Read before editing</h3>" +
+      '      <ul class="doc-links">' + docsHtml + "</ul>" +
+      "    </aside>" +
+      "  </div>" +
+      "</section>"
+    );
+  }
+
+  function renderGlossary() {
+    var rowsHtml = data.glossary
+      .map(function (item) {
+        return (
+          '<div class="glossary-row">' +
+          "  <dt>" + esc(item.term) + "</dt>" +
+          "  <dd>" + esc(item.meaning) + "</dd>" +
+          "</div>"
+        );
+      })
+      .join("");
+
+    return (
+      '<section class="section" id="glossary" aria-labelledby="h-glossary">' +
+      '  <div class="section-head">' +
+      '    <span class="mono-label">Terms used in Weave</span>' +
+      '    <h2 id="h-glossary">Glossary</h2>' +
+      "  </div>" +
+      '  <dl class="glossary-list">' + rowsHtml + "</dl>" +
+      "</section>"
+    );
+  }
+
+  function renderFooter() {
+    footerRoot.innerHTML =
+      "<span>Weave · Team DevZ · Last updated " + esc(data.meta.lastUpdated) + " at " + esc(data.meta.commit) + "</span>" +
+      '<span>To update this page, edit <code>public/team/data.js</code> · <a class="inline-link" href="#top">Back to top</a></span>';
+  }
+
+  renderHeader();
+  appRoot.innerHTML =
+    renderAtAGlance() +
+    renderTeam() +
+    renderBackendOwners() +
+    renderHowItWorks() +
+    renderCodeMapShell() +
+    renderStartHere() +
+    renderGlossary();
+  renderFooter();
+
+  /* Code map search & expand/collapse wiring */
+  var searchInput = document.getElementById("code-search");
+  var countEl = document.getElementById("code-count");
+  var emptyEl = document.getElementById("code-empty");
+  var emptyDetailEl = document.getElementById("code-empty-detail");
+  var clearBtn = document.getElementById("clear-search-btn");
+  var toggleAllBtn = document.getElementById("toggle-all-btn");
+  var folderEls = Array.prototype.slice.call(document.querySelectorAll(".folder-group"));
+
+  var groupMetaById = {};
+  var totalFileCount = 0;
+  data.codeMap.groups.forEach(function (g) {
+    totalFileCount += g.files.length;
+    groupMetaById[g.id] = g;
+  });
+
+  function updateToggleAllLabel() {
+    var visibleFolders = folderEls.filter(function (el) {
+      return !el.hidden;
+    });
+    var allOpen = visibleFolders.length > 0 && visibleFolders.every(function (el) {
+      return el.open;
+    });
+    toggleAllBtn.textContent = allOpen ? "Collapse all" : "Expand all";
+  }
+
+  function applySearch() {
+    var raw = searchInput.value.trim();
+    var needle = raw.toLowerCase();
+    var totalMatched = 0;
+
+    folderEls.forEach(function (detailsEl) {
+      var groupId = detailsEl.getAttribute("data-group");
+      var group = groupMetaById[groupId];
+      var rows = detailsEl.querySelectorAll(".file-row");
+      var countBadge = detailsEl.querySelector('[data-count-for="' + groupId + '"]');
+      var groupMatched = 0;
+
+      for (var i = 0; i < rows.length; i += 1) {
+        var row = rows[i];
+        var file = group.files[i];
+        var hit =
+          !needle ||
+          file.path.toLowerCase().indexOf(needle) !== -1 ||
+          file.desc.toLowerCase().indexOf(needle) !== -1;
+        row.hidden = !hit;
+        if (hit) groupMatched += 1;
+      }
+
+      totalMatched += groupMatched;
+
+      if (needle) {
+        detailsEl.hidden = groupMatched === 0;
+        if (groupMatched > 0) {
+          detailsEl.open = true;
+        }
+        countBadge.textContent = groupMatched + " / " + group.files.length;
+      } else {
+        detailsEl.hidden = false;
+        detailsEl.open = !!group.defaultOpen;
+        countBadge.textContent = group.files.length + " files";
+      }
+    });
+
+    countEl.textContent = totalMatched + " of " + totalFileCount + " files";
+    emptyEl.hidden = totalMatched > 0;
+    if (totalMatched === 0) {
+      emptyDetailEl.textContent = 'No paths or descriptions match "' + raw + '".';
+    }
+    updateToggleAllLabel();
+  }
+
+  searchInput.addEventListener("input", applySearch);
+
+  clearBtn.addEventListener("click", function () {
+    searchInput.value = "";
+    applySearch();
+    searchInput.focus();
+  });
+
+  toggleAllBtn.addEventListener("click", function () {
+    var visibleFolders = folderEls.filter(function (el) {
+      return !el.hidden;
+    });
+    var shouldOpen = !visibleFolders.every(function (el) {
+      return el.open;
+    });
+    visibleFolders.forEach(function (el) {
+      el.open = shouldOpen;
+    });
+    updateToggleAllLabel();
+  });
+
+  folderEls.forEach(function (el) {
+    el.addEventListener("toggle", updateToggleAllLabel);
+  });
+
+  updateToggleAllLabel();
+})();
+</script>
+</body>
+</html>
