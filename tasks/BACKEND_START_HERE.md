@@ -1,22 +1,27 @@
 # Backend tasks: start here
 
-These tasks are for a teammate working in **Antigravity IDE** with **Gemini 3.8 Flash**.
-Do them **one at a time, in order**. Start the next one only after the PR for the last one is merged.
+Backend tasks for the team, done in **Antigravity IDE** with Gemini. This version is **Semester 5 (RGPV), mock data**.
+Each person does **their own tasks one at a time, in order**: start the next one only after your last PR is merged.
+Progress page: https://weave-sigma-sepia.vercel.app/team/index.html
 
-| # | Task file | What it does |
-|---|---|---|
-| 1 | `tasks/b1-real-signin.md` | Real sign-in: a code sent by email (Neon Auth), only for students on the list |
-| 2 | `tasks/b2-push-backend.md` | Save a phone's push subscription, send a push, show it in the service worker |
-| 3 | `tasks/b3-push-reminders.md` | Deadline reminders (2 days / same day) and helpers for "new assignment" and "status marked" pushes |
+| Who | # | Task file | What it does |
+|---|---|---|---|
+| Aashi Bindal | b1 ✅ | `tasks/b1-real-signin.md` | Real sign-in with an email code |
+| Aashi Bindal | b2 ✅ | `tasks/b2-push-backend.md` | Push subscriptions and sender |
+| Aashi Bindal | b3 | `tasks/b3-push-reminders.md` | Deadline reminders and "new assignment" / "status marked" pushes (PR #17) |
+| Aashi Sajjan | f1 | `tasks/f1-faculty-signin.md` | Demo faculty sign-in and who teaches what |
+| Aashi Sajjan | f2 | `tasks/f2-faculty-assignments.md` | Create assignments, mark students, class progress (after f1 and b3) |
+| Farhin Khan | s1 | `tasks/s1-sem5-syllabus.md` | Official RGPV Sem 5 units and topics |
+| Farhin Khan | s2 | `tasks/s2-sem5-pyqs.md` | Sem 5 previous year questions, tagged by unit (after s1) |
 
 ---
 
 ## Before you start (the only things you do by hand)
 
 1. Get the env file from Adarsh **privately** (WhatsApp/DM). Put it in the folder you will open in
-   Antigravity (as `.env.local`) or in **Downloads** (as `teammate.env.local`). Never share it,
+   Antigravity (as `.env.local`) or in **Downloads** (keep the name Adarsh sent, e.g. `farhin.env.local`). Never share it,
    never put it in the repo or a PR.
-   It points to **`dev-teammate`**, your own copy of the database. You can't break the live app with it.
+   It points to **your own copy of the database** (a Neon branch). You can't break the live app with it.
 2. Make an empty folder, e.g. `D:\code`, and open it in Antigravity.
 3. Paste the prompt below into the agent. The agent installs the tools, logs in to GitHub, downloads
    the code, does the task and opens the pull request. When it asks, you only:
@@ -35,8 +40,8 @@ Copy everything inside the box. For task 2 and task 3, change the two lines mark
 You are working on "Weave", a Next.js + Neon Postgres project on GitHub:
 https://github.com/adarzhpathade/weave
 
-My task file is: tasks/b1-real-signin.md        <-- CHANGE (b2-push-backend.md, b3-push-reminders.md)
-My branch name is: feat/b1-real-signin          <-- CHANGE (feat/b2-push-backend, feat/b3-push-reminders)
+My task file is: tasks/f1-faculty-signin.md     <-- CHANGE to your task file from the table
+My branch name is: feat/f1-faculty-signin       <-- CHANGE to the "branch:" line at the top of your task file
 
 Do these steps in order. Run terminal commands yourself. Stop and ask me only where a step says "ASK ME".
 
@@ -74,8 +79,8 @@ STEP 3 - Get the code
 STEP 4 - Secrets
 - The project needs the file "weave\.env.local". If it is not there yet, look for my env file in
   this order and COPY the first one you find to "weave\.env.local" (do not open or print it):
-  1. the folder Antigravity is open in (the parent of "weave"): ".env.local" or "teammate.env.local"
-  2. "$HOME\Downloads\teammate.env.local"
+  1. the folder Antigravity is open in (the parent of "weave"): ".env.local" or any "*.env.local" file
+  2. "$HOME\Downloads\*.env.local" (the file Adarsh sent)
   Example: Copy-Item "..\.env.local" ".env.local"
   If none exists, ASK ME where it is.
 - Check it is ignored by git: git check-ignore .env.local  (must print ".env.local").
@@ -134,5 +139,6 @@ STEP 9 - Commit, push and open the pull request
 - Teammate database: Neon branch `dev-teammate` (`br-super-dew-biuw2s7o`, project `proud-sky-40049407`),
   copied from production data on 2026-11-24, with its own Neon Auth. Her env file has its own
   session/cookie/cron secrets and empty VAPID keys. Delete the branch when the backend tasks are done.
+- Teammate branches (project `proud-sky-40049407`): `dev-teammate` (Aashi Bindal), `dev-aashi-sajjan` (`br-dark-hat-biepsdpd`), `dev-farhin` (`br-patient-surf-bio4n349`), created 2026-12-10 with their own `neondb_owner` passwords. Env files are kept outside the repo in `../weave-share/`.
 - Email OTP is built into Neon Auth (checked 2026-11-24). Before real students use it, set a real
   email provider on the production branch (the shared sender is for development only).
