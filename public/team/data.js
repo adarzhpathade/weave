@@ -108,10 +108,10 @@ window.WEAVE_TEAM = {
     {
       name: "Aashi Sajjan",
       role: "Backend · faculty tools",
-      github: null,
-      githubUrl: null,
-      inviteState: "Invite pending (username needed)",
-      stateKind: "next"
+      github: "aashi421",
+      githubUrl: "https://github.com/aashi421",
+      inviteState: "Invite sent (accept it on GitHub)",
+      stateKind: "in_progress"
     },
     {
       name: "Farhin Khan",
