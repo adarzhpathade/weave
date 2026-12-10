@@ -2,11 +2,16 @@
  * Weave — Team progress data
  * --------------------------
  * How to update this file (this is the ONLY file you need to edit for content updates):
- * 1. Update `meta.lastUpdated`, `meta.commit`, and `meta.commitUrl` when main advances.
+ * 1. Update `meta.lastUpdated`, `meta.commit`, `meta.commitUrl`, and `meta.deadline`
+ *    ({ date: "YYYY-MM-DD", label: "..." }) when main advances or the deadline changes.
  * 2. Add, move, or update items in `areas` ("done", "in_progress", "next", "later") —
- *    the summary counts at the top of the page are computed automatically.
- * 3. Update teammate status or GitHub handles in `team` and `backendOwners`.
- * 4. Add, remove, or edit file entries in `codeMap.groups` (use exact repo-relative paths;
+ *    the summary counts and overall % at the top of the page are computed automatically.
+ * 3. Update teammate status or GitHub handles in `team`, and update `backendOwners` tasks.
+ *    Each task has: `id`, `title`, `status` ("done" | "in_progress" | "next"), `desc`,
+ *    `file` (repo-relative path or null), `due` ("YYYY-MM-DD" or null), `after` (text or null).
+ *    Per-member % is computed automatically from each owner's tasks.
+ * 4. Update `instructions` (steps and rules) if the teammate workflow changes.
+ * 5. Add, remove, or edit file entries in `codeMap.groups` (use exact repo-relative paths;
  *    GitHub links are built automatically with encodeURIComponent per path segment).
  */
 window.WEAVE_TEAM = {
@@ -15,12 +20,16 @@ window.WEAVE_TEAM = {
     wordmark: "weave.",
     pageTitle: "Team progress",
     subtitle:
-      "Where Weave stands, how each part works, and what every file in the repo does.",
+      "Where Weave stands, how each part works, and what every file in the repo does. This version: Semester 5 (RGPV), mock data.",
     department: "Team DevZ · CSIT Department",
     lastUpdated: "10 Dec 2026",
     branch: "main",
-    commit: "9fe6a65",
-    commitUrl: "https://github.com/adarzhpathade/weave/commit/9fe6a65",
+    commit: "7bc4a55",
+    commitUrl: "https://github.com/adarzhpathade/weave/commit/7bc4a55",
+    deadline: {
+      date: "2026-12-11",
+      label: "Fri 11 Dec 2026"
+    },
     repoUrl: "https://github.com/adarzhpathade/weave",
     repoBlobBase: "https://github.com/adarzhpathade/weave/blob/main",
     liveUrl: "https://weave-sigma-sepia.vercel.app",
@@ -58,18 +67,19 @@ window.WEAVE_TEAM = {
       key: "next",
       label: "Next",
       items: [
-        { title: "Semester switcher", note: "Visual only in the menu today; backend switch next" },
         { title: "Onboarding confirm", note: "Confirm your department list details on first sign-in" },
         { title: "Install button in Profile", note: "Guided install action inside Profile settings" },
         { title: "Faculty panel", note: "Assignments, offline submission marking, aggregated class progress" },
-        { title: "Admin import", note: "CSV import for student list, syllabus, and semester plans" },
-        { title: "Materials", note: "Faculty uploads to Neon object storage and student view" }
+        { title: "Sem 5 syllabus and PYQs", note: "Farhin: s1 official syllabus, s2 previous year questions" }
       ]
     },
     {
       key: "later",
-      label: "Later (Phase 4)",
+      label: "Later",
       items: [
+        { title: "Other semesters and switcher", note: "This version is Sem 5 only; the switcher is visual today" },
+        { title: "Admin import", note: "CSV import of real student list and syllabus (mock data for now)" },
+        { title: "Materials", note: "Faculty uploads to Neon object storage and student view" },
         { title: "AI tutor", note: "Answers from your notes and faculty material with citations" },
         { title: "Quizzes", note: "Practice quizzes per unit/topic feeding into the formula" },
         { title: "Advanced graph", note: "React Flow interactive layout on top of the tree" },
@@ -105,7 +115,7 @@ window.WEAVE_TEAM = {
     },
     {
       name: "Farhin Khan",
-      role: "Backend · admin and data",
+      role: "Backend · syllabus and PYQs",
       github: null,
       githubUrl: null,
       inviteState: "Invite pending (username needed)",
@@ -118,35 +128,158 @@ window.WEAVE_TEAM = {
       name: "Aashi Bindal",
       area: "Push and notifications",
       tasks: [
-        { title: "b1 real sign-in", status: "done" },
-        { title: "b2 push subscriptions and sender", status: "done" },
-        { title: "b3 deadline reminders, new-assignment and status-marked pushes (PR #17)", status: "in_progress" },
-        { title: "Reminder cron schedule", status: "next" },
-        { title: "Teacher announcements into the bell panel", status: "next" }
+        {
+          id: "b1",
+          title: "b1 Real sign-in",
+          status: "done",
+          desc: "Email code sign-in with Neon Auth; only students on the list get in.",
+          file: "tasks/b1-real-signin.md",
+          due: null,
+          after: null
+        },
+        {
+          id: "b2",
+          title: "b2 Push backend",
+          status: "done",
+          desc: "Saves each phone's push subscription and sends pushes; removes expired ones.",
+          file: "tasks/b2-push-backend.md",
+          due: null,
+          after: null
+        },
+        {
+          id: "b3",
+          title: "b3 Deadline reminders",
+          status: "in_progress",
+          desc: "Pushes 2 days before and on the due day, plus helpers for 'new assignment' and 'status marked'. PR #17 is open: fix review comments and get it merged.",
+          file: "tasks/b3-push-reminders.md",
+          due: "2026-12-11",
+          after: null
+        },
+        {
+          id: "announcements",
+          title: "Announcements in the bell",
+          status: "next",
+          desc: "Teacher announcements show in the bell panel (task file coming).",
+          file: null,
+          due: null,
+          after: "b3 is merged"
+        }
       ]
     },
     {
       name: "Aashi Sajjan",
       area: "Faculty tools",
       tasks: [
-        { title: "Faculty role and server guards", status: "next" },
-        { title: "Create and edit assignments", status: "next" },
-        { title: "Mark each student Submitted / Late / Not submitted with marks and remark", status: "next" },
-        { title: "Class progress, aggregated only", status: "next" }
+        {
+          id: "f1",
+          title: "f1 Faculty sign-in",
+          status: "next",
+          desc: "Demo teacher login (demo.faculty@weave.test), mock teachers for Sem 5, and a record of who teaches which subject in which division.",
+          file: "tasks/f1-faculty-signin.md",
+          due: "2026-12-11",
+          after: null
+        },
+        {
+          id: "f2",
+          title: "f2 Assignments and marking",
+          status: "next",
+          desc: "Teachers create, edit and delete assignments, mark each student Submitted / Late / Not submitted, and see class progress as totals only.",
+          file: "tasks/f2-faculty-assignments.md",
+          due: null,
+          after: "f1 and b3 are merged"
+        }
       ]
     },
     {
       name: "Farhin Khan",
-      area: "Admin and data",
+      area: "Syllabus and PYQs (Sem 5, RGPV)",
       tasks: [
-        { title: "CSV import of student list, syllabus, and semester plan", status: "next" },
-        { title: "Move divisions to next semester", status: "next" },
-        { title: "Material uploads to Neon object storage", status: "next" },
-        { title: "Semester switch backend", status: "next" },
-        { title: "Onboarding confirm your details step", status: "next" }
+        {
+          id: "s1",
+          title: "s1 Official Sem 5 syllabus",
+          status: "next",
+          desc: "Copy the official RGPV units and topics for all 8 Sem 5 subjects from the RGPV PDF into the seed data.",
+          file: "tasks/s1-sem5-syllabus.md",
+          due: "2026-12-11",
+          after: null
+        },
+        {
+          id: "s2",
+          title: "s2 Previous year questions",
+          status: "next",
+          desc: "Questions from the last 5 RGPV exams for each Sem 5 subject, each tagged to its unit, plus the table and queries.",
+          file: "tasks/s2-sem5-pyqs.md",
+          due: null,
+          after: "s1 is merged"
+        }
       ]
     }
   ],
+
+  instructions: {
+    steps: [
+      {
+        parts: [
+          "Accept the GitHub invite from adarzhpathade (check your email or ",
+          { url: "https://github.com/notifications", label: "github.com/notifications" },
+          "). Aashi Bindal already has access."
+        ]
+      },
+      {
+        parts: [
+          "Get your env file from Adarsh ",
+          { bold: "privately" },
+          " (never in the group). Save it in Downloads. Never share or commit it. It points to your own copy of the database, so you can't break the live app."
+        ]
+      },
+      {
+        parts: [
+          "Open Antigravity in an empty folder (e.g. ",
+          { code: "D:\\code" },
+          ")."
+        ]
+      },
+      {
+        parts: [
+          "Open ",
+          { file: "tasks/BACKEND_START_HERE.md" },
+          ", copy the prompt, change the two lines: your task file and your branch name (the ",
+          { code: "branch:" },
+          " line at the top of your task file)."
+        ]
+      },
+      {
+        parts: [
+          "Paste it into the Antigravity agent. It installs tools, gets the code, does the task and opens a pull request. You only click \"Yes\" on install pop-ups and log in to GitHub when it asks."
+        ]
+      },
+      {
+        parts: [
+          "Sign in to the app on your computer with ",
+          { code: "demo.student@weave.test" },
+          " (no code) to check your work."
+        ]
+      },
+      {
+        parts: [
+          "When the PR is open, send the link in the group. ",
+          { bold: "Don't merge it" },
+          ": Adarsh reviews and merges."
+        ]
+      },
+      {
+        parts: [
+          "Stuck for more than 30 minutes? Message Adarsh with a screenshot of the error."
+        ]
+      }
+    ],
+    rules: [
+      { parts: ["One task at a time"] },
+      { parts: ["Only change files your task allows"] },
+      { parts: ["Never commit ", { code: ".env.local" }] },
+      { parts: ["No made-up data (syllabus and PYQs must come from real RGPV papers)"] }
+    ]
+  },
 
   howItWorks: [
     {

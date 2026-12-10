@@ -195,6 +195,54 @@ button {
   font-weight: 700;
 }
 
+.deadline-strip {
+  margin-top: 16px;
+  padding: 14px 18px;
+  border-radius: var(--r-sm);
+  background: var(--c-night);
+  color: var(--c-on-night);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.deadline-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.deadline-kicker {
+  color: var(--c-line);
+}
+
+.deadline-label strong {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.deadline-countdown {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: var(--c-late);
+  color: var(--c-on-status);
+  white-space: nowrap;
+}
+
+.deadline-countdown.is-passed {
+  background: var(--c-missing);
+  color: var(--c-on-status);
+}
+
 .inline-link {
   text-decoration: underline;
   text-decoration-color: var(--c-line);
@@ -409,18 +457,63 @@ main {
 /* At a glance */
 .glance-summary {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 18px;
-  padding: 16px 0;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 0;
   border-top: 1px solid var(--c-line);
   border-bottom: 1px solid var(--c-line);
 }
 
+.glance-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px 20px;
+}
+
+.pct-big {
+  font-size: clamp(2.25rem, 6vw, 3.25rem);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+
+.glance-counts-col {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
 .count-text {
-  font-size: clamp(1.2rem, 3vw, 1.65rem);
+  font-size: clamp(1.1rem, 2.5vw, 1.45rem);
   font-weight: 800;
   letter-spacing: -0.025em;
+}
+
+.pct-rule {
+  font-size: 0.8125rem;
+  color: var(--c-muted);
+}
+
+.progress-track {
+  width: 100%;
+  height: 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--c-line);
+  background: var(--c-bg);
+  overflow: hidden;
+}
+
+.progress-track-sm {
+  height: 7px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--c-lime);
+  border-radius: var(--r-pill);
+  transition: width var(--d-base) var(--e-out);
 }
 
 .checks-note {
@@ -527,7 +620,7 @@ main {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding-bottom: 12px;
+  padding-bottom: 14px;
 }
 
 .owner-head h3 {
@@ -536,8 +629,29 @@ main {
   letter-spacing: -0.02em;
 }
 
+.owner-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.owner-progress-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+}
+
+.owner-pct {
+  font-size: 1.35rem;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
 .owner-counts {
-  margin-top: 4px;
+  margin-top: 0;
 }
 
 .task-list {
@@ -547,17 +661,100 @@ main {
 
 .task-item {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 11px 0;
+  flex-direction: column;
+  gap: 6px;
+  padding: 13px 0;
   border-top: 1px solid var(--c-line);
 }
 
+.task-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
 .task-title {
+  font-size: 0.96875rem;
+  font-weight: 700;
+  min-width: 0;
+}
+
+.task-desc {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--c-muted);
+}
+
+.task-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.task-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
+.task-due {
+  background: var(--c-surface);
+  border: 1px solid var(--c-ink);
+  color: var(--c-ink);
+}
+
+.task-after {
+  background: transparent;
+  border: 1px dashed var(--c-muted);
+  color: var(--c-muted);
+}
+
+/* Instructions */
+.inst-list {
+  list-style: none;
+  padding: 0;
+  border-top: 1px solid var(--c-line);
+}
+
+.inst-row {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--c-line);
+  align-items: baseline;
+}
+
+.inst-num {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--c-muted);
+}
+
+.inst-text {
+  font-size: 0.96875rem;
+  line-height: 1.55;
+  min-width: 0;
+}
+
+.rules-list {
+  list-style: none;
+  padding: 0;
+}
+
+.rules-list li {
+  padding: 10px 0;
+  border-top: 1px solid var(--c-line);
   font-size: 0.9375rem;
   font-weight: 600;
-  min-width: 0;
 }
 
 /* How it works */
@@ -952,6 +1149,13 @@ main {
     padding-left: 0;
   }
 
+  .deadline-strip {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
   .areas-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 28px 32px;
@@ -1079,8 +1283,100 @@ main {
     return '<span class="status-pill ' + meta.cls + '">' + esc(customLabel || meta.label) + "</span>";
   }
 
+  function computePercentFromCounts(done, inProgress, next) {
+    var total = done + inProgress + next;
+    if (total === 0) return 0;
+    return Math.round(((done + inProgress * 0.5) / total) * 100);
+  }
+
+  function formatShortDue(dateStr) {
+    var deadline = data.meta.deadline;
+    if (deadline && deadline.date === dateStr && deadline.label) {
+      return deadline.label.replace(/\s+\d{4}$/, "");
+    }
+    var parts = String(dateStr || "").split("-");
+    if (parts.length !== 3) return dateStr;
+    var dt = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])));
+    var weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return weekdays[dt.getUTCDay()] + " " + dt.getUTCDate() + " " + months[dt.getUTCMonth()];
+  }
+
+  function getDeadlineCountdown(dateStr) {
+    var targetMs = Date.parse(String(dateStr) + "T23:59:59+05:30");
+    if (isNaN(targetMs)) return { passed: false, text: "" };
+    var diffMs = targetMs - Date.now();
+    if (diffMs <= 0) {
+      return { passed: true, text: "Deadline passed" };
+    }
+    var totalMins = Math.floor(diffMs / 60000);
+    var days = Math.floor(totalMins / 1440);
+    var hours = Math.floor((totalMins % 1440) / 60);
+    var mins = totalMins % 60;
+    if (days > 0) {
+      return {
+        passed: false,
+        text: days + (days === 1 ? " day, " : " days, ") + hours + (hours === 1 ? " hour left" : " hours left")
+      };
+    }
+    if (hours > 0) {
+      return {
+        passed: false,
+        text: hours + (hours === 1 ? " hour, " : " hours, ") + mins + (mins === 1 ? " min left" : " mins left")
+      };
+    }
+    return {
+      passed: false,
+      text: Math.max(1, mins) + (mins <= 1 ? " min left" : " mins left")
+    };
+  }
+
+  function renderParts(parts) {
+    return (parts || [])
+      .map(function (p) {
+        if (typeof p === "string") return esc(p);
+        if (p.bold) return "<strong>" + esc(p.bold) + "</strong>";
+        if (p.code) return '<code class="code-chip">' + esc(p.code) + "</code>";
+        if (p.file) {
+          return (
+            '<a class="inline-link code-chip" href="' +
+            esc(githubFileUrl(p.file)) +
+            '" target="_blank" rel="noopener noreferrer">' +
+            esc(p.label || p.file) +
+            "</a>"
+          );
+        }
+        if (p.url) {
+          return (
+            '<a class="inline-link" href="' +
+            esc(p.url) +
+            '" target="_blank" rel="noopener noreferrer">' +
+            esc(p.label || p.url) +
+            "</a>"
+          );
+        }
+        return "";
+      })
+      .join("");
+  }
+
   function renderHeader() {
     var m = data.meta;
+    var deadlineHtml = "";
+    if (m.deadline && m.deadline.date) {
+      var initialCountdown = getDeadlineCountdown(m.deadline.date);
+      deadlineHtml =
+        '<div class="deadline-strip" role="status" aria-live="polite">' +
+        '  <div class="deadline-label">' +
+        '    <span class="mono-label deadline-kicker">Current deadline · Asia/Kolkata 23:59</span>' +
+        "    <strong>Deadline for current tasks: " + esc(m.deadline.label) + "</strong>" +
+        "  </div>" +
+        '  <span class="deadline-countdown' + (initialCountdown.passed ? " is-passed" : "") + '" id="deadline-countdown">' +
+             esc(initialCountdown.text) +
+        "  </span>" +
+        "</div>";
+    }
+
     headerRoot.innerHTML =
       '<div class="topbar">' +
       '  <a class="wordmark" href="#top">' + esc(m.wordmark) + "</a>" +
@@ -1098,7 +1394,8 @@ main {
       '  <nav class="jump-nav" aria-label="Page sections">' +
       '    <a href="#at-a-glance">At a glance</a>' +
       '    <a href="#team">Team</a>' +
-      '    <a href="#backend">Backend work</a>' +
+      '    <a href="#backend">Who does what</a>' +
+      '    <a href="#instructions">How to do your task</a>' +
       '    <a href="#how-it-works">How it works</a>' +
       '    <a href="#code-map">Code map</a>' +
       '    <a href="#start-here">Start here</a>' +
@@ -1118,7 +1415,8 @@ main {
       '    <div class="mono-label">Demo login</div>' +
       '    <div class="meta-val"><code class="code-chip">' + esc(m.demoEmail) + '</code><span class="mono-label">No code needed</span></div>' +
       "  </div>" +
-      "</div>";
+      "</div>" +
+      deadlineHtml;
   }
 
   function renderAtAGlance() {
@@ -1126,6 +1424,7 @@ main {
     data.areas.forEach(function (group) {
       counts[group.key] = group.items.length;
     });
+    var overallPct = computePercentFromCounts(counts.done || 0, counts.in_progress || 0, counts.next || 0);
     var summaryParts = [
       (counts.done || 0) + " done",
       (counts.in_progress || 0) + " in progress",
@@ -1164,7 +1463,16 @@ main {
       '    <h2 id="h-glance">At a glance</h2>' +
       "  </div>" +
       '  <div class="glance-summary">' +
-      '    <p class="count-text">' + esc(summaryParts.join(" · ")) + "</p>" +
+      '    <div class="glance-top">' +
+      '      <span class="pct-big">' + overallPct + "%</span>" +
+      '      <div class="glance-counts-col">' +
+      '        <p class="count-text">' + esc(summaryParts.join(" · ")) + "</p>" +
+      '        <p class="pct-rule">Rule: Done = 1, In progress = &frac12;, Next = 0. "Later" items are not counted.</p>' +
+      "      </div>" +
+      "    </div>" +
+      '    <div class="progress-track" role="progressbar" aria-valuenow="' + overallPct + '" aria-valuemin="0" aria-valuemax="100" aria-label="Overall progress">' +
+      '      <div class="progress-fill" style="width: ' + overallPct + '%"></div>' +
+      "    </div>" +
       "  </div>" +
       '  <p class="checks-note">' + esc(data.meta.checksNote) + "</p>" +
       '  <div class="areas-grid">' + groupsHtml + "</div>" +
@@ -1193,7 +1501,7 @@ main {
       '  <div class="section-head">' +
       '    <span class="mono-label">Team DevZ</span>' +
       '    <h2 id="h-team">Team</h2>' +
-      '    <p class="section-lead">Four teammates splitting frontend, review, push notifications, faculty tools, and admin data.</p>' +
+      '    <p class="section-lead">Four teammates splitting frontend, review, push notifications, faculty tools, and the Sem 5 syllabus and PYQs.</p>' +
       "  </div>" +
       '  <div class="team-list">' + rowsHtml + "</div>" +
       "</section>"
@@ -1209,8 +1517,9 @@ main {
         owner.tasks.forEach(function (t) {
           if (t.status === "done") doneCount += 1;
           else if (t.status === "in_progress") activeCount += 1;
-          else nextCount += 1;
+          else if (t.status === "next") nextCount += 1;
         });
+        var ownerPct = computePercentFromCounts(doneCount, activeCount, nextCount);
         var ownerSummary = [
           doneCount + " done",
           activeCount + " in progress",
@@ -1219,10 +1528,33 @@ main {
 
         var tasksHtml = owner.tasks
           .map(function (task) {
+            var metaBadges = [];
+            if (task.due) {
+              metaBadges.push('<span class="task-badge task-due">Due ' + esc(formatShortDue(task.due)) + "</span>");
+            }
+            if (task.after) {
+              metaBadges.push('<span class="task-badge task-after">Starts after ' + esc(task.after) + "</span>");
+            }
+            if (task.file) {
+              metaBadges.push(
+                '<a class="file-pill" href="' +
+                esc(githubFileUrl(task.file)) +
+                '" target="_blank" rel="noopener noreferrer">' +
+                esc(task.file) +
+                "</a>"
+              );
+            }
+            var metaHtml = metaBadges.length > 0 ? '<div class="task-meta">' + metaBadges.join("") + "</div>" : "";
+            var descHtml = task.desc ? '<p class="task-desc">' + esc(task.desc) + "</p>" : "";
+
             return (
               '<li class="task-item">' +
-              '  <span class="task-title">' + esc(task.title) + "</span>" +
-                 renderStatusPill(task.status) +
+              '  <div class="task-top">' +
+              '    <span class="task-title">' + esc(task.title) + "</span>" +
+                   renderStatusPill(task.status) +
+              "  </div>" +
+                 descHtml +
+                 metaHtml +
               "</li>"
             );
           })
@@ -1233,7 +1565,15 @@ main {
           '  <div class="owner-head">' +
           '    <span class="mono-label">' + esc(owner.area) + "</span>" +
           "    <h3>" + esc(owner.name) + "</h3>" +
-          '    <span class="mono-label owner-counts">' + esc(ownerSummary) + "</span>" +
+          '    <div class="owner-progress">' +
+          '      <div class="owner-progress-row">' +
+          '        <span class="owner-pct">' + ownerPct + "%</span>" +
+          '        <span class="mono-label owner-counts">' + esc(ownerSummary) + "</span>" +
+          "      </div>" +
+          '      <div class="progress-track progress-track-sm" role="progressbar" aria-valuenow="' + ownerPct + '" aria-valuemin="0" aria-valuemax="100" aria-label="' + esc(owner.name) + ' progress">' +
+          '        <div class="progress-fill" style="width: ' + ownerPct + '%"></div>' +
+          "      </div>" +
+          "    </div>" +
           "  </div>" +
           '  <ul class="task-list">' + tasksHtml + "</ul>" +
           "</article>"
@@ -1249,6 +1589,44 @@ main {
       '    <p class="section-lead">Each backend teammate owns one clear slice of the server, database, and automation work.</p>' +
       "  </div>" +
       '  <div class="backend-grid">' + blocksHtml + "</div>" +
+      "</section>"
+    );
+  }
+
+  function renderInstructions() {
+    if (!data.instructions) return "";
+    var stepsHtml = (data.instructions.steps || [])
+      .map(function (step, idx) {
+        var num = idx + 1 < 10 ? "0" + (idx + 1) : String(idx + 1);
+        return (
+          '<li class="inst-row">' +
+          '  <span class="inst-num">' + num + "</span>" +
+          '  <div class="inst-text">' + renderParts(step.parts) + "</div>" +
+          "</li>"
+        );
+      })
+      .join("");
+
+    var rulesHtml = (data.instructions.rules || [])
+      .map(function (rule) {
+        return "<li>" + renderParts(rule.parts) + "</li>";
+      })
+      .join("");
+
+    return (
+      '<section class="section" id="instructions" aria-labelledby="h-instructions">' +
+      '  <div class="section-head">' +
+      '    <span class="mono-label">Step by step</span>' +
+      '    <h2 id="h-instructions">How to do your task</h2>' +
+      '    <p class="section-lead">Follow these steps in order to pick up your task and open a pull request.</p>' +
+      "  </div>" +
+      '  <div class="start-grid">' +
+      '    <ol class="inst-list">' + stepsHtml + "</ol>" +
+      '    <aside class="must-read">' +
+      "      <h3>Rules</h3>" +
+      '      <ul class="rules-list">' + rulesHtml + "</ul>" +
+      "    </aside>" +
+      "  </div>" +
       "</section>"
     );
   }
@@ -1446,11 +1824,23 @@ main {
     renderAtAGlance() +
     renderTeam() +
     renderBackendOwners() +
+    renderInstructions() +
     renderHowItWorks() +
     renderCodeMapShell() +
     renderStartHere() +
     renderGlossary();
   renderFooter();
+
+  if (data.meta.deadline && data.meta.deadline.date) {
+    var countdownEl = document.getElementById("deadline-countdown");
+    if (countdownEl) {
+      setInterval(function () {
+        var nextState = getDeadlineCountdown(data.meta.deadline.date);
+        countdownEl.textContent = nextState.text;
+        countdownEl.classList.toggle("is-passed", nextState.passed);
+      }, 60000);
+    }
+  }
 
   /* Code map search & expand/collapse wiring */
   var searchInput = document.getElementById("code-search");
