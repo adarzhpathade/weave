@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Weave Research Paper</title>
+<style>
+  @page { size: A4; margin: 18mm 15mm 20mm 15mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font-family: "Times New Roman", Times, serif; font-size: 9.6pt; line-height: 1.24; color: #000; background: #fff; text-align: justify; hyphens: auto; }
+  .title-block { text-align: center; margin-bottom: 10pt; }
+  h1.title { font-size: 21pt; font-weight: normal; line-height: 1.15; margin: 0 0 10pt; }
+  .authors { display: flex; justify-content: center; gap: 22pt; flex-wrap: wrap; font-size: 9.5pt; line-height: 1.3; }
+  .authors div { width: 150pt; margin-bottom: 6pt; }
+  .team { font-size: 9.5pt; margin: -2pt 0 8pt; font-style: italic; }
+  .authors .name { font-size: 10.5pt; }
+  .authors i { font-style: italic; }
+  .draft-note { font-size: 8pt; color: #444; margin-top: 8pt; }
+  .cols { column-count: 2; column-gap: 0.24in; column-fill: auto; }
+  .cols > * { break-inside: auto; }
+  p { margin: 0 0 4pt; text-indent: 1em; }
+  p.noindent { text-indent: 0; }
+  .abstract, .keywords { font-weight: bold; font-size: 8.8pt; text-indent: 0; }
+  .abstract i, .keywords i { font-weight: bold; }
+  h2 { font-size: 9.6pt; font-weight: normal; font-variant: small-caps; text-align: center; margin: 9pt 0 4pt; letter-spacing: 0.02em; break-after: avoid; }
+  h3 { font-size: 9.6pt; font-weight: normal; font-style: italic; margin: 6pt 0 3pt; break-after: avoid; }
+  ul, ol { margin: 0 0 4pt 0; padding-left: 14pt; }
+  li { margin-bottom: 1.5pt; }
+  table { border-collapse: collapse; width: 100%; font-size: 7.6pt; line-height: 1.2; margin: 3pt 0 6pt; text-align: left; break-inside: avoid; }
+  th, td { border-top: 0.5pt solid #000; border-bottom: 0.5pt solid #000; padding: 2pt 3pt; vertical-align: top; }
+  thead th { border-top: 1pt solid #000; border-bottom: 0.8pt solid #000; font-weight: bold; }
+  tbody tr:last-child td { border-bottom: 1pt solid #000; }
+  td.c, th.c { text-align: center; }
+  .tbl { break-inside: avoid; }
+  .tcap { font-size: 7.8pt; font-variant: small-caps; text-align: center; margin: 6pt 0 2pt; break-after: avoid; }
+  .tcap b { font-variant: normal; font-weight: normal; display: block; }
+  figure { margin: 6pt 0 8pt; break-inside: avoid; }
+  figure svg { width: 100%; height: auto; display: block; }
+  figcaption { font-size: 7.8pt; margin-top: 3pt; text-align: justify; }
+  .eq { text-align: center; position: relative; margin: 4pt 0; padding-right: 16pt; font-style: italic; font-size: 8.9pt; text-indent: 0; }
+  .eq .n { position: absolute; right: 0; font-style: normal; }
+  .todo { background: #fff3a3; padding: 0 1.5pt; }
+  .refs { font-size: 7.8pt; line-height: 1.22; padding-left: 0; list-style: none; counter-reset: ref; }
+  .refs li { position: relative; padding-left: 18pt; margin-bottom: 2.5pt; text-align: left; }
+  .refs li::before { counter-increment: ref; content: "[" counter(ref) "]"; position: absolute; left: 0; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 8.4pt; }
+  .footnote { font-size: 7.6pt; border-top: 0.5pt solid #000; padding-top: 2pt; margin-top: 6pt; text-indent: 0; }
+</style>
+</head>
+<body>
+
+<div class="title-block">
+  <h1 class="title">Weave: A Syllabus-Mapped Progressive Web App for Linking Student Notes, Learning Progress and Deadlines</h1>
+  <div class="team">Team DevZ</div>
+  <div class="authors">
+    <div><span class="name">Adarsh Pathade</span><br><i>Dept. of Computer Science and Information Technology</i><br><span class="todo">[College Name], [City], India</span><br><span class="todo">[email]</span></div>
+    <div><span class="name">Aashi Sajjan</span><br><i>Dept. of Computer Science and Information Technology</i><br><span class="todo">[College Name], [City], India</span><br><span class="todo">[email]</span></div>
+    <div><span class="name">Aashi Bindal</span><br><i>Dept. of Computer Science and Information Technology</i><br><span class="todo">[College Name], [City], India</span><br><span class="todo">[email]</span></div>
+    <div><span class="name">Farhin Khan</span><br><i>Dept. of Computer Science and Information Technology</i><br><span class="todo">[College Name], [City], India</span><br><span class="todo">[email]</span></div>
+    <div><span class="name todo">[Guide Name]</span><br><i>Dept. of Computer Science and Information Technology</i><br><span class="todo">[College Name], [City], India</span><br><span class="todo">[email]</span></div>
+  </div>
+  <div class="draft-note">Draft for guide review. Text highlighted in yellow is a placeholder to be filled with team details or measured results.</div>
+</div>
+
+<div class="cols">
+
+<p class="abstract"><i>Abstract</i>&mdash;Undergraduate students usually manage their syllabus, personal notes and assignment deadlines in separate places: printed syllabi, notebooks, messaging groups and general-purpose note apps. Because these sources are not connected, students find it hard to see which parts of the syllabus they have actually studied, and they often miss deadlines that were announced only in class. Generic AI chatbots add a further problem: their answers are not tied to what was taught. This paper presents Weave, an installable Progressive Web App (PWA) designed for a university computer science department. Weave models the official curriculum as a hierarchy of semesters, subjects, units and topics, and lets each student write private notes that link to topics and to other notes. From these links and from practice-quiz scores, Weave computes a transparent coverage measure at topic, unit, subject and semester level and shows it as progress views and an interactive syllabus tree. Assignments, which are still submitted on paper, are shown with live countdowns, and Web Push reminders are sent before deadlines on Android and iOS. An AI tutor answers questions using retrieval-augmented generation (RAG) restricted to the faculty's uploaded material and the student's own notes, with citations, and it refuses questions not covered by that material. The system is built with Next.js, PostgreSQL with pgvector, and a service worker for offline access, and sign-in is restricted to students on the department's list. We describe the architecture, the progress model and the grounding approach, and we evaluate the system through performance measurements on mid-range phones, a load test with 200 concurrent simulated students, a usability study, and an evaluation of the tutor's grounding. <span class="todo">[One sentence of key results, e.g. &ldquo;Participants rated usability at X on the SUS scale and the tutor answered Y% of in-scope questions with correct citations.&rdquo;]</span></p>
+
+<p class="keywords"><i>Keywords</i>&mdash;Progressive Web App, syllabus mapping, personal knowledge management, learning progress tracking, retrieval-augmented generation, web push notifications</p>
+
+<h2>I. Introduction</h2>
+<p>A typical engineering student in India follows a university-defined syllabus divided into units and topics, attends classes in which assignments are announced verbally, receives teaching material through messaging groups, cloud-drive links and email, and writes notes in notebooks or in whichever app is at hand. Each of these is useful on its own, but together they leave three practical gaps. First, a student has no reliable view of <i>which topics they have already studied</i> and which are still untouched, a question that becomes urgent before every examination. Second, deadlines are easy to miss because there is no single place that holds them and reminds the student. Third, students increasingly ask general-purpose AI chatbots for explanations, but these answers are not tied to the syllabus or to the material the teacher actually used, and they may be confidently wrong [15].</p>
+<p>Learning management systems (LMS) such as Moodle [13] and Google Classroom [19] address distribution of material and assignments, while personal note-taking tools address capturing ideas. Neither connects a student's <i>own</i> notes to the <i>official</i> syllabus in a way that yields a meaningful picture of coverage. Research on self-regulated learning shows that monitoring one's own progress against goals is a central part of effective study [5]; a tool that makes that monitoring effortless is therefore valuable.</p>
+<p>This paper presents <b>Weave</b>, a mobile-first PWA built for the Department of Computer Science and Information Technology (CSIT) of <span class="todo">[College Name]</span>, serving students of two programs (CSIT and Cyber Security, CY) from the second to the fourth year. The name reflects the goal: to weave the syllabus, the student's notes and their deadlines into one fabric. The main contributions are:</p>
+<ul>
+  <li>A curriculum data model in which a subject is defined once and placed into each program's semester plan, supporting shared, shifted and program-specific subjects as well as elective groups.</li>
+  <li>A note model in which private Markdown notes link to syllabus topics and to other notes (with backlinks), and a simple, explainable progress model that turns these links and quiz scores into topic, unit, subject and semester coverage.</li>
+  <li>A grounded AI tutor and quiz generator that use RAG over the faculty's material and the student's own notes, apply the same permission filters as ordinary queries, cite every source and refuse when the material does not cover the question.</li>
+  <li>A delivery design as an installable, offline-capable PWA with deadline push notifications that works on both Android and iOS without an app store.</li>
+  <li>An evaluation plan and results covering performance, scalability, usability and AI grounding.</li>
+</ul>
+<p>Section II reviews related work. Section III gives an overview of the system, Section IV its architecture and data model, Section V the progress model, Section VI the AI features and Section VII the PWA and notification design. Section VIII describes the implementation, Section IX the evaluation, Section X limitations, and Section XI concludes.</p>
+
+<h2>II. Related Work</h2>
+<h3>A. Learning management systems</h3>
+<p>Moodle [13] and Google Classroom [19] are widely used to distribute course material, collect assignments and post grades. They organise content by course and teacher, not by a department-wide syllabus hierarchy, and they track completion of teacher-defined activities rather than the student's own study. Student notes are outside their scope.</p>
+<h3>B. Note-taking and personal knowledge management</h3>
+<p>Note-taking supports learning both through the act of encoding and through later review [17], and how notes are taken affects understanding [16]. The idea of linking notes associatively goes back to Bush's memex [9]; modern tools such as Notion and Obsidian implement linked notes and backlinks. However, these tools are blank canvases: they know nothing about the syllabus, so the structure and the progress view must be built by each student by hand.</p>
+<h3>C. Self-regulated learning and retrieval practice</h3>
+<p>Self-regulated learners plan, monitor and evaluate their own learning [5]. Among study techniques, practice testing and distributed practice have the strongest evidence of effectiveness [6], and testing itself improves long-term retention [7]. Weave uses these findings directly: progress is shown against the syllabus to support monitoring, and short quizzes feed into the progress measure so that &ldquo;covered&rdquo; means more than &ldquo;has a note&rdquo;.</p>
+<h3>D. Concept maps and knowledge graphs</h3>
+<p>Concept maps represent knowledge as connected concepts and help learners see structure [8]. Weave's graph view is a constrained form of this idea: a tree of the official syllabus with the student's notes attached as nodes, which keeps the view readable on a phone.</p>
+<h3>E. Large language models in education</h3>
+<p>Large language models (LLMs) offer personalised explanations but raise concerns about accuracy and over-reliance [14]; hallucination remains a known problem in text generation [15]. Retrieval-augmented generation [1] reduces this by conditioning answers on retrieved documents. Weave restricts retrieval to material the student is allowed to see and requires citations, which also makes answers checkable by the student.</p>
+<h3>F. Progressive Web Apps</h3>
+<p>PWAs deliver an app-like experience from a single web codebase [4], using service workers for caching and offline behaviour [11] and the Push API for notifications [12], with delivery defined by the Web Push protocol [20] and server identification through VAPID [21]. Since iOS 16.4, installed web apps can receive push notifications, which makes a PWA a realistic alternative to native apps for a student population that uses both Android and iPhones.</p>
+
+<div class="tbl"><div class="tcap">Table I<b>Comparison with existing tools</b></div>
+<table>
+  <thead><tr><th>Feature</th><th class="c">Moodle</th><th class="c">G.&nbsp;Class.</th><th class="c">Notion</th><th class="c">Obsidian</th><th class="c">Weave</th></tr></thead>
+  <tbody>
+    <tr><td>Official syllabus hierarchy</td><td class="c">&#9680;</td><td class="c">&#9680;</td><td class="c">&ndash;</td><td class="c">&ndash;</td><td class="c">&#10003;</td></tr>
+    <tr><td>Private notes linked to topics</td><td class="c">&ndash;</td><td class="c">&ndash;</td><td class="c">&#9680;</td><td class="c">&#9680;</td><td class="c">&#10003;</td></tr>
+    <tr><td>Note-to-note links, backlinks</td><td class="c">&ndash;</td><td class="c">&ndash;</td><td class="c">&#10003;</td><td class="c">&#10003;</td><td class="c">&#10003;</td></tr>
+    <tr><td>Coverage from own study</td><td class="c">&#9680;</td><td class="c">&ndash;</td><td class="c">&ndash;</td><td class="c">&ndash;</td><td class="c">&#10003;</td></tr>
+    <tr><td>Deadline push reminders</td><td class="c">&#10003;</td><td class="c">&#10003;</td><td class="c">&#9680;</td><td class="c">&ndash;</td><td class="c">&#10003;</td></tr>
+    <tr><td>AI grounded in course material</td><td class="c">&ndash;</td><td class="c">&#9680;</td><td class="c">&ndash;</td><td class="c">&ndash;</td><td class="c">&#10003;</td></tr>
+    <tr><td>Installable without app store</td><td class="c">&ndash;</td><td class="c">&ndash;</td><td class="c">&ndash;</td><td class="c">&ndash;</td><td class="c">&#10003;</td></tr>
+  </tbody>
+</table></div>
+<p class="noindent" style="font-size:7.6pt">&#10003; supported, &#9680; partial or via add-ons/manual setup, &ndash; not supported.</p>
+<p><b>Research gap.</b> No widely used tool connects the official syllabus, a student's own private linked notes, an explainable coverage measure and deadline reminders in one mobile app, with AI help limited to the course's own material. Weave targets exactly this combination.</p>
+
+<h2>III. System Overview</h2>
+<h3>A. Users and context</h3>
+<p>The first deployment serves one department with two programs: CSIT (divisions CSIT-1 and CSIT-2, which share a syllabus) and CY (one division). Students of the second to fourth year (semesters 3&ndash;8) use the app; the first year is common to all branches and is excluded. CY shares most subjects with CSIT, adds some of its own, and studies some shared subjects in a different semester. There are three roles: <i>students</i> (the primary users), <i>faculty</i> (create assignments, mark submissions, upload material, view aggregated class progress) and <i>admins</i> (import the student list and the syllabus, move divisions to the next semester).</p>
+<h3>B. Design principles</h3>
+<ul>
+  <li><b>Few features, each complete:</b> every screen has loading, empty and error states, a mobile layout and a reduced-motion fallback.</li>
+  <li><b>Private by design:</b> notes are visible only to their owner; faculty see only aggregated progress and assignment status.</li>
+  <li><b>Minimal personal data:</b> only name, college email, enrollment number, program, division, semester, chosen electives and an optional phone number and photo are stored, in line with India's Digital Personal Data Protection Act, 2023 [22].</li>
+  <li><b>Respect existing practice:</b> assignments are still submitted on paper; Weave tracks them but never collects files from students.</li>
+  <li><b>Mobile first:</b> most students use mid-range Android phones on campus Wi-Fi or 4G.</li>
+</ul>
+<h3>C. Core loop</h3>
+<p>A student opens the app and sees today's deadlines and teacher announcements, writes a note linked to a topic, sees that topic turn &ldquo;covered&rdquo; and the subject's progress rise, and receives push reminders before deadlines. Navigation uses a floating menu pill that opens a full-screen menu and a bell that opens the notifications panel, so that the content area keeps the full screen height.</p>
+<p>The student-facing screens are: sign-in and onboarding; Home (due next with a live countdown, this week, continue writing); Subjects &rarr; Unit &rarr; Topic with progress; Notes (list, search, editor, links and backlinks); Assignments (list, calendar, detail sheet with status, marks and remark); Graph (syllabus tree); AI Tutor and Practice quizzes; and Profile (details, semester switcher, notification switches, install, sign out).</p>
+
+<h2>IV. Architecture and Data Model</h2>
+<h3>A. Architecture</h3>
+<p>Weave is a single Next.js application (Fig.&nbsp;1). Pages are React Server Components that read data on the server; writes go through <i>server actions</i>, which validate input with Zod, check the session, role and scope, update the database and revalidate per-user cache tags. Route handlers serve push subscription, scheduled reminder jobs and streaming AI responses. Data lives in a managed PostgreSQL database (Neon) with the pgvector extension, in the Singapore region, which reduced query latency from India from roughly 700&nbsp;ms (US region) to about 80&nbsp;ms in our setup. The app is hosted on Vercel's Node.js runtime close to the database.</p>
+
+<figure>
+<svg viewBox="0 0 340 262" xmlns="http://www.w3.org/2000/svg" font-family="Times New Roman, serif" font-size="8.5">
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="#000"/></marker></defs>
+  <g fill="none" stroke="#000" stroke-width="0.8">
+    <rect x="10" y="8" width="320" height="52" rx="3"/>
+    <rect x="20" y="26" width="92" height="26"/><rect x="124" y="26" width="92" height="26"/><rect x="228" y="26" width="92" height="26"/>
+    <rect x="10" y="88" width="320" height="52" rx="3"/>
+    <rect x="20" y="106" width="92" height="26"/><rect x="124" y="106" width="92" height="26"/><rect x="228" y="106" width="92" height="26"/>
+    <rect x="10" y="172" width="196" height="52" rx="3"/>
+    <rect x="18" y="190" width="58" height="26"/><rect x="80" y="190" width="58" height="26"/><rect x="142" y="190" width="58" height="26"/>
+    <rect x="218" y="172" width="112" height="24" rx="3"/>
+    <rect x="218" y="202" width="112" height="24" rx="3"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="170" y="20" font-weight="bold">Student device (phone / laptop)</text>
+    <text x="66" y="42">PWA user interface</text><text x="170" y="42">Service worker</text><text x="274" y="37">IndexedDB</text><text x="274" y="47" font-size="7.5">offline edit queue</text>
+    <text x="170" y="100" font-weight="bold">Vercel &mdash; Next.js on Node.js runtime</text>
+    <text x="66" y="117">Server</text><text x="66" y="127">Components (read)</text>
+    <text x="170" y="117">Server actions</text><text x="170" y="127">(write, Zod, guards)</text>
+    <text x="274" y="117">Route handlers</text><text x="274" y="127">push, cron, AI</text>
+    <text x="108" y="184" font-weight="bold">Neon (Singapore)</text>
+    <text x="47" y="201">Postgres</text><text x="47" y="211">+ pgvector</text>
+    <text x="109" y="201">Neon Auth</text><text x="109" y="211">(email code)</text>
+    <text x="171" y="201">Object</text><text x="171" y="211">storage</text>
+    <text x="274" y="182">LLM providers</text><text x="274" y="191" font-size="7.5">Groq (chat) &middot; Gemini (embed)</text>
+    <text x="274" y="212">Push services</text><text x="274" y="221" font-size="7.5">FCM &middot; APNs &middot; Mozilla</text>
+  </g>
+  <g stroke="#000" stroke-width="0.8" fill="none">
+    <line x1="112" y1="39" x2="124" y2="39" marker-end="url(#a)" marker-start="url(#a)"/>
+    <line x1="216" y1="39" x2="228" y2="39" marker-end="url(#a)" marker-start="url(#a)"/>
+    <line x1="120" y1="60" x2="120" y2="88" marker-end="url(#a)" marker-start="url(#a)"/>
+    <line x1="108" y1="140" x2="108" y2="172" marker-end="url(#a)" marker-start="url(#a)"/>
+    <line x1="290" y1="140" x2="290" y2="172" marker-end="url(#a)" marker-start="url(#a)"/>
+    <path d="M326 140 V240 H8 V34 H20" marker-end="url(#a)" stroke-dasharray="3 2"/>
+    <line x1="326" y1="214" x2="330" y2="214"/>
+  </g>
+  <text x="20" y="74" font-size="7.5">HTTPS</text>
+  <text x="114" y="158" font-size="7.5">SQL (pooled)</text>
+  <text x="252" y="158" font-size="7.5">API calls</text>
+  <text x="120" y="252" font-size="7.5" text-anchor="middle">push message (VAPID) delivered to the service worker</text>
+</svg>
+<figcaption>Fig. 1. System architecture of Weave. One Next.js application handles pages, server actions and API routes; PostgreSQL with pgvector stores both relational data and embeddings.</figcaption>
+</figure>
+
+<p>Code is organised in layers: presentation (<code>app/</code>, <code>components/</code>), actions (<code>lib/actions</code>), domain logic (<code>lib/progress</code>, <code>lib/ai</code>, <code>lib/push</code>), data access (<code>lib/db</code>) and authentication guards (<code>lib/auth</code>). Client components never import database, AI or secret-bearing modules. The progress formula exists in exactly one module so that every screen shows the same numbers.</p>
+
+<h3>B. Curriculum and people</h3>
+<p>Fig.&nbsp;2 shows the main entities. The college structure is <i>department &rarr; program &rarr; division</i>, where a division (e.g., CSIT-2, admitted 2024) has a current semester. The syllabus is <i>subject &rarr; unit &rarr; topic</i>, each ordered. A key decision is that a subject is defined <b>once</b> and connected to programs through <code>program_subjects</code>, which records the semester, the order and whether the subject is core, a departmental elective or an open elective (with its elective group). CSIT and CY therefore point at the same subject rows, so units and topics are written once; CY may place a shared subject in a different semester, and CY-only subjects simply have no CSIT row. A student sees the core subjects of a semester plus only the option they picked in each elective group.</p>
+<p>The <code>students</code> table is the department's list and exists before anyone signs in. On first sign-in, the login is linked to the matching row; an email not on the list is signed out with the message &ldquo;Ask your department to add you&rdquo;. This restricts access to the department without depending on the email domain.</p>
+
+<figure>
+<svg viewBox="0 0 340 196" xmlns="http://www.w3.org/2000/svg" font-family="Times New Roman, serif" font-size="8.2">
+  <defs><marker id="b" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#000"/></marker></defs>
+  <g fill="#fff" stroke="#000" stroke-width="0.8">
+    <rect x="6" y="8" width="80" height="20"/><rect x="6" y="48" width="80" height="20"/><rect x="6" y="88" width="80" height="20"/><rect x="6" y="128" width="80" height="20"/><rect x="6" y="168" width="80" height="20"/>
+    <rect x="128" y="48" width="90" height="20"/><rect x="128" y="128" width="90" height="20"/><rect x="128" y="168" width="90" height="20"/>
+    <rect x="250" y="8" width="80" height="20"/><rect x="250" y="48" width="80" height="20"/><rect x="250" y="88" width="80" height="20"/><rect x="250" y="128" width="80" height="20"/><rect x="250" y="168" width="80" height="20"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="46" y="21">departments</text><text x="46" y="61">programs</text><text x="46" y="101">divisions</text><text x="46" y="141">students</text><text x="46" y="181">assignment_marks</text>
+    <text x="173" y="61">program_subjects</text><text x="173" y="141">note_links</text><text x="173" y="181">assignments</text>
+    <text x="290" y="21">subjects</text><text x="290" y="61">units</text><text x="290" y="101">topics</text><text x="290" y="141">notes</text><text x="290" y="181">quiz_attempts</text>
+  </g>
+  <g stroke="#000" stroke-width="0.8" fill="none">
+    <line x1="46" y1="28" x2="46" y2="48" marker-end="url(#b)"/>
+    <line x1="46" y1="68" x2="46" y2="88" marker-end="url(#b)"/>
+    <line x1="46" y1="108" x2="46" y2="128" marker-end="url(#b)"/>
+    <line x1="46" y1="148" x2="46" y2="168"/>
+    <line x1="290" y1="28" x2="290" y2="48" marker-end="url(#b)"/>
+    <line x1="290" y1="68" x2="290" y2="88" marker-end="url(#b)"/>
+    <line x1="86" y1="58" x2="128" y2="58"/>
+    <path d="M218 58 H234 V18 H250"/>
+    <line x1="218" y1="138" x2="250" y2="138"/>
+    <path d="M218 132 H238 V98 H250" marker-end="url(#b)"/>
+    <line x1="128" y1="178" x2="86" y2="178"/>
+    <path d="M150 168 V158 H112 V98 H86" stroke-dasharray="3 2" marker-end="url(#b)"/>
+    <path d="M330 178 H336 V98 H330" marker-end="url(#b)"/>
+  </g>
+  <g font-size="6.8">
+        <text x="100" y="128" transform="rotate(-90 100 128)" text-anchor="middle">assignment_divisions</text>
+    <text x="223" y="94" text-anchor="end">topic or other note</text>
+  </g>
+</svg>
+<figcaption>Fig. 2. Simplified data model. A subject is defined once and placed into each program's semester plan through <code>program_subjects</code>. A note links to topics or to other notes through <code>note_links</code>; topic coverage is derived from these links and from quiz attempts.</figcaption>
+</figure>
+
+<h3>C. Notes, links and the graph view</h3>
+<p>Notes are stored as Markdown with a generated full-text search vector. A note can link to any number of topics and to other notes, written in the text as <code>[[Note title]]</code>; links are stored in <code>note_links</code>, where exactly one of <i>topic</i> or <i>target note</i> is set and self-links are rejected by a database constraint. Backlinks are the reverse query. The editor saves automatically after a short pause with a visible &ldquo;saved&rdquo; indicator. Deleting a syllabus topic is restricted while notes link to it, so a curriculum change never silently deletes a student's notes. The graph view draws the selected semester as a tree (subject &rarr; unit &rarr; topic) with notes as diamond-shaped nodes; tapping a node highlights its connections.</p>
+
+<h3>D. Assignments and offline marking</h3>
+<p>An assignment belongs to a subject (and optionally a unit), has a due time and optional maximum marks, and targets one or more divisions. Submission remains on paper. Faculty record each student's status as <i>Submitted</i>, <i>Late</i> or <i>Not submitted</i>, with optional marks and a remark; the absence of a record means <i>Pending</i>. Students see a live countdown and their status, and are notified when it changes.</p>
+
+<h3>E. Security and privacy</h3>
+<p>Sign-in uses a six-digit one-time code sent to the college email (managed Better Auth through Neon Auth), followed by the student-list check. The application session is an HMAC-signed, HTTP-only cookie, and a request proxy guards all app routes. Every server action and route checks the session, role and scope on the server (owner for notes; program, division and semester for curriculum and assignments). All inputs are validated with Zod schemas, secrets exist only on the server, and AI retrieval applies the same permission filters as ordinary queries, so one student's notes can never reach another student or a model prompt for another student.</p>
+
+<h2>V. Progress Model</h2>
+<p>The progress model must be simple enough for students to trust and for faculty to explain, and robust to subjects with units of very different sizes. Let a unit <i>u</i> contain topics <i>T<sub>u</sub></i>. For a student <i>s</i>, a topic <i>t</i> is <b>covered</b> when</p>
+<p class="eq">covered(<i>s</i>, <i>t</i>) &hArr; notes(<i>s</i>, <i>t</i>) &ge; 1 &and; (<i>q</i>(<i>s</i>, <i>t</i>) = &empty; &or; max <i>q</i>(<i>s</i>, <i>t</i>) &ge; 0.5) <span class="n">(1)</span></p>
+<p class="noindent">where notes(<i>s</i>, <i>t</i>) is the number of the student's notes linked to <i>t</i> and <i>q</i>(<i>s</i>, <i>t</i>) is the set of the student's quiz scores on <i>t</i>. A note alone marks a topic covered, but a failed quiz (best score below 50%) reopens it. The unit percentage combines coverage <i>C<sub>u</sub></i> = |covered topics| / |<i>T<sub>u</sub></i>| with the unit quiz average <i>Q<sub>u</sub></i>:</p>
+<p class="eq"><i>P<sub>u</sub></i> = 0.7&middot;<i>C<sub>u</sub></i> + 0.3&middot;<i>Q<sub>u</sub></i>, &nbsp; or &nbsp; <i>P<sub>u</sub></i> = <i>C<sub>u</sub></i> if no quiz was attempted <span class="n">(2)</span></p>
+<p class="eq"><i>P<sub>subject</sub></i> = mean<sub><i>u</i></sub> <i>P<sub>u</sub></i>, &nbsp;&nbsp; <i>P<sub>semester</sub></i> = mean<sub>subjects</sub> <i>P<sub>subject</sub></i> <span class="n">(3)</span></p>
+<p class="noindent">Subject progress averages unit percentages instead of pooling topics, so a unit with many topics cannot dominate: a subject with one fully covered one-topic unit and one untouched nine-topic unit shows 50%, not 10%, reflecting that half of the units have been studied. Without quiz attempts, Eq.&nbsp;(2) reduces to plain coverage, so progress is meaningful from the first day. The result is mapped to four status bands (Table&nbsp;II), always shown with a number and a text label, never by colour alone, for accessibility.</p>
+
+<div class="tbl"><div class="tcap">Table II<b>Progress status bands</b></div>
+<table>
+  <thead><tr><th>Band</th><th>Range</th><th>Meaning for the student</th></tr></thead>
+  <tbody>
+    <tr><td>Not started</td><td>0%</td><td>No topic of the unit/subject studied yet</td></tr>
+    <tr><td>Low</td><td>1&ndash;39%</td><td>Started; most topics still untouched</td></tr>
+    <tr><td>In progress</td><td>40&ndash;75%</td><td>Good part covered; revise the rest</td></tr>
+    <tr><td>Mastered</td><td>&gt; 75%</td><td>Nearly all topics covered and tested</td></tr>
+  </tbody>
+</table></div>
+
+<p><b>Worked example.</b> A unit has five topics; the student has notes on four of them and one quiz attempt on the unit with 60%. Then <i>C<sub>u</sub></i> = 4/5 = 0.80 and <i>P<sub>u</sub></i> = 0.7&times;0.80 + 0.3&times;0.60 = 0.74, i.e. 74% (&ldquo;In progress&rdquo;). If the subject's five units stand at 74%, 100%, 40%, 0% and 20%, the subject shows (74+100+40+0+20)/5 = 46.8 &asymp; 47%. The formula lives in one module and is covered by unit tests that include edge cases such as units without topics and out-of-range counts.</p>
+
+<h2>VI. Grounded AI Tutor and Practice Quizzes</h2>
+<h3>A. Ingestion</h3>
+<p>Faculty upload PDF or slide files per unit. Text is extracted per page or slide, split into chunks of about 600 tokens with about 80 tokens of overlap, embedded with one fixed embedding model, and stored with its page or slide number in <code>resource_chunks</code>. A student's notes are chunked and embedded the same way into <code>note_chunks</code> in the background after saving. Embeddings are indexed with pgvector using an HNSW index [18], so vector search runs in the same SQL query as the permission filters.</p>
+<h3>B. Retrieval and answering</h3>
+<p>Fig.&nbsp;3 shows the tutor pipeline. A question passes the session guard and a per-student daily quota, is embedded, and is matched against chunks the student is allowed to see: faculty material for the student's own program, division and semester, and the student's own notes. The top <i>k</i> &asymp; 8 chunks above a similarity threshold are given to the model as numbered sources, with instructions to answer only from them and cite each claim. If no chunk passes the threshold, the tutor answers &ldquo;Not covered in your material&rdquo; and suggests the closest unit or topic instead of guessing. Answers are streamed, and the conversation is stored for the student only.</p>
+
+<figure>
+<svg viewBox="0 0 340 150" xmlns="http://www.w3.org/2000/svg" font-family="Times New Roman, serif" font-size="8.2">
+  <defs><marker id="c" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#000"/></marker></defs>
+  <g fill="#fff" stroke="#000" stroke-width="0.8">
+    <rect x="6" y="10" width="70" height="30" rx="3"/><rect x="90" y="10" width="70" height="30"/><rect x="174" y="10" width="70" height="30"/><rect x="258" y="10" width="76" height="30"/>
+    <path d="M296 62 L332 82 L296 102 L260 82 Z"/>
+    <rect x="150" y="66" width="90" height="32"/>
+    <rect x="150" y="112" width="90" height="30" rx="3"/>
+    <rect x="258" y="116" width="76" height="26" rx="3"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="41" y="23">Student</text><text x="41" y="33">question</text>
+    <text x="125" y="23">Guard +</text><text x="125" y="33">daily quota</text>
+    <text x="209" y="23">Embed</text><text x="209" y="33">question</text>
+    <text x="296" y="21">Vector search</text><text x="296" y="30" font-size="6.6">permitted chunks only</text><text x="296" y="37.5" font-size="6.6">(own notes, own sections)</text>
+    <text x="296" y="80">top-k above</text><text x="296" y="89">threshold?</text>
+    <text x="195" y="79">Prompt with</text><text x="195" y="90">numbered sources</text>
+    <text x="195" y="125">Streamed answer</text><text x="195" y="135">with [n] citations</text>
+    <text x="296" y="127" font-size="7.5">&ldquo;Not covered in</text><text x="296" y="136" font-size="7.5">your material&rdquo;</text>
+  </g>
+  <g stroke="#000" stroke-width="0.8" fill="none">
+    <line x1="76" y1="25" x2="90" y2="25" marker-end="url(#c)"/>
+    <line x1="160" y1="25" x2="174" y2="25" marker-end="url(#c)"/>
+    <line x1="244" y1="25" x2="258" y2="25" marker-end="url(#c)"/>
+    <line x1="296" y1="40" x2="296" y2="62" marker-end="url(#c)"/>
+    <line x1="260" y1="82" x2="240" y2="82" marker-end="url(#c)"/>
+    <line x1="195" y1="98" x2="195" y2="112" marker-end="url(#c)"/>
+    <line x1="296" y1="102" x2="296" y2="116" marker-end="url(#c)"/>
+  </g>
+  <text x="243" y="77" font-size="7">yes</text><text x="300" y="111" font-size="7">no</text>
+  <g font-size="7.5"><text x="6" y="70">Groq: primary chat</text><text x="6" y="80">Gemini: embeddings,</text><text x="6" y="90">fallback chat</text><text x="6" y="104" font-size="7">one retry on 429 / timeout / 5xx</text></g>
+</svg>
+<figcaption>Fig. 3. Grounded tutor pipeline. Retrieval applies the same permission filters as ordinary queries, and the tutor refuses when no source passes the similarity threshold.</figcaption>
+</figure>
+
+<h3>C. Practice quizzes</h3>
+<p>For a unit or topic, the system generates 5&ndash;10 multiple-choice questions only from that unit's faculty material. The model's structured output (question, four options, correct index, explanation, topic) is validated against a Zod schema before it is shown; invalid output is regenerated or rejected. Quizzes are cached per unit and material version, so most students receive a cached quiz at no model cost. Scores are stored in <code>quiz_attempts</code> and feed Eq.&nbsp;(1) and (2).</p>
+<h3>D. Providers, cost and limits</h3>
+<p>Two providers are used through the Vercel AI SDK: Groq for low-latency chat and quiz generation, and Google Gemini for embeddings, document and image understanding and as the chat fallback. On a rate-limit, timeout or server error, the request is retried once on the other provider and then a friendly &ldquo;AI is busy, try again&rdquo; message is shown. Provider routing and model identifiers live in a single configuration module, and prompts in a separate prompts module. Per-student daily limits (e.g., 30 tutor messages and 10 quizzes) keep the department within free or low-cost tiers. Retrieval-augmented generation was chosen over fine-tuning because it is cheaper, updates immediately when faculty upload new material, and makes every answer citable [1].</p>
+
+<h2>VII. PWA and Notifications</h2>
+<p>The web app manifest [10] makes Weave installable (standalone display, maskable icons, shortcuts to Assignments and Subjects, iOS splash screens). The service worker applies the strategies in Table&nbsp;III. When offline, the last-seen Home, notes list and assignments remain readable, and a branded offline page is shown otherwise. Note edits made offline are queued in IndexedDB and replayed on reconnection; if the server copy changed meanwhile, both versions are kept as a &ldquo;conflict copy&rdquo; rather than silently overwriting either.</p>
+
+<div class="tbl"><div class="tcap">Table III<b>Service worker caching strategies</b></div>
+<table>
+  <thead><tr><th>Request</th><th>Strategy</th></tr></thead>
+  <tbody>
+    <tr><td>App shell, JS and CSS chunks</td><td>Precache, versioned</td></tr>
+    <tr><td>Fonts, icons, images</td><td>Cache-first, 30 days</td></tr>
+    <tr><td>Page navigations</td><td>Network-first (3 s timeout) &rarr; cached page &rarr; offline page</td></tr>
+    <tr><td>Dashboard, notes, assignments data</td><td>Stale-while-revalidate</td></tr>
+    <tr><td>Authentication, AI, mutations</td><td>Network-only</td></tr>
+  </tbody>
+</table></div>
+
+<p><b>Push notifications.</b> Permission is requested only after the student taps a clear control (&ldquo;Phone notifications&rdquo; in Profile or &ldquo;Remind me&rdquo; on an assignment), never on first load. Each device's subscription is stored with its keys; the server signs messages with VAPID [21] and sends them through the browser's push service [20], and subscriptions that return HTTP 404 or 410 are deleted. Four events trigger a push: a deadline in two days, a deadline today (both computed in the Asia/Kolkata time zone by an hourly scheduled job), a new assignment, and a status being marked. A <code>push_log</code> table with a unique key on (assignment, student, kind) guarantees each reminder is sent at most once, and sends are batched. Students can switch each type on or off. On iPhones push works only for the installed app (iOS 16.4+), so the interface explains the &ldquo;Add to Home Screen&rdquo; step.</p>
+<p><b>App feel.</b> The shell uses safe-area insets, disables overscroll bounce and tap highlights, and uses view transitions between screens. Motion is limited to transform and opacity for smooth 60&nbsp;fps on mid-range phones and is disabled when the user prefers reduced motion.</p>
+
+<h2>VIII. Implementation</h2>
+<div class="tbl"><div class="tcap">Table IV<b>Technology stack</b></div>
+<table>
+  <thead><tr><th>Layer</th><th>Technology</th></tr></thead>
+  <tbody>
+    <tr><td>Framework</td><td>Next.js (App Router), React 19, TypeScript (strict)</td></tr>
+    <tr><td>Styling, motion</td><td>Tailwind CSS 4 with design tokens; Motion, GSAP</td></tr>
+    <tr><td>Database</td><td>Neon PostgreSQL + pgvector, Drizzle ORM</td></tr>
+    <tr><td>Authentication</td><td>Neon Auth (email one-time code) + student list</td></tr>
+    <tr><td>AI</td><td>Vercel AI SDK; Groq (chat), Gemini (embeddings)</td></tr>
+    <tr><td>PWA</td><td>Web App Manifest, service worker, Web Push (VAPID)</td></tr>
+    <tr><td>Validation</td><td>Zod for every input and AI output</td></tr>
+    <tr><td>Hosting</td><td>Vercel (Node.js runtime), Neon in Singapore</td></tr>
+    <tr><td>Testing</td><td>Vitest, Playwright, k6, Lighthouse</td></tr>
+  </tbody>
+</table></div>
+<p>The database is seeded with the department's structure: 44 theory subjects of the RGPV B.Tech CSIT scheme for semesters 3&ndash;8 with about 1,100 topics, and a list of 270 students. Development followed short iterations, each delivering one feature end to end (data, all states, motion, mobile layout, tests) before the next. Unit tests cover the progress formula, link parsing, countdown formatting and validation schemas (55 tests at the time of writing). The system is deployed publicly and every merge to the main branch is deployed automatically. Table&nbsp;V summarises the development status of each module.</p>
+
+<div class="tbl"><div class="tcap">Table V<b>Module status</b></div>
+<table>
+  <thead><tr><th>Module</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr><td>Sign-in (email code, student list), onboarding</td><td>Implemented</td></tr>
+    <tr><td>Home, menu, notifications panel</td><td>Implemented</td></tr>
+    <tr><td>Subjects &rarr; Units &rarr; Topics with progress</td><td>Implemented</td></tr>
+    <tr><td>Notes: editor, auto-save, links, backlinks, search</td><td>Implemented</td></tr>
+    <tr><td>Assignments: list, calendar, detail, status</td><td>Implemented</td></tr>
+    <tr><td>Graph view (SVG syllabus tree)</td><td>Implemented</td></tr>
+    <tr><td>PWA install, offline page, push subscription</td><td>Implemented</td></tr>
+    <tr><td>Deadline and event push reminders</td><td>In progress</td></tr>
+    <tr><td>Faculty and admin tools, material upload</td><td>In progress</td></tr>
+    <tr><td>AI tutor (RAG) and practice quizzes</td><td>Designed; in development</td></tr>
+    <tr><td>Rich-text editing, offline note editing</td><td>Designed; in development</td></tr>
+  </tbody>
+</table></div>
+
+<h2>IX. Evaluation</h2>
+<h3>A. Performance</h3>
+<p>Performance budgets follow the Core Web Vitals thresholds [23]: Largest Contentful Paint (LCP) under 2.5&nbsp;s, Interaction to Next Paint (INP) under 200&nbsp;ms, Cumulative Layout Shift (CLS) under 0.05, and under 200&nbsp;KB of compressed JavaScript per route. Each main screen is measured with Lighthouse on a throttled mobile profile and on a real mid-range Android phone over 4G.</p>
+<div class="tbl"><div class="tcap">Table VI<b>Measured performance (mobile)</b></div>
+<table>
+  <thead><tr><th>Screen</th><th class="c">LCP (s)</th><th class="c">INP (ms)</th><th class="c">CLS</th><th class="c">JS (KB)</th></tr></thead>
+  <tbody>
+    <tr><td>Home</td><td class="c todo">[ ]</td><td class="c todo">[ ]</td><td class="c todo">[ ]</td><td class="c todo">[ ]</td></tr>
+    <tr><td>Subject / Unit</td><td class="c todo">[ ]</td><td class="c todo">[ ]</td><td class="c todo">[ ]</td><td class="c todo">[ ]</td></tr>
+    <tr><td>Note editor</td><td class="c todo">[ ]</td><td class="c todo">[ ]</td><td class="c todo">[ ]</td><td class="c todo">[ ]</td></tr>
+    <tr><td>Assignments</td><td class="c todo">[ ]</td><td class="c todo">[ ]</td><td class="c todo">[ ]</td><td class="c todo">[ ]</td></tr>
+    <tr><td>Target</td><td class="c">&lt; 2.5</td><td class="c">&lt; 200</td><td class="c">&lt; 0.05</td><td class="c">&lt; 200</td></tr>
+  </tbody>
+</table></div>
+<h3>B. Scalability</h3>
+<p>The expected peak is about 150 concurrent students (e.g., the night before a deadline). A k6 load test on a separate database branch seeded with 300 students ramps from 0 to 200 virtual students over two minutes and holds for five minutes. Each virtual student signs in, opens Home, Subjects, a unit and a topic, edits a note (saving every 5&nbsp;s), and opens Assignments and Profile. The pass criteria are a 95th-percentile response time below 800&nbsp;ms, an error rate below 1% and database CPU below 70%. Results: p95 = <span class="todo">[ ] ms</span>, error rate = <span class="todo">[ ]%</span>, peak database CPU = <span class="todo">[ ]%</span>.</p>
+<h3>C. Usability study</h3>
+<p>Students of the department use Weave for <span class="todo">[one/two]</span> weeks during the semester (N = <span class="todo">[ ]</span>, from <span class="todo">[divisions]</span>). At the end they complete the System Usability Scale (SUS) [2], interpreted with the adjective scale of Bangor et al. [3], and a short questionnaire on a 5-point Likert scale: (Q1) &ldquo;I know which topics of my syllabus I still have to study&rdquo;, (Q2) &ldquo;I did not miss any deadline in this period&rdquo;, (Q3) &ldquo;Linking notes to topics was easy&rdquo;, and (Q4) &ldquo;I trusted the tutor's answers because of the citations&rdquo;. Q1 and Q2 are also asked before the study to compare. Usage logs (notes written, topics covered, reminders opened) are analysed in aggregate only. Results: mean SUS = <span class="todo">[ ]</span> (<span class="todo">[adjective]</span>); Q1 before/after = <span class="todo">[ ] / [ ]</span>; Q2 before/after = <span class="todo">[ ] / [ ]</span>.</p>
+<h3>D. Grounding of the AI tutor</h3>
+<p>A test set of <span class="todo">[50]</span> questions is prepared with faculty: about 70% answerable from the uploaded material of one unit and 30% outside it. For each answer we record (i) whether it is <i>correct</i> according to the faculty member, (ii) whether every claim is <i>supported by a cited source</i>, and (iii) for out-of-scope questions, whether the tutor correctly answered &ldquo;Not covered in your material&rdquo;. We also measure median time to first token. Results: correctness = <span class="todo">[ ]%</span>, citation support = <span class="todo">[ ]%</span>, correct refusals = <span class="todo">[ ]%</span>, median first-token latency = <span class="todo">[ ] ms</span>.</p>
+
+<h2>X. Discussion and Limitations</h2>
+<p><b>Coverage is not understanding.</b> Writing a note on a topic shows engagement, not mastery. Quizzes reduce this gap by reopening topics with low scores, and the 0.3 quiz weight in Eq.&nbsp;(2) is a design choice that should be tuned with real data. <b>Syllabus data.</b> The unit and topic lists are currently drafted from the university scheme and must be verified against the official unit-wise syllabus before wide use. <b>Study design.</b> The usability study is small, from one department, and participants may be self-selected, so results indicate feasibility rather than general effect. <b>Platform limits.</b> iOS delivers push only to installed apps, and free AI tiers have shared rate limits, which the quotas and caching mitigate but do not remove. <b>Privacy.</b> Notes are never shown to faculty, which protects students but means faculty insight is limited to aggregated progress.</p>
+
+<h2>XI. Conclusion and Future Work</h2>
+<p>Weave shows that a single installable web app can connect a department's official syllabus, each student's private linked notes and their deadlines, and turn these into an explainable measure of progress. Restricting AI help to the course's own material, with citations and honest refusals, makes it a study aid rather than a shortcut. Future work includes spaced-repetition review based on quiz history [6], faculty analytics of class-wide weak topics, an interactive graph layout, integration with the college's ERP for the student list and timetable, support for regional languages, and extending the system to other departments.</p>
+
+<h2>Acknowledgment</h2>
+<p>The authors thank <span class="todo">[Guide Name]</span> and the Department of CSIT, <span class="todo">[College Name]</span>, for their guidance, and the students who took part in the study.</p>
+
+<h2>References</h2>
+<ol class="refs">
+  <li>P. Lewis <i>et al.</i>, &ldquo;Retrieval-augmented generation for knowledge-intensive NLP tasks,&rdquo; in <i>Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)</i>, vol. 33, 2020, pp. 9459&ndash;9474.</li>
+  <li>J. Brooke, &ldquo;SUS: A &lsquo;quick and dirty&rsquo; usability scale,&rdquo; in <i>Usability Evaluation in Industry</i>, P. W. Jordan <i>et al.</i>, Eds. London, U.K.: Taylor &amp; Francis, 1996, pp. 189&ndash;194.</li>
+  <li>A. Bangor, P. T. Kortum, and J. T. Miller, &ldquo;An empirical evaluation of the System Usability Scale,&rdquo; <i>Int. J. Hum.&ndash;Comput. Interact.</i>, vol. 24, no. 6, pp. 574&ndash;594, 2008.</li>
+  <li>A. Bi&oslash;rn-Hansen, T. A. Majchrzak, and T.-M. Gr&oslash;nli, &ldquo;Progressive web apps: The possible web-native unifier for mobile development,&rdquo; in <i>Proc. 13th Int. Conf. Web Inf. Syst. Technol. (WEBIST)</i>, 2017, pp. 344&ndash;351.</li>
+  <li>B. J. Zimmerman, &ldquo;Becoming a self-regulated learner: An overview,&rdquo; <i>Theory Into Practice</i>, vol. 41, no. 2, pp. 64&ndash;70, 2002.</li>
+  <li>J. Dunlosky, K. A. Rawson, E. J. Marsh, M. J. Nathan, and D. T. Willingham, &ldquo;Improving students' learning with effective learning techniques,&rdquo; <i>Psychol. Sci. Public Interest</i>, vol. 14, no. 1, pp. 4&ndash;58, 2013.</li>
+  <li>H. L. Roediger and J. D. Karpicke, &ldquo;Test-enhanced learning: Taking memory tests improves long-term retention,&rdquo; <i>Psychol. Sci.</i>, vol. 17, no. 3, pp. 249&ndash;255, 2006.</li>
+  <li>J. D. Novak and A. J. Ca&ntilde;as, &ldquo;The theory underlying concept maps and how to construct and use them,&rdquo; Florida Inst. Hum. Mach. Cognit., Tech. Rep. IHMC CmapTools 2006-01 Rev 01-2008, 2008.</li>
+  <li>V. Bush, &ldquo;As we may think,&rdquo; <i>The Atlantic Monthly</i>, vol. 176, no. 1, pp. 101&ndash;108, Jul. 1945.</li>
+  <li>W3C, &ldquo;Web Application Manifest,&rdquo; W3C Working Draft. [Online]. Available: https://www.w3.org/TR/appmanifest/</li>
+  <li>W3C, &ldquo;Service Workers,&rdquo; W3C Candidate Recommendation. [Online]. Available: https://www.w3.org/TR/service-workers/</li>
+  <li>W3C, &ldquo;Push API,&rdquo; W3C Working Draft. [Online]. Available: https://www.w3.org/TR/push-api/</li>
+  <li>M. Dougiamas and P. Taylor, &ldquo;Moodle: Using learning communities to create an open source course management system,&rdquo; in <i>Proc. EdMedia: World Conf. Educ. Media Technol.</i>, 2003, pp. 171&ndash;178.</li>
+  <li>E. Kasneci <i>et al.</i>, &ldquo;ChatGPT for good? On opportunities and challenges of large language models for education,&rdquo; <i>Learn. Individ. Differ.</i>, vol. 103, Art. no. 102274, 2023.</li>
+  <li>Z. Ji <i>et al.</i>, &ldquo;Survey of hallucination in natural language generation,&rdquo; <i>ACM Comput. Surv.</i>, vol. 55, no. 12, pp. 1&ndash;38, 2023.</li>
+  <li>P. A. Mueller and D. M. Oppenheimer, &ldquo;The pen is mightier than the keyboard: Advantages of longhand over laptop note taking,&rdquo; <i>Psychol. Sci.</i>, vol. 25, no. 6, pp. 1159&ndash;1168, 2014.</li>
+  <li>K. A. Kiewra, &ldquo;A review of note-taking: The encoding-storage paradigm and beyond,&rdquo; <i>Educ. Psychol. Rev.</i>, vol. 1, no. 2, pp. 147&ndash;172, 1989.</li>
+  <li>Y. A. Malkov and D. A. Yashunin, &ldquo;Efficient and robust approximate nearest neighbor search using hierarchical navigable small world graphs,&rdquo; <i>IEEE Trans. Pattern Anal. Mach. Intell.</i>, vol. 42, no. 4, pp. 824&ndash;836, 2020.</li>
+  <li>Google, &ldquo;Google Classroom.&rdquo; [Online]. Available: https://classroom.google.com</li>
+  <li>M. Thomson, E. Damaggio, and B. Raymor, &ldquo;Generic event delivery using HTTP push,&rdquo; IETF RFC 8030, Dec. 2016.</li>
+  <li>M. Thomson and P. Beverloo, &ldquo;Voluntary application server identification (VAPID) for web push,&rdquo; IETF RFC 8292, Nov. 2017.</li>
+  <li>Government of India, &ldquo;The Digital Personal Data Protection Act, 2023,&rdquo; Act No. 22 of 2023, Ministry of Law and Justice, Aug. 2023.</li>
+  <li>Google, &ldquo;Web Vitals,&rdquo; web.dev. [Online]. Available: https://web.dev/articles/vitals</li>
+</ol>
+
+</div>
+</body>
+</html>

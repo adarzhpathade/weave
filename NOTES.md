@@ -62,3 +62,5 @@ Newest at the bottom. Format: `- YYYY-MM-DD — decision/assumption — why`.
 - 2026-11-24 — Web push backend (b2): subscriptions upserted/deleted without transactions (neon-http safe); 404/410 status automatically deletes expired subscriptions; notifications displayed via service worker with fallback for malformed payload. — b2-push-backend task.
 
 - 2026-11-24 — Real sign-in with email code (Neon Auth OTP): requestSignInCode gates OTP dispatch to active students on the list; DEMO_STUDENT_EMAIL bypasses OTP so demo keeps working; weave_session cookie remains untouched. — b1-real-signin task.
+- 2026-12-10: `agy models` lists only Gemini 4 Hydrogen (low/medium/high/xhigh) on this account; Argon/Neon are not available. Top-tier tasks go to `gemini-4-hydrogen-xhigh` until that changes.
+- 2026-12-10: Team progress page lives at `public/team/` (static, like the deck; public because `proxy.ts` lets files with an extension through). Content in `public/team/data.js`. Proposed backend split: Aashi Bindal = push + notifications, Aashi Sajjan = faculty tools, Farhin Khan = admin + data.

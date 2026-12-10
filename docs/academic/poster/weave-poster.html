@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Weave Poster</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+  :root {
+    --bg: #F4F4F1; --surface: #FFFFFF; --ink: #0B0B0C; --muted: #6E6E73; --line: #D8D8D3;
+    --night: #0B0B0C; --on-night: #F4F4F1; --night-line: #2C2C30;
+    --lime: #62E04E; --accent: #6D6AF4; --late: #FFB21E;
+    --sub1: #D7C6F7; --sub2: #E9F49A; --sub3: #A58CF2; --sub4: #C8CDF7; --sub5: #BDE9D3; --sub6: #F8CBAA;
+    --mono: "JetBrains Mono", Consolas, monospace;
+  }
+  @page { size: 841mm 594mm; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { width: 841mm; height: 594mm; background: var(--bg); color: var(--ink); font-family: Urbanist, "Segoe UI", sans-serif; font-size: 15pt; line-height: 1.28; overflow: hidden; }
+  .poster { width: 841mm; height: 594mm; padding: 17mm 20mm 15mm; display: grid; grid-template-rows: auto 1fr; gap: 9mm; }
+  .grey { color: var(--muted); }
+  b { font-weight: 800; }
+  code, .m { font-family: var(--mono); }
+
+  /* header */
+  header { display: grid; grid-template-columns: auto 1fr auto; align-items: end; gap: 12mm; padding-bottom: 7mm; border-bottom: 0.6mm solid var(--ink); }
+  .logo { font-size: 128pt; font-weight: 900; letter-spacing: -0.045em; line-height: 0.8; }
+  .tag { font-size: 30pt; font-weight: 800; line-height: 1.04; letter-spacing: -0.015em; }
+  .summary { font-size: 18pt; color: var(--muted); margin-top: 2.5mm; line-height: 1.3; max-width: 360mm; }
+  .team { text-align: right; }
+  .team .name { font-size: 30pt; font-weight: 900; letter-spacing: -0.02em; display: inline-flex; align-items: center; gap: 3.5mm; }
+  .dot { width: 5.5mm; height: 5.5mm; border-radius: 50%; background: var(--lime); display: inline-block; }
+  .team .members { font-size: 18pt; font-weight: 600; margin: 1.5mm 0 1mm; }
+  .team .dept { font-size: 13.5pt; color: var(--muted); font-weight: 500; }
+
+  /* grid */
+  main { display: grid; grid-template-columns: 1fr 1fr 1.14fr 1fr; gap: 0; min-height: 0; }
+  .col { display: flex; flex-direction: column; justify-content: space-between; gap: 5mm; padding: 0 7mm; border-left: 0.35mm solid var(--line); min-height: 0; }
+  .col:first-child { padding-left: 0; border-left: none; }
+  .col:last-child { padding-right: 0; }
+  section { min-height: 0; }
+  .sh { display: flex; align-items: baseline; gap: 3mm; margin-bottom: 2.8mm; }
+  .sh .n { font-family: var(--mono); font-size: 16.2pt; color: var(--muted); font-weight: 500; }
+  h2 { font-size: 31.1pt; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
+  .pill { display: inline-block; border-radius: 99mm; padding: 0.4mm 2.6mm; font-size: 14.2pt; font-weight: 700; font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.08em; vertical-align: middle; }
+  .p-plan { background: var(--sub1); }
+  .lbl { font-family: var(--mono); font-size: 14.2pt; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+
+  ul.tight { list-style: none; }
+  ul.tight li { position: relative; padding-left: 4.5mm; margin-bottom: 1.3mm; font-size: 18.9pt; line-height: 1.25; }
+  ul.tight li::before { content: ""; position: absolute; left: 0; top: 2.4mm; width: 1.8mm; height: 1.8mm; border-radius: 50%; background: var(--ink); }
+
+  .layers { display: grid; gap: 1.6mm; margin-bottom: 3mm; }
+  .layer { display: grid; grid-template-columns: 27mm 1fr; gap: 3mm; align-items: center; font-size: 18.2pt; line-height: 1.22; }
+  .chip { border-radius: 99mm; padding: 1mm 0; font-weight: 800; font-size: 16.9pt; text-align: center; }
+  ol.obj { padding-left: 6mm; font-size: 18.2pt; line-height: 1.25; }
+  ol.obj li { margin-bottom: 0.8mm; }
+  ol.obj li::marker { font-family: var(--mono); font-size: 14.9pt; color: var(--muted); }
+
+  .stake { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5mm 4mm; }
+  .st { display: grid; grid-template-columns: 8mm 1fr; gap: 2.4mm; align-items: start; font-size: 16.9pt; line-height: 1.2; }
+  .av { width: 8mm; height: 8mm; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 14.9pt; }
+  .st b { display: block; font-size: 18.9pt; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 16.9pt; line-height: 1.2; }
+  th { text-align: left; font-family: var(--mono); font-size: 13.5pt; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 500; padding: 0 2mm 1.4mm 0; border-bottom: 0.4mm solid var(--ink); }
+  td { padding: 1.35mm 2mm 1.35mm 0; border-bottom: 0.3mm solid var(--line); vertical-align: top; }
+  td:first-child { font-weight: 800; white-space: nowrap; }
+
+  svg.dia { width: 100%; height: auto; display: block; }
+
+  .screens { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3.5mm; }
+  .phone { background: var(--night); border-radius: 5.5mm; padding: 1.2mm; }
+  .phone img { width: 100%; display: block; border-radius: 4.5mm; }
+  .cap { text-align: center; margin-top: 1.6mm; font-size: 16.9pt; font-weight: 800; }
+
+  .code { background: var(--night); color: var(--on-night); border-radius: 4mm; padding: 3.5mm 4.5mm; font-family: var(--mono); font-size: 15.5pt; line-height: 1.42; white-space: pre; margin: 2.5mm 0; }
+  .code .c { color: #8E8E96; } .code .k { color: var(--sub3); } .code .f { color: var(--lime); } .code .s { color: var(--sub2); }
+  .formula { display: grid; grid-template-columns: 31mm 1fr; border-top: 0.4mm solid var(--ink); }
+  .formula > * { padding: 1.3mm 0; border-bottom: 0.3mm solid var(--line); font-size: 17.6pt; }
+  .formula .k { font-family: var(--mono); font-size: 14.2pt; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding-top: 1.9mm; }
+  .bands { display: grid; grid-template-columns: 0.7fr 1fr 1.1fr 1fr; gap: 1.2mm; margin-top: 2.5mm; }
+  .band { border-radius: 2mm; padding: 1.3mm 2mm; font-size: 14.9pt; line-height: 1.1; }
+  .band b { display: block; font-size: 16.2pt; }
+  .ex { font-size: 17.6pt; line-height: 1.28; }
+
+  .pipe { display: flex; flex-wrap: wrap; align-items: center; gap: 1.4mm; margin-bottom: 2.5mm; font-size: 16.2pt; font-weight: 700; }
+  .pipe span.s { border: 0.35mm solid var(--line); background: var(--surface); border-radius: 99mm; padding: 0.7mm 2.6mm; }
+  .pipe span.s.on { background: var(--sub1); border-color: var(--sub1); }
+  .pipe .a { color: var(--muted); }
+  .params { display: grid; grid-template-columns: 1fr 1fr; gap: 0 4mm; }
+  .params div { display: flex; justify-content: space-between; gap: 2mm; border-bottom: 0.3mm solid var(--line); padding: 1.1mm 0; font-size: 16.9pt; }
+  .params div span:first-child { color: var(--muted); }
+  .params div span:last-child { font-weight: 800; text-align: right; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2mm; margin: 2.5mm 0 2.5mm; }
+  .stat .v { font-size: 37.8pt; font-weight: 900; letter-spacing: -0.03em; line-height: 1; }
+  .stat .l { font-size: 14.2pt; color: var(--muted); line-height: 1.15; margin-top: 0.6mm; }
+  .status { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6mm 4mm; font-size: 16.9pt; }
+  .status div { display: flex; gap: 2mm; }
+  .tick { font-weight: 900; width: 4mm; flex: none; }
+  .wip { color: var(--muted); }
+
+  .qrs { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 3mm 4mm; align-items: center; border-top: 0.4mm solid var(--ink); padding-top: 3.5mm; }
+  .qr { width: 27mm; height: 27mm; background: #FFFFFF; border: 0.3mm solid var(--line); border-radius: 2mm; padding: 1.6mm; }
+  .qr svg { width: 100%; height: 100%; display: block; }
+  .qrt b { display: block; font-size: 18.9pt; }
+  .qrt span { font-family: var(--mono); font-size: 12.8pt; color: var(--muted);  line-height: 1.25; display: block; }
+</style>
+</head>
+<body>
+<div class="poster">
+
+<header>
+  <div class="logo">Weave</div>
+  <div>
+    <div class="tag">Syllabus, notes and deadlines. <span class="grey">Woven into one PWA.</span></div>
+    <div class="summary">A syllabus-mapped Progressive Web App: private Markdown notes link to the topic tree (Semester → Subject → Unit → Topic), a server-side model computes coverage, and VAPID Web Push delivers deadline reminders. Next.js 16 · React 19 · PostgreSQL + pgvector · Vercel.</div>
+  </div>
+  <div class="team">
+    <div class="name"><span class="dot"></span>Team DevZ</div>
+    <div class="members">Adarsh Pathade · Aashi Sajjan · Aashi Bindal · Farhin Khan</div>
+    <div class="dept">Dept. of Computer Science &amp; Information Technology · Minor Project 2026–27</div>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ COLUMN 1 ============ -->
+<div class="col">
+  <section>
+    <div class="sh"><span class="n">01</span><h2>Problem</h2></div>
+    <ul class="tight">
+      <li><b>Deadlines are announced verbally</b>, with no reminder system.</li>
+      <li><b>Notes aren't linked to the syllabus</b>, so coverage is invisible before exams.</li>
+      <li><b>Material is scattered</b> across WhatsApp, Drive and email.</li>
+      <li><b>Generic AI answers</b> aren't grounded in what was taught.</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="sh"><span class="n">02</span><h2>Solution &amp; objectives</h2></div>
+    <div class="layers">
+      <div class="layer"><span class="chip" style="background:var(--sub4)">Official</span><span>Curriculum tree + assignments, defined by the department</span></div>
+      <div class="layer"><span class="chip" style="background:var(--sub2)">Personal</span><span>Private notes with topic links, <code>[[note]]</code> links and backlinks</span></div>
+      <div class="layer"><span class="chip" style="background:var(--lime)">Progress</span><span>Coverage computed server-side from links + quiz scores</span></div>
+    </div>
+    <ol class="obj">
+      <li>Model a shared curriculum for 2 programs and 6 semesters</li>
+      <li>Explainable topic → semester progress in one module</li>
+      <li>Push reminders on Android <b>and</b> iOS, no app store</li>
+      <li>p95 &lt; 800 ms at 200 concurrent students</li>
+      <li>AI answers only from permitted sources, with citations</li>
+    </ol>
+  </section>
+
+  <section>
+    <div class="sh"><span class="n">03</span><h2>Stakeholders</h2></div>
+    <div class="stake">
+      <div class="st"><div class="av" style="background:var(--lime)">S</div><div><b>Students</b>Notes, coverage, reminders, grounded AI</div></div>
+      <div class="st"><div class="av" style="background:var(--sub1)">F</div><div><b>Faculty</b>Assignments, offline marking, material, class progress</div></div>
+      <div class="st"><div class="av" style="background:var(--sub5)">D</div><div><b>Department</b>CSV import of students + syllabus, semester rollover</div></div>
+      <div class="st"><div class="av" style="background:var(--sub6)">C</div><div><b>College</b>Low-cost, minimal data (DPDP Act 2023)</div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh"><span class="n">04</span><h2>Methodology</h2></div>
+    <div class="pipe">
+      <span class="s">0 · scaffold + DB</span><span class="a">→</span><span class="s">1 · design tokens</span><span class="a">→</span><span class="s on">2 · student PWA</span><span class="a">→</span><span class="s">3 · faculty / admin</span><span class="a">→</span><span class="s">4 · AI extras</span>
+    </div>
+    <ul class="tight">
+      <li>Iterative phases; each feature built end to end (data, all states, mobile, tests) before the next.</li>
+      <li>One branch per task → PR → typecheck + lint + tests + Playwright screenshot → squash-merge → auto-deploy.</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="sh"><span class="n">05</span><h2>Tech stack</h2></div>
+    <table>
+      <thead><tr><th>Layer</th><th>Technology</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Framework</td><td>Next.js 16, React 19, TS strict</td><td>RSC + server actions, one codebase</td></tr>
+        <tr><td>UI</td><td>Tailwind 4 tokens, Motion, GSAP</td><td>Design tokens, 60 fps motion</td></tr>
+        <tr><td>Database</td><td>Neon Postgres + pgvector</td><td>Relational + vectors, one DB</td></tr>
+        <tr><td>ORM</td><td>Drizzle ORM + migrations</td><td>Typed SQL, constraints in schema</td></tr>
+        <tr><td>Auth</td><td>Neon Auth email OTP</td><td>No passwords, allow-list</td></tr>
+        <tr><td>Validation</td><td>Zod</td><td>Every input + AI output</td></tr>
+        <tr><td>PWA</td><td>Service worker, Web Push</td><td>Offline + install, no store</td></tr>
+        <tr><td>AI</td><td>AI SDK, Groq + Gemini</td><td>Fast chat + embeddings</td></tr>
+        <tr><td>Hosting</td><td>Vercel (Node, sin1)</td><td>Auto-deploy from <code>main</code></td></tr>
+        <tr><td>Testing</td><td>Vitest, Playwright, k6</td><td>Logic, E2E, load</td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<!-- ============ COLUMN 2 ============ -->
+<div class="col">
+  <section>
+    <div class="sh"><span class="n">06</span><h2>System architecture</h2></div>
+    <svg class="dia" viewBox="0 0 400 330" xmlns="http://www.w3.org/2000/svg" font-family="Urbanist, sans-serif">
+      <defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="#6E6E73"/></marker></defs>
+      <rect x="1" y="1" width="398" height="62" rx="9" fill="#FFFFFF" stroke="#D8D8D3"/>
+      <text x="12" y="17" font-family="JetBrains Mono" font-size="8" letter-spacing="1" fill="#6E6E73">CLIENT · STUDENT PHONE / LAPTOP</text>
+      <rect x="12" y="26" width="120" height="28" rx="14" fill="#0B0B0C"/><text x="72" y="44" text-anchor="middle" font-size="10.5" font-weight="800" fill="#F4F4F1">PWA · React 19</text>
+      <rect x="140" y="26" width="120" height="28" rx="14" fill="#F4F4F1" stroke="#D8D8D3"/><text x="200" y="44" text-anchor="middle" font-size="10.5" font-weight="700">Service worker</text>
+      <rect x="268" y="26" width="120" height="28" rx="14" fill="#F4F4F1" stroke="#D8D8D3"/><text x="328" y="44" text-anchor="middle" font-size="10.5" font-weight="700">Cache · IndexedDB</text>
+      <line x1="72" y1="64" x2="72" y2="82" stroke="#6E6E73" stroke-width="1.3" marker-end="url(#ar)" marker-start="url(#ar)"/>
+      <text x="80" y="77" font-size="8.5" fill="#6E6E73" font-weight="600">HTTPS · RSC payloads</text>
+      <rect x="1" y="84" width="398" height="24" rx="7" fill="#62E04E"/>
+      <text x="200" y="100" text-anchor="middle" font-size="10.5" font-weight="800">proxy.ts: verify HMAC session cookie → else redirect /login</text>
+      <rect x="1" y="116" width="398" height="104" rx="9" fill="#0B0B0C"/>
+      <text x="12" y="132" font-family="JetBrains Mono" font-size="8" letter-spacing="1" fill="#9C9CA3">NEXT.JS ON VERCEL · NODE RUNTIME · REGION SIN1</text>
+      <rect x="12" y="140" width="120" height="36" rx="7" fill="#2C2C30"/><text x="72" y="155" text-anchor="middle" font-size="10" font-weight="800" fill="#F4F4F1">Server Components</text><text x="72" y="168" text-anchor="middle" font-size="8.5" fill="#9C9CA3">read · lib/db/queries</text>
+      <rect x="140" y="140" width="120" height="36" rx="7" fill="#2C2C30"/><text x="200" y="155" text-anchor="middle" font-size="10" font-weight="800" fill="#F4F4F1">Server actions</text><text x="200" y="168" text-anchor="middle" font-size="8.5" fill="#9C9CA3">Zod → guard → write</text>
+      <rect x="268" y="140" width="120" height="36" rx="7" fill="#2C2C30"/><text x="328" y="155" text-anchor="middle" font-size="10" font-weight="800" fill="#F4F4F1">Route handlers</text><text x="328" y="168" text-anchor="middle" font-size="8.5" fill="#9C9CA3">/api/push · /api/cron</text>
+      <rect x="12" y="184" width="120" height="26" rx="13" fill="#D7C6F7"/><text x="72" y="201" text-anchor="middle" font-size="10" font-weight="800">lib/progress</text>
+      <rect x="140" y="184" width="120" height="26" rx="13" fill="#E9F49A"/><text x="200" y="201" text-anchor="middle" font-size="10" font-weight="800">lib/push · web-push</text>
+      <rect x="268" y="184" width="120" height="26" rx="13" fill="#C8CDF7"/><text x="328" y="201" text-anchor="middle" font-size="10" font-weight="800">lib/ai (planned)</text>
+      <g stroke="#6E6E73" stroke-width="1.3" fill="none">
+        <line x1="72" y1="221" x2="72" y2="246" marker-end="url(#ar)" marker-start="url(#ar)"/>
+        <line x1="200" y1="221" x2="200" y2="246" marker-end="url(#ar)" marker-start="url(#ar)"/>
+        <line x1="300" y1="221" x2="300" y2="290" marker-end="url(#ar)"/>
+        <line x1="356" y1="221" x2="356" y2="290" marker-end="url(#ar)" marker-start="url(#ar)"/>
+      </g>
+      <text x="78" y="238" font-size="8.5" fill="#6E6E73" font-weight="600">SQL (pooled)</text>
+      <text x="206" y="238" font-size="8.5" fill="#6E6E73" font-weight="600">OTP</text>
+      <text x="305" y="238" font-size="8.5" fill="#6E6E73" font-weight="600">VAPID</text>
+      <text x="361" y="238" font-size="8.5" fill="#6E6E73" font-weight="600">API</text>
+      <rect x="1" y="248" width="256" height="34" rx="9" fill="#FFFFFF" stroke="#D8D8D3"/>
+      <text x="12" y="261" font-family="JetBrains Mono" font-size="7.5" letter-spacing="1" fill="#6E6E73">NEON · SINGAPORE (~80 MS)</text>
+      <text x="12" y="275" font-size="10" font-weight="800">Postgres + pgvector</text>
+      <text x="140" y="275" font-size="10" font-weight="800">Neon Auth · Storage</text>
+      <rect x="268" y="292" width="64" height="36" rx="7" fill="#E9F49A"/><text x="300" y="307" text-anchor="middle" font-size="9" font-weight="800">Push svc</text><text x="300" y="319" text-anchor="middle" font-size="7.5">FCM · APNs</text>
+      <rect x="336" y="292" width="63" height="36" rx="7" fill="#D7C6F7"/><text x="367" y="307" text-anchor="middle" font-size="9" font-weight="800">LLMs</text><text x="367" y="319" text-anchor="middle" font-size="7.5">Groq · Gemini</text>
+      <path d="M268 316 H140 V300 H12" stroke="#6E6E73" stroke-width="1.3" fill="none" stroke-dasharray="4 3"/>
+      <text x="12" y="296" font-size="8.5" fill="#6E6E73" font-weight="600">push → service worker → notification (app closed)</text>
+    </svg>
+  </section>
+
+  <section>
+    <div class="sh"><span class="n">07</span><h2>Database design</h2> <span class="lbl">Drizzle · 19 tables</span></div>
+    <svg class="dia" viewBox="0 0 400 292" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono, monospace">
+      <g stroke="#6E6E73" stroke-width="1.2" fill="none">
+        <line x1="66" y1="58" x2="66" y2="76"/>
+        <line x1="127" y1="30" x2="139" y2="30" stroke-dasharray="3 2"/>
+        <line x1="261" y1="30" x2="273" y2="30"/>
+        <line x1="334" y1="58" x2="334" y2="76"/>
+        <line x1="334" y1="130" x2="334" y2="148"/>
+        <line x1="127" y1="102" x2="139" y2="102"/>
+        <line x1="200" y1="130" x2="200" y2="148"/>
+        <line x1="261" y1="174" x2="273" y2="174"/>
+        <line x1="66" y1="130" x2="66" y2="148"/>
+        <path d="M127 190 H133 V246 H139"/>
+        <line x1="261" y1="246" x2="273" y2="246"/>
+        <path d="M66 202 V220"/>
+      </g>
+      <g font-size="7.5" fill="#6E6E73">
+        <text x="70" y="70">1:N</text><text x="338" y="70">1:N</text><text x="338" y="142">1:N</text><text x="204" y="142">1:N</text><text x="70" y="142">1:N</text>
+      </g>
+      <g fill="#FFFFFF" stroke="#0B0B0C" stroke-width="0.9">
+        <rect x="5" y="4" width="122" height="54" rx="5"/><rect x="139" y="4" width="122" height="54" rx="5"/><rect x="273" y="4" width="122" height="54" rx="5"/>
+        <rect x="5" y="76" width="122" height="54" rx="5"/><rect x="139" y="76" width="122" height="54" rx="5"/><rect x="273" y="76" width="122" height="54" rx="5"/>
+        <rect x="5" y="148" width="122" height="54" rx="5"/><rect x="139" y="148" width="122" height="54" rx="5"/><rect x="273" y="148" width="122" height="54" rx="5"/>
+        <rect x="5" y="220" width="122" height="54" rx="5"/><rect x="139" y="220" width="122" height="54" rx="5"/><rect x="273" y="220" width="122" height="54" rx="5"/>
+      </g>
+      <g fill="#C8CDF7"><rect x="5.5" y="4.5" width="121" height="15" rx="4.5"/><rect x="5.5" y="76.5" width="121" height="15" rx="4.5"/><rect x="5.5" y="148.5" width="121" height="15" rx="4.5"/></g>
+      <g fill="#E9F49A"><rect x="139.5" y="4.5" width="121" height="15" rx="4.5"/><rect x="273.5" y="4.5" width="121" height="15" rx="4.5"/><rect x="273.5" y="76.5" width="121" height="15" rx="4.5"/><rect x="273.5" y="148.5" width="121" height="15" rx="4.5"/></g>
+      <g fill="#D7C6F7"><rect x="139.5" y="76.5" width="121" height="15" rx="4.5"/><rect x="139.5" y="148.5" width="121" height="15" rx="4.5"/></g>
+      <g fill="#F8CBAA"><rect x="139.5" y="220.5" width="121" height="15" rx="4.5"/><rect x="5.5" y="220.5" width="121" height="15" rx="4.5"/></g>
+      <g fill="#BDE9D3"><rect x="273.5" y="220.5" width="121" height="15" rx="4.5"/></g>
+      <g font-size="8.6" font-weight="700" fill="#0B0B0C">
+        <text x="11" y="15">divisions</text><text x="145" y="15">program_subjects</text><text x="279" y="15">subjects</text>
+        <text x="11" y="87">students</text><text x="145" y="87">notes</text><text x="279" y="87">units</text>
+        <text x="11" y="159">assignment_marks</text><text x="145" y="159">note_links</text><text x="279" y="159">topics</text>
+        <text x="11" y="231">push_subscriptions</text><text x="145" y="231">assignments</text><text x="279" y="231">push_log</text>
+      </g>
+      <g font-size="7.4" fill="#3A3A3E">
+        <text x="11" y="32">program_id FK</text><text x="11" y="43">current_semester 3..8</text><text x="11" y="54">UQ(program,name,year)</text>
+        <text x="145" y="32">semester 3..8</text><text x="145" y="43">kind core|elective</text><text x="145" y="54">UQ(program, subject)</text>
+        <text x="279" y="32">code, name</text><text x="279" y="43">short_name</text><text x="279" y="54">UQ(department, code)</text>
+        <text x="11" y="104">email UQ</text><text x="11" y="115">enrollment_no UQ</text><text x="11" y="126">division_id FK</text>
+        <text x="145" y="104">owner_id FK</text><text x="145" y="115">content_md</text><text x="145" y="126">search_vector tsvector</text>
+        <text x="279" y="104">subject_id FK</text><text x="279" y="115">title</text><text x="279" y="126">UQ(subject, order)</text>
+        <text x="11" y="176">status sub|late|none</text><text x="11" y="187">marks, remark</text><text x="11" y="198">UQ(assignment, student)</text>
+        <text x="145" y="176">topic_id | target_note</text><text x="145" y="187">CHECK exactly one</text><text x="145" y="198">FK RESTRICT on topic</text>
+        <text x="279" y="176">unit_id FK</text><text x="279" y="187">title</text><text x="279" y="198">UQ(unit, order)</text>
+        <text x="11" y="248">endpoint UQ</text><text x="11" y="259">p256dh, auth</text><text x="11" y="270">user_id FK</text>
+        <text x="145" y="248">subject_id FK</text><text x="145" y="259">due_at timestamptz</text><text x="145" y="270">→ divisions (M:N)</text>
+        <text x="279" y="248">kind due_2d|today|…</text><text x="279" y="259">UQ(assignment,</text><text x="279" y="270">  student, kind)</text>
+      </g>
+      <text x="200" y="288" text-anchor="middle" font-family="Urbanist, sans-serif" font-size="8.5" fill="#6E6E73">A subject is defined once; program_subjects places it per program and semester (CSIT and CY share rows).</text>
+    </svg>
+  </section>
+
+  <section>
+    <div class="sh"><span class="n">08</span><h2>Security &amp; privacy</h2></div>
+    <ul class="tight">
+      <li><b>Allow-list sign-in:</b> only <code>active</code> rows in <code>students</code> get a code.</li>
+      <li><b>Session:</b> HMAC-SHA256 signed, <code>httpOnly</code>, <code>SameSite=Lax</code>, 30 days.</li>
+      <li><b>Server-side checks</b> (role + owner/division/semester) in every action.</li>
+      <li><b>Notes are owner-only</b>; faculty see aggregates; no student uploads.</li>
+      <li><b>Integrity in the DB:</b> CHECK, UNIQUE, FK RESTRICT (deleting a topic never deletes notes).</li>
+    </ul>
+  </section>
+</div>
+
+<!-- ============ COLUMN 3 ============ -->
+<div class="col">
+  <section>
+    <div class="sh"><span class="n">09</span><h2>Interface</h2> <span class="lbl">390 px · mobile-first</span></div>
+    <div class="screens">
+      <div><div class="phone"><img src="../../../public/deck/img/home.png" alt="Home"></div><div class="cap">Home</div></div>
+      <div><div class="phone"><img src="../../../public/deck/img/subjects.png" alt="Subjects"></div><div class="cap">Subjects</div></div>
+      <div><div class="phone"><img src="../../../public/deck/img/notes.png" alt="Notes"></div><div class="cap">Notes</div></div>
+      <div><div class="phone"><img src="../../../public/deck/img/graph.png" alt="Graph"></div><div class="cap">Graph</div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh"><span class="n">10</span><h2>Sign-in flow</h2></div>
+    <svg class="dia" viewBox="0 0 400 236" xmlns="http://www.w3.org/2000/svg" font-family="Urbanist, sans-serif">
+      <defs><marker id="sq" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0B0B0C"/></marker></defs>
+      <g font-size="10" font-weight="800" text-anchor="middle">
+        <rect x="2" y="2" width="84" height="22" rx="11" fill="#0B0B0C"/><text x="44" y="17" fill="#F4F4F1">Student</text>
+        <rect x="108" y="2" width="84" height="22" rx="11" fill="#62E04E"/><text x="150" y="17">Server action</text>
+        <rect x="214" y="2" width="84" height="22" rx="11" fill="#C8CDF7"/><text x="256" y="17">Postgres</text>
+        <rect x="314" y="2" width="84" height="22" rx="11" fill="#D7C6F7"/><text x="356" y="17">Neon Auth</text>
+      </g>
+      <g stroke="#D8D8D3" stroke-width="1.2" stroke-dasharray="3 3"><line x1="44" y1="24" x2="44" y2="206"/><line x1="150" y1="24" x2="150" y2="206"/><line x1="256" y1="24" x2="256" y2="206"/><line x1="356" y1="24" x2="356" y2="206"/></g>
+      <g stroke="#0B0B0C" stroke-width="1.2" fill="none">
+        <line x1="44" y1="44" x2="148" y2="44" marker-end="url(#sq)"/>
+        <line x1="150" y1="68" x2="254" y2="68" marker-end="url(#sq)"/>
+        <line x1="256" y1="88" x2="152" y2="88" marker-end="url(#sq)" stroke-dasharray="4 2"/>
+        <line x1="150" y1="110" x2="354" y2="110" marker-end="url(#sq)"/>
+        <path d="M356 130 H46" marker-end="url(#sq)" stroke-dasharray="4 2"/>
+        <line x1="44" y1="154" x2="148" y2="154" marker-end="url(#sq)"/>
+        <line x1="150" y1="174" x2="354" y2="174" marker-end="url(#sq)"/>
+        <line x1="150" y1="198" x2="46" y2="198" marker-end="url(#sq)"/>
+      </g>
+      <g font-size="8.8" font-weight="600" fill="#0B0B0C">
+        <text x="50" y="40">requestSignInCode(email)</text>
+        <text x="156" y="64">active student on list?</text>
+        <text x="160" y="84" fill="#6E6E73">yes (else NOT_ON_LIST)</text>
+        <text x="160" y="106">sendEmailCode → 6-digit OTP</text>
+        <text x="200" y="126" fill="#6E6E73">code by email</text>
+        <text x="50" y="150">verifySignInCode(code)</text>
+        <text x="160" y="170">verifyEmailCode</text>
+        <text x="50" y="194">Set-Cookie weave_session (HMAC)</text>
+      </g>
+      <rect x="2" y="210" width="396" height="24" rx="7" fill="#FFFFFF" stroke="#D8D8D3"/>
+      <text x="200" y="226" text-anchor="middle" font-size="9.2" font-weight="700">Every later request: proxy.ts verifies the cookie signature → app route, or redirect to /login</text>
+    </svg>
+  </section>
+
+  <section>
+    <div class="sh"><span class="n">11</span><h2>PWA &amp; Web Push</h2></div>
+    <table>
+      <thead><tr><th>Request</th><th>Service-worker strategy</th></tr></thead>
+      <tbody>
+        <tr><td>App shell, JS, CSS</td><td>Precache (versioned)</td></tr>
+        <tr><td>Fonts, icons, images</td><td>Cache-first, 30 days</td></tr>
+        <tr><td>Page navigation</td><td>Network-first 3 s → cache → <code>/offline</code></td></tr>
+        <tr><td>Auth, mutations</td><td>Network-only</td></tr>
+      </tbody>
+    </table>
+    <div class="pipe" style="margin-top:3mm">
+      <span class="s">Cron (hourly)</span><span class="a">→</span><span class="s">due in 2 d / today (IST)</span><span class="a">→</span><span class="s on">push_log dedupe</span><span class="a">→</span><span class="s">web-push + VAPID</span><span class="a">→</span><span class="s">SW notification</span>
+    </div>
+    <ul class="tight">
+      <li>Permission asked only after a tap; 404/410 endpoints are deleted.</li>
+      <li>iOS 16.4+: push works after “Add to Home Screen”, as the UI explains.</li>
+    </ul>
+  </section>
+</div>
+
+<!-- ============ COLUMN 4 ============ -->
+<div class="col">
+  <section>
+    <div class="sh"><span class="n">12</span><h2>Progress algorithm</h2></div>
+    <div class="formula">
+      <span class="k">Topic</span><span>covered ⇔ notes ≥ 1 ∧ (no quiz ∨ best quiz ≥ 50%)</span>
+      <span class="k">Unit</span><span><code>0.7·covered/total + 0.3·quizAvg</code></span>
+      <span class="k">Subject</span><span>mean of its unit ratios</span>
+      <span class="k">Semester</span><span>mean of its subject %</span>
+    </div>
+<div class="code"><span class="c">// lib/progress/index.ts: the only place the formula lives</span>
+<span class="k">export function</span> <span class="f">computeSubjectPercent</span>(units) {
+  <span class="k">if</span> (units.length === <span class="s">0</span>) <span class="k">return</span> <span class="s">0</span>;
+  <span class="k">let</span> sum = <span class="s">0</span>;
+  <span class="k">for</span> (<span class="k">const</span> u <span class="k">of</span> units)
+    sum += <span class="f">computeUnitRatio</span>(u.coveredTopics, u.totalTopics);
+  <span class="k">return</span> Math.<span class="f">round</span>((sum / units.length) * <span class="s">100</span>);
+}</div>
+    <p class="ex"><b>Example:</b> 4/5 topics, quiz 60% → 0.7·80 + 0.3·60 = <b>74%</b>. Averaging units (not topics) stops a large unit dominating: units 1/1 and 0/9 → <b>50%</b>, not 10%.</p>
+    <div class="bands">
+      <div class="band" style="background:var(--surface);border:0.3mm solid var(--line)"><b>0%</b>Not started</div>
+      <div class="band" style="background:var(--sub6)"><b>1–39%</b>Low</div>
+      <div class="band" style="background:var(--sub2)"><b>40–75%</b>In progress</div>
+      <div class="band" style="background:var(--lime)"><b>&gt;75%</b>Mastered</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh"><span class="n">13</span><h2>Grounded AI tutor</h2> <span class="pill p-plan">planned</span></div>
+    <div class="pipe">
+      <span class="s">question</span><span class="a">→</span><span class="s">quota</span><span class="a">→</span><span class="s">embed</span><span class="a">→</span><span class="s on">pgvector search (permitted)</span><span class="a">→</span><span class="s">top-k</span><span class="a">→</span><span class="s">answer + [n] cites</span>
+    </div>
+    <div class="params">
+      <div><span>Chunking</span><span>600 tok / 80 overlap</span></div>
+      <div><span>Index</span><span>pgvector HNSW</span></div>
+      <div><span>Retrieval</span><span>k ≈ 8 + threshold</span></div>
+      <div><span>Chat</span><span>Groq → Gemini fallback</span></div>
+      <div><span>No match</span><span>“Not covered”</span></div>
+      <div><span>Quiz output</span><span>Zod-validated JSON</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh"><span class="n">14</span><h2>Testing &amp; performance</h2></div>
+    <table>
+      <thead><tr><th>Check</th><th>Tool</th><th>Target / result</th></tr></thead>
+      <tbody>
+        <tr><td>Unit tests</td><td>Vitest</td><td><b>55 passing</b></td></tr>
+        <tr><td>Static</td><td>tsc strict, ESLint</td><td><b>0 errors</b></td></tr>
+        <tr><td>E2E + visual</td><td>Playwright</td><td>390 px &amp; 1440 px</td></tr>
+        <tr><td>Web Vitals</td><td>Lighthouse</td><td>LCP &lt; 2.5 s · INP &lt; 200 ms · CLS &lt; 0.05</td></tr>
+        <tr><td>Load</td><td>k6, 200 VUs</td><td>p95 &lt; 800 ms, errors &lt; 1%</td></tr>
+        <tr><td>DB latency</td><td>Neon region</td><td>~80 ms (SG) vs ~700 ms (US)</td></tr>
+      </tbody>
+    </table>
+    <div class="stats">
+      <div class="stat"><div class="v">44</div><div class="l">subjects</div></div>
+      <div class="stat"><div class="v">1,100</div><div class="l">topics</div></div>
+      <div class="stat"><div class="v">270</div><div class="l">students</div></div>
+      <div class="stat"><div class="v">19</div><div class="l">DB tables</div></div>
+    </div>
+    <div class="status">
+      <div><span class="tick">✓</span>OTP sign-in + allow-list</div>
+      <div><span class="tick">✓</span>Curriculum + progress</div>
+      <div><span class="tick">✓</span>Linked notes + search</div>
+      <div><span class="tick">✓</span>Assignments + countdown</div>
+      <div><span class="tick">✓</span>PWA + push subscribe</div>
+      <div><span class="tick">✓</span>SVG graph view</div>
+      <div class="wip"><span class="tick">◐</span>Reminder cron, faculty tools</div>
+      <div class="wip"><span class="tick">○</span>AI tutor, offline editing</div>
+    </div>
+  </section>
+
+  <section class="qrs">
+    <div class="qr" data-qr="https://weave-sigma-sepia.vercel.app"></div>
+    <div class="qrt"><b>Live app</b><span>weave-sigma-sepia</span><span>.vercel.app</span></div>
+    <div class="qr" data-qr="https://github.com/adarzhpathade/weave"></div>
+    <div class="qrt"><b>Source</b><span>github.com/</span><span>adarzhpathade/weave</span></div>
+  </section>
+</div>
+
+</main>
+</div>
+<script>
+  document.querySelectorAll('[data-qr]').forEach(function (el) {
+    var qr = qrcode(0, 'M');
+    qr.addData(el.getAttribute('data-qr'));
+    qr.make();
+    var n = qr.getModuleCount(), d = '';
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (qr.isDark(r, c)) d += 'M' + c + ',' + r + 'h1v1h-1z';
+    el.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges"><path d="' + d + '" fill="#0B0B0C"/></svg>';
+  });
+</script>
+</body>
+</html>
