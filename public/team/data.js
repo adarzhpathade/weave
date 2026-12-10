@@ -15,7 +15,7 @@ window.WEAVE_TEAM = {
     wordmark: "weave.",
     pageTitle: "Team progress",
     subtitle:
-      "Where Weave stands, how each part works, and what every file in the repo does.",
+      "Where Weave stands, how each part works, and what every file in the repo does. This version: Semester 5 (RGPV), mock data.",
     department: "Team DevZ · CSIT Department",
     lastUpdated: "10 Dec 2026",
     branch: "main",
@@ -58,18 +58,19 @@ window.WEAVE_TEAM = {
       key: "next",
       label: "Next",
       items: [
-        { title: "Semester switcher", note: "Visual only in the menu today; backend switch next" },
         { title: "Onboarding confirm", note: "Confirm your department list details on first sign-in" },
         { title: "Install button in Profile", note: "Guided install action inside Profile settings" },
         { title: "Faculty panel", note: "Assignments, offline submission marking, aggregated class progress" },
-        { title: "Admin import", note: "CSV import for student list, syllabus, and semester plans" },
-        { title: "Materials", note: "Faculty uploads to Neon object storage and student view" }
+        { title: "Sem 5 syllabus and PYQs", note: "Official RGPV units and topics, previous year questions per unit" }
       ]
     },
     {
       key: "later",
-      label: "Later (Phase 4)",
+      label: "Later",
       items: [
+        { title: "Other semesters and switcher", note: "This version is Sem 5 only; the switcher is visual today" },
+        { title: "Admin import", note: "CSV import of real student list and syllabus (mock data for now)" },
+        { title: "Materials", note: "Faculty uploads to Neon object storage and student view" },
         { title: "AI tutor", note: "Answers from your notes and faculty material with citations" },
         { title: "Quizzes", note: "Practice quizzes per unit/topic feeding into the formula" },
         { title: "Advanced graph", note: "React Flow interactive layout on top of the tree" },
@@ -105,7 +106,7 @@ window.WEAVE_TEAM = {
     },
     {
       name: "Farhin Khan",
-      role: "Backend · admin and data",
+      role: "Backend · syllabus and PYQs",
       github: null,
       githubUrl: null,
       inviteState: "Invite pending (username needed)",
@@ -137,13 +138,11 @@ window.WEAVE_TEAM = {
     },
     {
       name: "Farhin Khan",
-      area: "Admin and data",
+      area: "Syllabus and PYQs (Sem 5, RGPV)",
       tasks: [
-        { title: "CSV import of student list, syllabus, and semester plan", status: "next" },
-        { title: "Move divisions to next semester", status: "next" },
-        { title: "Material uploads to Neon object storage", status: "next" },
-        { title: "Semester switch backend", status: "next" },
-        { title: "Onboarding confirm your details step", status: "next" }
+        { title: "Official RGPV Sem 5 unit-wise syllabus for all 8 subjects (replaces drafted topics)", status: "next" },
+        { title: "Sem 5 previous year questions: each question with year, unit and marks", status: "next" },
+        { title: "PYQ table, seed data and queries (subject and unit)", status: "next" }
       ]
     }
   ],
