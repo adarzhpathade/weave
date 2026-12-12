@@ -190,7 +190,7 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
       "Use Round Robin when fairness and low response time matter; use Priority with aging when deadline-critical or kernel jobs must run ahead of background work.",
     ].join("\n"),
     updatedOffsetHours: 2,
-    topicLinks: [{ subjectCode: "CSIT-502", unitOrder: 2, topicOrder: 3 }],
+    topicLinks: [{ subjectCode: "CSIT-502", unitOrder: 2, topicOrder: 1 }],
     noteLinks: ["demo-note-deadlock-prevention-avoidance"],
   },
   {
@@ -213,8 +213,8 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
     ].join("\n"),
     updatedOffsetHours: 26,
     topicLinks: [
-      { subjectCode: "CSIT-502", unitOrder: 3, topicOrder: 4 },
-      { subjectCode: "CSIT-502", unitOrder: 3, topicOrder: 5 },
+      { subjectCode: "CSIT-502", unitOrder: 3, topicOrder: 1 },
+      { subjectCode: "CSIT-502", unitOrder: 3, topicOrder: 2 },
     ],
     noteLinks: [],
   },
@@ -253,7 +253,7 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
       "- **CIDR supernetting:** Aggregate contiguous blocks whose count is a power of 2 and whose starting address is divisible by the block size.",
     ].join("\n"),
     updatedOffsetHours: 78,
-    topicLinks: [{ subjectCode: "CSIT-501", unitOrder: 3, topicOrder: 1 }],
+    topicLinks: [{ subjectCode: "CSIT-501", unitOrder: 3, topicOrder: 6 }],
     noteLinks: [],
   },
   {
@@ -287,7 +287,7 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
     updatedOffsetHours: 640,
     topicLinks: [
       { subjectCode: "CSIT-501", unitOrder: 1, topicOrder: 1 },
-      { subjectCode: "CSIT-501", unitOrder: 1, topicOrder: 2 },
+      { subjectCode: "CSIT-501", unitOrder: 1, topicOrder: 3 },
     ],
     noteLinks: [],
   },
@@ -302,10 +302,7 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
       "- **Layer mapping:** Hub/Repeater = L1 (broadcasts everywhere), Switch/Bridge = L2 (uses MAC table), Router = L3 (IP routing), Gateway = L4-L7.",
     ].join("\n"),
     updatedOffsetHours: 590,
-    topicLinks: [
-      { subjectCode: "CSIT-501", unitOrder: 1, topicOrder: 3 },
-      { subjectCode: "CSIT-501", unitOrder: 1, topicOrder: 5 },
-    ],
+    topicLinks: [{ subjectCode: "CSIT-501", unitOrder: 5, topicOrder: 6 }],
     noteLinks: [],
   },
   {
@@ -319,7 +316,7 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
       "- **Exam tip:** Hamming distance `d_min >= 2t + 1` corrects `t` errors; `d_min >= s + 1` detects `s` errors.",
     ].join("\n"),
     updatedOffsetHours: 480,
-    topicLinks: [{ subjectCode: "CSIT-501", unitOrder: 2, topicOrder: 2 }],
+    topicLinks: [{ subjectCode: "CSIT-501", unitOrder: 2, topicOrder: 1 }],
     noteLinks: [],
   },
   {
@@ -333,7 +330,7 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
       "- **Selective Repeat (SR):** `W_s = W_r <= 2^(k-1)`. Receiver buffers out-of-order frames and sends NAK for only the missing frame.",
     ].join("\n"),
     updatedOffsetHours: 430,
-    topicLinks: [{ subjectCode: "CSIT-501", unitOrder: 2, topicOrder: 3 }],
+    topicLinks: [{ subjectCode: "CSIT-501", unitOrder: 2, topicOrder: 2 }],
     noteLinks: [],
   },
   {
@@ -348,8 +345,8 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
     ].join("\n"),
     updatedOffsetHours: 375,
     topicLinks: [
-      { subjectCode: "CSIT-501", unitOrder: 2, topicOrder: 4 },
-      { subjectCode: "CSIT-501", unitOrder: 2, topicOrder: 5 },
+      { subjectCode: "CSIT-501", unitOrder: 2, topicOrder: 6 },
+      { subjectCode: "CSIT-501", unitOrder: 2, topicOrder: 7 },
     ],
     noteLinks: [],
   },
@@ -364,7 +361,11 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
       "- **NAT / PAT:** Translates private RFC 1918 IPs (`10.0.0.0/8`, `192.168.0.0/16`) to public IPs using port mapping.",
     ].join("\n"),
     updatedOffsetHours: 295,
-    topicLinks: [{ subjectCode: "CSIT-501", unitOrder: 3, topicOrder: 3 }],
+    topicLinks: [
+      { subjectCode: "CSIT-501", unitOrder: 1, topicOrder: 5 },
+      { subjectCode: "CSIT-501", unitOrder: 3, topicOrder: 8 },
+      { subjectCode: "CSIT-501", unitOrder: 5, topicOrder: 2 },
+    ],
     noteLinks: ["demo-note-ipv4-subnetting-cidr"],
   },
   {
@@ -378,7 +379,7 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
       "- **Path Vector:** Used between Autonomous Systems to prevent loops via full AS-path tracking.",
     ].join("\n"),
     updatedOffsetHours: 245,
-    topicLinks: [{ subjectCode: "CSIT-501", unitOrder: 3, topicOrder: 4 }],
+    topicLinks: [{ subjectCode: "CSIT-501", unitOrder: 3, topicOrder: 3 }],
     noteLinks: ["demo-note-tcp-handshake-congestion"],
   },
   {
@@ -392,7 +393,7 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
       "- **BGP:** Path vector (EGP) over **TCP port 179**; policy-driven routing between ISPs.",
     ].join("\n"),
     updatedOffsetHours: 198,
-    topicLinks: [{ subjectCode: "CSIT-501", unitOrder: 3, topicOrder: 5 }],
+    topicLinks: [{ subjectCode: "CSIT-501", unitOrder: 3, topicOrder: 2 }],
     noteLinks: [],
   },
   {
@@ -406,7 +407,7 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
       "- **Where it shines:** DNS lookups, DHCP, SNMP, VoIP, and live video streaming where late packets are useless.",
     ].join("\n"),
     updatedOffsetHours: 155,
-    topicLinks: [{ subjectCode: "CSIT-501", unitOrder: 4, topicOrder: 2 }],
+    topicLinks: [{ subjectCode: "CSIT-501", unitOrder: 4, topicOrder: 5 }],
     noteLinks: [],
   },
   {
@@ -420,7 +421,7 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
       "- **Iterative query:** Root/TLD servers return a referral to the next server down the tree. **Exam tip:** UDP port 53 for queries, TCP port 53 for zone transfers.",
     ].join("\n"),
     updatedOffsetHours: 108,
-    topicLinks: [{ subjectCode: "CSIT-501", unitOrder: 5, topicOrder: 1 }],
+    topicLinks: [{ subjectCode: "CSIT-501", unitOrder: 5, topicOrder: 3 }],
     noteLinks: [],
   },
   {
@@ -435,7 +436,7 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
     ].join("\n"),
     updatedOffsetHours: 66,
     topicLinks: [
-      { subjectCode: "CSIT-501", unitOrder: 5, topicOrder: 2 },
+      { subjectCode: "CSIT-501", unitOrder: 5, topicOrder: 4 },
       { subjectCode: "CSIT-501", unitOrder: 5, topicOrder: 5 },
     ],
     noteLinks: [],
@@ -469,7 +470,7 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
       "- **Context switch:** Pure overhead — kernel saves old PCB state and loads next PCB state; time depends on hardware register count and TLB flush.",
     ].join("\n"),
     updatedOffsetHours: 510,
-    topicLinks: [{ subjectCode: "CSIT-502", unitOrder: 2, topicOrder: 1 }],
+    topicLinks: [{ subjectCode: "CSIT-502", unitOrder: 2, topicOrder: 3 }],
     noteLinks: [],
   },
   {
@@ -483,7 +484,7 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
       "- **Models:** Many-to-One (no parallelism), One-to-One (Linux/Windows, scales to cores), Many-to-Many (flexible pool).",
     ].join("\n"),
     updatedOffsetHours: 390,
-    topicLinks: [{ subjectCode: "CSIT-502", unitOrder: 2, topicOrder: 2 }],
+    topicLinks: [{ subjectCode: "CSIT-502", unitOrder: 2, topicOrder: 3 }],
     noteLinks: [],
   },
   {
@@ -498,8 +499,8 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
     ].join("\n"),
     updatedOffsetHours: 270,
     topicLinks: [
-      { subjectCode: "CSIT-502", unitOrder: 3, topicOrder: 1 },
-      { subjectCode: "CSIT-502", unitOrder: 3, topicOrder: 2 },
+      { subjectCode: "CSIT-502", unitOrder: 2, topicOrder: 4 },
+      { subjectCode: "CSIT-502", unitOrder: 2, topicOrder: 5 },
     ],
     noteLinks: ["demo-note-deadlock-prevention-avoidance"],
   },
@@ -514,7 +515,7 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
       "- **Exam tip:** Paging eliminates external fragmentation completely; only the last page has internal fragmentation (avg `page_size / 2`).",
     ].join("\n"),
     updatedOffsetHours: 185,
-    topicLinks: [{ subjectCode: "CSIT-502", unitOrder: 4, topicOrder: 2 }],
+    topicLinks: [{ subjectCode: "CSIT-502", unitOrder: 3, topicOrder: 5 }],
     noteLinks: ["demo-note-os-demand-paging-lru"],
   },
   {
@@ -528,7 +529,7 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
       "- **Belady's Anomaly:** More frames can cause *more* page faults in **FIFO**, never in stack algorithms like **LRU** or **Optimal**.",
     ].join("\n"),
     updatedOffsetHours: 140,
-    topicLinks: [{ subjectCode: "CSIT-502", unitOrder: 4, topicOrder: 4 }],
+    topicLinks: [{ subjectCode: "CSIT-502", unitOrder: 4, topicOrder: 2 }],
     noteLinks: [],
   },
   {
@@ -542,7 +543,10 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
       "- **Thrashing:** Process spends more time paging than executing when working set exceeds allocated frames; fixed by **Working-Set Model** or PFF.",
     ].join("\n"),
     updatedOffsetHours: 92,
-    topicLinks: [{ subjectCode: "CSIT-502", unitOrder: 4, topicOrder: 5 }],
+    topicLinks: [
+      { subjectCode: "CSIT-502", unitOrder: 4, topicOrder: 2 },
+      { subjectCode: "CSIT-502", unitOrder: 4, topicOrder: 3 },
+    ],
     noteLinks: [],
   },
   {
@@ -556,7 +560,7 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
       "- **SCAN (Elevator) vs C-SCAN:** SCAN sweeps end-to-end reversing direction; **C-SCAN** jumps back to 0 without servicing on return for uniform wait times.",
     ].join("\n"),
     updatedOffsetHours: 40,
-    topicLinks: [{ subjectCode: "CSIT-502", unitOrder: 5, topicOrder: 4 }],
+    topicLinks: [{ subjectCode: "CSIT-502", unitOrder: 5, topicOrder: 1 }],
     noteLinks: [],
   },
   // --- Theory of Computation (CSIT-503A): 6 new notes ---
@@ -571,7 +575,7 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
       "- **Exam tip:** Always check dead/trap states when a prefix violates the pattern (e.g., \"does not contain `01`\").",
     ].join("\n"),
     updatedOffsetHours: 675,
-    topicLinks: [{ subjectCode: "CSIT-503A", unitOrder: 1, topicOrder: 2 }],
+    topicLinks: [{ subjectCode: "CSIT-503A", unitOrder: 1, topicOrder: 3 }],
     noteLinks: [],
   },
   {
@@ -585,7 +589,7 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
       "- **Kleene Star (`R*`):** `epsilon` loop from accept back to start of `N(R)` plus `epsilon` bypass from new start to new accept.",
     ].join("\n"),
     updatedOffsetHours: 540,
-    topicLinks: [{ subjectCode: "CSIT-503A", unitOrder: 2, topicOrder: 3 }],
+    topicLinks: [{ subjectCode: "CSIT-503A", unitOrder: 2, topicOrder: 1 }],
     noteLinks: ["demo-note-nfa-to-dfa-subset"],
   },
   {
@@ -599,7 +603,7 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
       "- **Classic non-regular examples:** `{0^n 1^n}`, `{ww | w in {a,b}*}`, `{a^(n^2)}`. Choose `i = 0` or `i = 2` to break membership.",
     ].join("\n"),
     updatedOffsetHours: 410,
-    topicLinks: [{ subjectCode: "CSIT-503A", unitOrder: 2, topicOrder: 4 }],
+    topicLinks: [{ subjectCode: "CSIT-503A", unitOrder: 2, topicOrder: 3 }],
     noteLinks: [],
   },
   {
@@ -614,8 +618,8 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
     ].join("\n"),
     updatedOffsetHours: 280,
     topicLinks: [
+      { subjectCode: "CSIT-503A", unitOrder: 3, topicOrder: 2 },
       { subjectCode: "CSIT-503A", unitOrder: 3, topicOrder: 3 },
-      { subjectCode: "CSIT-503A", unitOrder: 3, topicOrder: 4 },
     ],
     noteLinks: [],
   },
@@ -659,10 +663,7 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
       "- **Agent hierarchy:** Simple Reflex -> Model-Based -> Goal-Based -> Utility-Based (handles trade-offs) -> Learning Agent.",
     ].join("\n"),
     updatedOffsetHours: 700,
-    topicLinks: [
-      { subjectCode: "CSIT-504B", unitOrder: 1, topicOrder: 2 },
-      { subjectCode: "CSIT-504B", unitOrder: 1, topicOrder: 3 },
-    ],
+    topicLinks: [{ subjectCode: "CSIT-504B", unitOrder: 1, topicOrder: 1 }],
     noteLinks: [],
   },
   {
@@ -676,10 +677,7 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
       "- **Exam tip:** Classic examples to sketch: 8-puzzle (branching factor ~3) and Water Jug problem.",
     ].join("\n"),
     updatedOffsetHours: 655,
-    topicLinks: [
-      { subjectCode: "CSIT-504B", unitOrder: 1, topicOrder: 4 },
-      { subjectCode: "CSIT-504B", unitOrder: 1, topicOrder: 5 },
-    ],
+    topicLinks: [{ subjectCode: "CSIT-504B", unitOrder: 1, topicOrder: 2 }],
     noteLinks: [],
   },
   {
@@ -694,7 +692,7 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
       "- **Uniform Cost Search (UCS):** Expands lowest `g(n)`; optimal for arbitrary positive step costs.",
     ].join("\n"),
     updatedOffsetHours: 560,
-    topicLinks: [{ subjectCode: "CSIT-504B", unitOrder: 2, topicOrder: 1 }],
+    topicLinks: [{ subjectCode: "CSIT-504B", unitOrder: 1, topicOrder: 3 }],
     noteLinks: [],
   },
   {
@@ -708,7 +706,7 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
       "- **Consistency (monotonicity):** `h(n) <= c(n, a, n') + h(n')` guarantees optimality for graph search. For 8-puzzle, Manhattan distance dominates Misplaced Tiles.",
     ].join("\n"),
     updatedOffsetHours: 495,
-    topicLinks: [{ subjectCode: "CSIT-504B", unitOrder: 2, topicOrder: 2 }],
+    topicLinks: [{ subjectCode: "CSIT-504B", unitOrder: 1, topicOrder: 4 }],
     noteLinks: ["demo-note-ai-uninformed-search"],
   },
   {
@@ -723,8 +721,8 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
     ].join("\n"),
     updatedOffsetHours: 445,
     topicLinks: [
-      { subjectCode: "CSIT-504B", unitOrder: 2, topicOrder: 3 },
-      { subjectCode: "CSIT-504B", unitOrder: 2, topicOrder: 4 },
+      { subjectCode: "CSIT-504B", unitOrder: 1, topicOrder: 4 },
+      { subjectCode: "CSIT-504B", unitOrder: 1, topicOrder: 5 },
     ],
     noteLinks: [],
   },
@@ -739,7 +737,7 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
       "- **Exam tip:** Good move ordering reduces effective complexity from `O(b^m)` down to `O(b^(m/2))` (doubles searchable depth).",
     ].join("\n"),
     updatedOffsetHours: 360,
-    topicLinks: [{ subjectCode: "CSIT-504B", unitOrder: 2, topicOrder: 5 }],
+    topicLinks: [{ subjectCode: "CSIT-504B", unitOrder: 4, topicOrder: 1 }],
     noteLinks: [],
   },
   {
@@ -753,7 +751,7 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
       "- **Skolemization:** Eliminates existential quantifiers (`exists x`) by introducing Skolem constants or functions of outer universal variables.",
     ].join("\n"),
     updatedOffsetHours: 315,
-    topicLinks: [{ subjectCode: "CSIT-504B", unitOrder: 3, topicOrder: 1 }],
+    topicLinks: [{ subjectCode: "CSIT-504B", unitOrder: 2, topicOrder: 2 }],
     noteLinks: [],
   },
   {
@@ -767,7 +765,7 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
       "- **Forward Chaining:** Data-driven (good for monitoring); **Backward Chaining:** Goal-driven (used in Prolog).",
     ].join("\n"),
     updatedOffsetHours: 260,
-    topicLinks: [{ subjectCode: "CSIT-504B", unitOrder: 3, topicOrder: 2 }],
+    topicLinks: [{ subjectCode: "CSIT-504B", unitOrder: 2, topicOrder: 3 }],
     noteLinks: [],
   },
   {
@@ -782,8 +780,8 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
     ].join("\n"),
     updatedOffsetHours: 210,
     topicLinks: [
-      { subjectCode: "CSIT-504B", unitOrder: 3, topicOrder: 3 },
-      { subjectCode: "CSIT-504B", unitOrder: 3, topicOrder: 5 },
+      { subjectCode: "CSIT-504B", unitOrder: 3, topicOrder: 2 },
+      { subjectCode: "CSIT-504B", unitOrder: 4, topicOrder: 2 },
     ],
     noteLinks: [],
   },
@@ -798,10 +796,7 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
       "- **Joint distribution:** `P(x1..xn) = prod_i P(x_i | parents(X_i))` — exploits conditional independence to shrink parameter count exponentially.",
     ].join("\n"),
     updatedOffsetHours: 165,
-    topicLinks: [
-      { subjectCode: "CSIT-504B", unitOrder: 4, topicOrder: 1 },
-      { subjectCode: "CSIT-504B", unitOrder: 4, topicOrder: 2 },
-    ],
+    topicLinks: [{ subjectCode: "CSIT-504B", unitOrder: 3, topicOrder: 1 }],
     noteLinks: [],
   },
   {
@@ -815,7 +810,7 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
       "- **Mamdani FIS pipeline:** Fuzzification -> Rule Evaluation -> Aggregation -> **Defuzzification** (Centroid / Center of Gravity method).",
     ].join("\n"),
     updatedOffsetHours: 130,
-    topicLinks: [{ subjectCode: "CSIT-504B", unitOrder: 4, topicOrder: 4 }],
+    topicLinks: [{ subjectCode: "CSIT-504B", unitOrder: 3, topicOrder: 4 }],
     noteLinks: [],
   },
   {
@@ -829,7 +824,7 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
       "- **Value Iteration** updates utilities until convergence; **Policy Iteration** alternates policy evaluation and greedy policy improvement.",
     ].join("\n"),
     updatedOffsetHours: 98,
-    topicLinks: [{ subjectCode: "CSIT-504B", unitOrder: 4, topicOrder: 5 }],
+    topicLinks: [{ subjectCode: "CSIT-504B", unitOrder: 5, topicOrder: 1 }],
     noteLinks: [],
   },
   {
@@ -872,7 +867,7 @@ export const DEMO_STUDENT_NOTES: readonly DemoNoteSpec[] = [
     ].join("\n"),
     updatedOffsetHours: 14,
     topicLinks: [
-      { subjectCode: "CSIT-504B", unitOrder: 5, topicOrder: 3 },
+      { subjectCode: "CSIT-504B", unitOrder: 4, topicOrder: 4 },
       { subjectCode: "CSIT-504B", unitOrder: 5, topicOrder: 4 },
     ],
     noteLinks: [],

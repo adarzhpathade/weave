@@ -556,440 +556,459 @@
     },
     "CSIT-501": {
       "shortName": "CN",
+      "verified": true,
+      "source": "https://www.rgpv.ac.in/UC/frm_download_file.aspx?Filepath=CDN/PubContent/Scheme/V_Sem_CSIT_Syllabus230920124333.pdf",
       "units": [
         {
-          "title": "Introduction and Physical Layer",
+          "title": "Introduction to Computer Networks",
           "topics": [
-            "Network Topologies, LAN/MAN/WAN, and Switching Techniques",
-            "OSI Seven-Layer Reference Model and TCP/IP Protocol Suite",
-            "Guided and Unguided Transmission Media",
-            "Multiplexing (FDM, TDM, WDM) and Spread Spectrum",
-            "Network Devices (Hub, Switch, Router, Bridge, Gateway)"
+            "Importance of computer networks, broadcast and point to point networks",
+            "Local area networks and Wide area networks",
+            "ISO-OSI reference model, TCP/IP model, interfaces and services",
+            "Protocol data unit, connection oriented and connectionless services, service primitives",
+            "Binding Protocol Address - ARP & RARP",
+            "Packet format and Encapsulation"
           ]
         },
         {
-          "title": "Data Link Layer",
+          "title": "Data-Link Layer",
           "topics": [
-            "Framing, Byte/Bit Stuffing, and Link Layer Services",
-            "Error Detection and Correction (Parity, CRC, Hamming Code)",
-            "Flow Control and Sliding Window Protocols (Stop-and-Wait, Go-Back-N, Selective Repeat)",
-            "Medium Access Control (ALOHA, CSMA/CD, CSMA/CA)",
-            "Ethernet Standards (IEEE 802.3), VLANs, and Wi-Fi (IEEE 802.11)"
+            "Data link layer design issues, framing, flow & error control, physical addressing",
+            "Stop & Wait protocol, Go back N ARQ, selective repeat ARQ",
+            "Piggybacking and pipelining, HDLC",
+            "LAN Protocol stack - Logical link control and Media Access Control sublayer, IEEE 802.2 LLC Frame format",
+            "MAC layer Protocols - static and dynamic allocation",
+            "Pure and slotted ALOHA, Carrier sense multiple access, Persistent and non persistent CSMA",
+            "IEEE standard 802.3, 802.4, 802.5, FDDI"
           ]
         },
         {
-          "title": "Network Layer",
+          "title": "The Network Layer",
           "topics": [
-            "IPv4 Addressing, Subnetting, and CIDR",
-            "IPv4 and IPv6 Packet Formats and NAT",
-            "ARP, RARP, ICMP, and DHCP Protocols",
-            "Routing Algorithms (Distance Vector, Link State, Path Vector)",
-            "Routing Protocols (RIP, OSPF, BGP)"
+            "Logical addressing, classful & classless addressing, packet delivery & forwarding",
+            "Unicast routing protocols, multicast routing protocols",
+            "Routing algorithm - Least Cost, Dijkstra's, Bellman-ford",
+            "Introduction to Internet protocol, IPv4 header, IPv4 Datagrams",
+            "Encapsulation, Fragmentation and Reassembly, IP routing",
+            "Subnet addressing, Subnet mask, Super netting - special case of IP addresses",
+            "IPv6 - Motivation, frame format and addressing",
+            "ICMP: Introduction, ICMP Header, ICMP message types"
           ]
         },
         {
           "title": "Transport Layer",
           "topics": [
-            "Process-to-Process Delivery, Ports, and Sockets",
-            "UDP Header Structure and Use Cases",
-            "TCP Connection Management and Flow Control",
-            "Congestion Control Algorithms",
-            "Quality of Service (QoS), Leaky Bucket, and Token Bucket"
+            "Transport services, Process to process delivery",
+            "TCP: Introduction, headers, maximum segment size, port no. and socket addresses",
+            "TCP connection establishment and termination, timeout of connection establishment, TCP timers",
+            "TCP congestion control algorithms, quality of service",
+            "UDP: Introduction, UDP header, UDP checksum, UDP operations",
+            "UDP encapsulation & decapsulation, queuing",
+            "SCTP - Services, transmission sequence number, stream identifier, stream sequence number, packet format"
           ]
         },
         {
-          "title": "Application Layer and Network Security",
+          "title": "Application Layer",
           "topics": [
-            "Domain Name System (DNS) Hierarchy and Resolution",
-            "HTTP/HTTPS, REST, and Web Caching",
-            "Email Protocols (SMTP, POP3, IMAP) and FTP",
-            "SNMP Network Management and Socket Programming Concepts",
-            "TLS/SSL, Firewalls, and VPN Fundamentals"
+            "BOOTP: operation, packet format",
+            "DHCP: Address allocation, configuration & packet Format",
+            "DNS: Distribution of name spaces, DNS in the internet",
+            "FTP: Connection, Communication, command processing, TFTP",
+            "E-Mail: SMTP, POP, IMAP, SNMP",
+            "Study of internetworking devices and their configuration - switches, hubs, Bridges, routers and Gateways"
           ]
         }
       ]
     },
     "CSIT-502": {
       "shortName": "OS",
+      "verified": true,
+      "source": "https://www.rgpv.ac.in/UC/frm_download_file.aspx?Filepath=CDN/PubContent/Scheme/V_Sem_CSIT_Syllabus230920124333.pdf",
       "units": [
         {
-          "title": "Operating System Overview and Structure",
+          "title": "Introduction to Operating Systems",
           "topics": [
-            "OS Functions, Evolution, and Types (Batch, Time-Sharing, Real-Time)",
-            "Kernel Architectures (Monolithic, Microkernel, Hybrid)",
-            "System Calls, Dual-Mode Operation, and Interrupt Handling",
-            "OS Boot Process and Virtual Machines Overview",
-            "POSIX Shell and System Utilities Interface"
+            "Introduction to Operating Systems, Evaluation of OS, Types of operating Systems",
+            "System protection, Operating system services, Operating System structure",
+            "System Calls and System Boots",
+            "Operating System design and implementation",
+            "Spooling and Buffering"
           ]
         },
         {
-          "title": "Process Management and CPU Scheduling",
+          "title": "CPU Scheduling, Processes, and Synchronization",
           "topics": [
-            "Process States, Process Control Block (PCB), and Context Switching",
-            "Threads, User vs Kernel Threads, and Multithreading Models",
-            "CPU Scheduling Algorithms (FCFS, SJF, Priority, Round Robin)",
-            "Multilevel Queue and Multilevel Feedback Queue Scheduling",
-            "Inter-Process Communication (Pipes, Shared Memory, Message Passing)"
+            "Basic concepts of CPU scheduling, Scheduling criteria, Scheduling algorithms",
+            "Algorithm evaluation, multiple processor scheduling",
+            "Process concept, operations on processes, threads, inter process communication",
+            "Precedence graphs, critical section problem",
+            "Semaphores, classical problems of synchronization"
           ]
         },
         {
-          "title": "Synchronization and Deadlocks",
+          "title": "Deadlocks and Memory Management",
           "topics": [
-            "Race Conditions, Critical Section Problem, and Peterson's Solution",
-            "Mutex Locks, Semaphores, and Monitors",
-            "Classical Synchronization Problems (Producer-Consumer, Readers-Writers, Dining Philosophers)",
-            "Deadlock Characterization and Prevention",
-            "Banker's Algorithm for Deadlock Avoidance"
+            "Deadlock problem, deadlock characterization, Methods for deadlock handling",
+            "Deadlock prevention, deadlock avoidance, deadlock detection, recovery from deadlock",
+            "Concepts of memory management, logical and physical address space, swapping",
+            "Fixed and Dynamic Partitions, Best-Fit, First-Fit and Worst Fit Allocation",
+            "Paging, segmentation, and paging combined with segmentation"
           ]
         },
         {
-          "title": "Memory Management",
+          "title": "Virtual Memory, Protection, and Security",
           "topics": [
-            "Logical vs Physical Address Space, Swapping, and Contiguous Allocation",
-            "Paging, Page Table Structures, and TLB Performance",
-            "Segmentation and Segmented Paging",
-            "Virtual Memory, Demand Paging, and Page Fault Handling",
-            "Page Replacement Algorithms (FIFO, Optimal, LRU) and Thrashing"
+            "Concepts of virtual memory, Cache Memory Organization",
+            "Demand paging, page replacement algorithms",
+            "Allocation of frames, thrashing, demand segmentation",
+            "Role of Operating System in Security, Security Breaches",
+            "System Protection, and Password Management"
           ]
         },
         {
-          "title": "File Systems and Disk Scheduling",
+          "title": "Disk Scheduling, File Systems, and Distributed Systems",
           "topics": [
-            "File Concepts, Directory Structures, and Access Methods",
-            "File Allocation Methods (Contiguous, Linked, Indexed, Inodes)",
-            "Free-Space Management and Journaling File Systems",
-            "Disk Scheduling Algorithms (FCFS, SSTF, SCAN, C-SCAN, LOOK)",
-            "RAID Levels, I/O Buffering, and System Protection"
+            "Disk scheduling",
+            "File concepts, File manager, File organization, access methods",
+            "Allocation methods, free space managements, directory systems",
+            "File protection, file organization & access mechanism, file sharing implement issue",
+            "File Management in Linux, introduction to distributed systems"
           ]
         }
       ]
     },
     "CSIT-503A": {
       "shortName": "TOC",
+      "verified": true,
+      "source": "https://www.rgpv.ac.in/UC/frm_download_file.aspx?Filepath=CDN/PubContent/Scheme/V_Sem_CSIT_Syllabus230920124333.pdf",
       "units": [
         {
-          "title": "Finite Automata and Regular Languages",
+          "title": "Finite State Automata",
           "topics": [
-            "Alphabets, Strings, Languages, and Chomsky Hierarchy",
-            "Deterministic Finite Automata (DFA) Design",
-            "Nondeterministic Finite Automata (NFA) and Epsilon-NFA",
-            "Equivalence of NFA and DFA and Minimization",
-            "Mealy and Moore Finite State Machines"
+            "Introduction of the theory of computation",
+            "Finite state automata - description of finite automata, properties of transition functions",
+            "Transition graph, designing finite automata, FSM",
+            "DFA, NFA, 2-way finite automata, equivalence of NFA and DFA",
+            "Mealy and Moore machines"
           ]
         },
         {
-          "title": "Regular Expressions and Properties",
+          "title": "Regular Grammars and Regular Expressions",
           "topics": [
-            "Regular Expressions and Algebraic Identities",
-            "Arden's Theorem and Finite Automaton to Regular Expression",
-            "Thompson's Construction (Regex to NFA)",
-            "Pumping Lemma for Regular Languages",
-            "Closure and Decision Properties of Regular Languages"
+            "Regular grammars, regular expressions, regular sets, closure properties of regular grammars",
+            "Arden's theorem, Myhill-Nerode theorem",
+            "Pumping lemma for regular languages, Application of pumping lemma",
+            "Applications of finite automata, minimization of FSA"
           ]
         },
         {
-          "title": "Context-Free Grammars and Normal Forms",
+          "title": "Context-Free Grammars",
           "topics": [
-            "Context-Free Grammars, Derivations, and Parse Trees",
-            "Ambiguity in Grammars and Ambiguity Removal",
-            "Simplification of CFGs (Useless, Unit, and Null Productions)",
-            "Chomsky Normal Form (CNF)",
-            "Greibach Normal Form (GNF) and CYK Membership Algorithm"
+            "Introduction of Context-Free Grammar - derivation trees, ambiguity, designing CFGs",
+            "Simplification of CFGs",
+            "Normal forms of CFGs - Chomsky Normal Form and Greibach Normal forms",
+            "Pumping lemma for CFLs",
+            "Decision algorithms for CFGs, Closure properties of CFL's"
           ]
         },
         {
           "title": "Pushdown Automata",
           "topics": [
-            "Pushdown Automata (PDA) Formal Definition and Transitions",
-            "Acceptance by Final State vs Empty Stack",
-            "Equivalence of Pushdown Automata and Context-Free Grammars",
-            "Deterministic vs Nondeterministic PDA",
-            "Pumping Lemma and Closure Properties for Context-Free Languages"
+            "Introduction of PDA, formal definition, examples of PDA",
+            "Closure property of PDA",
+            "Deterministic Pushdown Automata, NPDA",
+            "Conversion PDA to CFG, conversion CFG to PDA"
           ]
         },
         {
-          "title": "Turing Machines and Undecidability",
+          "title": "Turing Machines, Undecidability, and Complexity",
           "topics": [
-            "Turing Machine Formal Model and Programming Techniques",
-            "Variants of Turing Machines (Multi-Tape, Nondeterministic, Universal)",
-            "Church-Turing Thesis and Recursive vs Recursively Enumerable Languages",
-            "Halting Problem, Diagonalization, and Post Correspondence Problem",
-            "Rice's Theorem and Introduction to Complexity Classes (P, NP)"
+            "Turing machines - basics and formal definition, language acceptability by TM, examples of TM",
+            "Variants of TMs - multitape TM, NDTM, Universal Turing Machine, offline TMs, equivalence of single tape and multitape TMs",
+            "Recursive and recursively enumerable languages",
+            "Decidable and undecidable problems - examples, halting problem, reducibility",
+            "Introduction of P, NP, NP complete, NP hard problems and Examples of these problems"
           ]
         }
       ]
     },
     "CSIT-503B": {
       "shortName": "MPI",
+      "verified": true,
+      "source": "https://www.rgpv.ac.in/UC/frm_download_file.aspx?Filepath=CDN/PubContent/Scheme/V_Sem_CSIT_Syllabus230920124333.pdf",
       "units": [
         {
-          "title": "8085 Microprocessor Architecture",
+          "title": "Evolution and Architecture of Microprocessors",
           "topics": [
-            "Evolution of Microprocessors and 8085 Pin Configuration",
-            "Internal Registers, ALU, Flag Register, and Bus Organization",
-            "Instruction Cycle, Machine Cycle, and T-State Timing Diagrams",
-            "8085 Addressing Modes and Instruction Set",
-            "Stack, Subroutines, and 8085 Interrupt Structure"
+            "Evolution of microprocessor, single chip micro computers, Micro processor Application",
+            "Microprocessor and its architecture, addressing modes",
+            "Instruction, Instruction sets, Arithmetic and Logic Instruction, Program control instruction",
+            "Introduction - 8086 family, procedure and macros, connection, Timing and Troubleshooting interrupt",
+            "80286, 80836 and 80486 micro processor system concept"
           ]
         },
         {
-          "title": "8086 Microprocessor Architecture",
+          "title": "8086 Architecture, Pentium Processors, and Assembly Programming",
           "topics": [
-            "8086 BIU and EU Pipelined Architecture",
-            "Memory Segmentation and Physical Address Calculation",
-            "Minimum Mode vs Maximum Mode Operation",
-            "8086 Addressing Modes and Instruction Formats",
-            "8086 Interrupt Vector Table and Exception Handling"
+            "Microprocessor Cycle, AIU, Timing and control Unit, Register data, Address bus, Pin Configuration",
+            "Intel 8086 instruction, Opcode and operands, limitation word size, Programming the microprocessor Assembly language",
+            "The Pentium and Pentium Pro Micro Processor with features, Pentium II, Pentium III and Pentium-IV Microprocessor with software changes",
+            "Instruction set for Intel 8086, Introduction Intimation and data formats, Addressing modes, Status flags, Symbols and abbreviations",
+            "Programming of microprocessors, Assembly language, high level language, areas of application of various languages",
+            "Stacks, Sub routines system, software, commands in assembly language, software Development, Debugging program",
+            "Modular programming, Structured programming, Top-down, Bottom-up design, MACRO microprogramming"
           ]
         },
         {
-          "title": "Assembly Language Programming",
+          "title": "Assembly Programming, I/O Interfacing, and Microcontrollers",
           "topics": [
-            "Data Transfer, Arithmetic, and Logical Instructions",
-            "Branching, Looping, and String Manipulation Instructions",
-            "Assembler Directives, Macros, and Procedures",
-            "Software Delays and Code Conversion Programs",
-            "Modular Assembly and Interfacing with High-Level Code"
+            "Assembly language programming with Examples like Addition of 8/16-bit Binary number, subtraction of 8/16 bit binary number",
+            "Address partitioning, addressing mode, type of addressing mode",
+            "Memory and I/O interfacing, Data transfer schemes, Interfacing device and I/O devices I/O ports, Basic I/O Interfacing MDS",
+            "Micro controllers, Microcomputer Development system, Single chip micro computers, intel 8748, intel 8051, intel 8096, intel 8049, intel 2920/2921",
+            "I/O processor and co-processors, UPI-425, UPI-41, 42, math co-processor 8087, 80287, 80387DX, 803875x"
           ]
         },
         {
-          "title": "Memory and Peripheral Interfacing",
+          "title": "Bus Interfaces and Peripheral Controllers",
           "topics": [
-            "Memory Interfacing and Address Decoding Logic",
-            "8255 Programmable Peripheral Interface (PPI) Modes",
-            "8253/8254 Programmable Interval Timer",
-            "8259 Programmable Interrupt Controller (PIC)",
-            "8257/8237 DMA Controller and 8251 USART"
+            "Bus Interface I/O port Addressing, decoding 8279, Programmable key board/display interface",
+            "8254 Internal Timer, 16550 programmable communication interface A/D",
+            "8259A Programmable Interrupt Controller, 8237 DMA Controller, Shared bus operation, disk Memory system Video display",
+            "ISA Bus, Extended ISA (EISA) and VESA Local Buses, Peripheral Component InterConnect (PCI) Bus",
+            "Parallel Printer interface (LPT), Universal serial Bus (USB), Accelerated graphics port (AGP)",
+            "Programmable Communication interface 8251 VSART, CRT Controller 8275, 6854, Floppy disk Controller 8272, I/O processor 8089"
           ]
         },
         {
-          "title": "Microcontrollers and Advanced Processors",
+          "title": "Memory Unit",
           "topics": [
-            "8051 Microcontroller Architecture and Memory Map",
-            "8051 Timers, Serial Port, and Interrupt Programming",
-            "Stepper Motor, LCD, and ADC/DAC Interfacing",
-            "Protected Mode and Virtual Memory in x86 (80286/80386)",
-            "Introduction to ARM RISC Architecture"
+            "Memory Unit: RAM, SRAM, DRAM, ROM, PROM, EPROM, EEPROM, Nonvolatile RAM",
+            "Semiconductor Technology for memory, Shift register",
+            "Magnetic Memory, Tap, disc, main memory and secondary memory",
+            "Cache memory, program memory and Data Memory",
+            "Real and virtual memory Buses, memory Addressing capacity of CPU, processing speed of computer"
           ]
         }
       ]
     },
     "CSIT-503C": {
       "shortName": "PPL",
+      "verified": true,
+      "source": "https://www.rgpv.ac.in/UC/frm_download_file.aspx?Filepath=CDN/PubContent/Scheme/V_Sem_CSIT_Syllabus230920124333.pdf",
       "units": [
         {
-          "title": "Language Design Criteria and Syntax",
+          "title": "Language Design and Programming Paradigms",
           "topics": [
-            "Programming Domains and Language Evaluation Criteria",
-            "Compilation, Interpretation, and Hybrid Execution Models",
-            "Context-Free Grammars, BNF, and EBNF Notation",
-            "Attribute Grammars and Static Semantics",
-            "Operational, Denotational, and Axiomatic Semantics"
+            "Language Evaluation Criteria, influences on Language design",
+            "Language categories",
+            "Programming Paradigms - Imperative, Object Oriented, functional Programming, Logic Programming",
+            "Programming Language Implementation - Compilation and Virtual Machines, programming environments"
           ]
         },
         {
-          "title": "Names, Bindings, Scopes, and Data Types",
+          "title": "Data Types, Variables, and Sequence Control",
           "topics": [
-            "Variables, Binding Times, and Storage Allocation Lifetimes",
-            "Static vs Dynamic Scoping and Referencing Environments",
-            "Primitive, Structured, Union, and Pointer Data Types",
-            "Type Checking, Type Equivalence, and Type Inference",
-            "Garbage Collection Techniques (Reference Counting, Mark-and-Sweep)"
+            "Data types: Introduction, primitive, character, user defined, array, associative, record, union, pointer and reference types",
+            "Design and implementation uses related to these types",
+            "Names, Variable, concept of binding, type checking, strong typing, type compatibility",
+            "Named constants, variable initialization",
+            "Sequence control with Expressions, Conditional Statements, Loops, Exception handling"
           ]
         },
         {
-          "title": "Expressions, Control Flow, and Subprograms",
+          "title": "Subprograms and Blocks",
           "topics": [
-            "Operator Precedence, Associativity, and Short-Circuit Evaluation",
-            "Selection, Iteration, and Guarded Commands",
-            "Parameter Passing Modes (Value, Reference, Result, Name)",
-            "Activation Records, Static/Dynamic Chains, and Closures",
-            "Coroutines, Iterators, and Exception Handling Mechanisms"
+            "Fundamentals of sub-programs, Scope and lifetime of variable, static and dynamic scope",
+            "Design issues of subprograms and operations, local referencing environments",
+            "Parameter passing methods",
+            "Overloaded sub-programs, generic sub-programs, design issues for functions",
+            "Overloaded operators, co routines"
           ]
         },
         {
-          "title": "Object-Oriented and Generic Abstractions",
+          "title": "Abstract Data Types, OOP, and Concurrency",
           "topics": [
-            "Abstract Data Types and Information Hiding",
-            "Single vs Multiple Inheritance and Mixins",
-            "Dynamic Dispatch, Method Lookup, and Reflection",
-            "Parametric Polymorphism and Bounded Generics",
-            "Module Systems and Package Visibility"
+            "Abstract Data types: Abstractions and encapsulation, introductions to data abstraction",
+            "Static and Stack-Based Storage management, heap based storage management, Garbage Collection",
+            "Object oriented programming in small talk, C++, Java, C#, PHP, Perl",
+            "Concurrency: Subprogram level concurrency, semaphores, monitors, message passing",
+            "Java threads, C# threads"
           ]
         },
         {
-          "title": "Functional, Logic, and Concurrent Paradigms",
+          "title": "Exception Handling, Logic, and Functional Programming",
           "topics": [
-            "Lambda Calculus Foundations and First-Class Functions",
-            "Immutability, Recursion, Higher-Order Functions, and Lazy Evaluation",
-            "Logic Programming with Horn Clauses and Unification (Prolog)",
-            "Concurrency Primitives (Threads, Monitors, Message Passing, Actors)",
-            "Memory Models and Data Race Freedom"
+            "Exception handling, Exceptions, exception Propagation, Exception handler in C++ and Java",
+            "Logic Programming Language: Introduction and overview of logic programming",
+            "Basic elements of prolog, application of logic programming",
+            "Functional Programming Languages: Introduction, fundamentals",
+            "Introduction to 4GL"
           ]
         }
       ]
     },
     "CSIT-504A": {
       "shortName": "CS",
+      "verified": true,
+      "source": "https://www.rgpv.ac.in/UC/frm_download_file.aspx?Filepath=CDN/PubContent/Scheme/V_Sem_CSIT_Syllabus230920124333.pdf",
       "units": [
         {
-          "title": "Introduction to Cyber Security",
+          "title": "Introduction and Classification of Cyber Crime",
           "topics": [
-            "CIA Triad, AAA Framework, and Threat Landscape",
-            "Cybercrime Classification and Attack Vectors",
-            "Social Engineering, Phishing, and Malware Taxonomy",
-            "Vulnerability Assessment and Risk Management",
-            "Security Policies, Governance, and Defense in Depth"
+            "Introduction of Cyber Crime, Challenges of cyber crime",
+            "Classifications of Cybercrimes: E-Mail Spoofing, Spamming",
+            "Internet Time Theft, Salami attack/Salami Technique"
           ]
         },
         {
-          "title": "Cryptography Foundations",
+          "title": "Cyber Attacks and Threat Actors",
           "topics": [
-            "Classical Ciphers and Symmetric Encryption (DES, AES)",
-            "Asymmetric Cryptography (RSA, Diffie-Hellman, ECC)",
-            "Cryptographic Hash Functions (SHA-256) and MACs",
-            "Digital Signatures and Public Key Infrastructure (PKI)",
-            "Key Management and Password Hashing Best Practices"
+            "Web jacking, Online Frauds, Software Piracy",
+            "Computer Network Intrusions, Password Sniffing, Identity Theft",
+            "Cyber terrorism, Virtual Crime",
+            "Perception of cyber criminals: hackers, insurgents and extremist group etc.",
+            "Web servers were hacking, session hijacking"
           ]
         },
         {
-          "title": "Network and System Security",
+          "title": "Cyber Crime and Criminal Justice",
           "topics": [
-            "Packet Sniffing, Spoofing, DoS/DDoS, and MITM Attacks",
-            "Firewalls, Packet Filtering, and Stateful Inspection",
-            "Intrusion Detection and Prevention Systems (IDS/IPS)",
-            "IPsec, TLS/SSL, SSH, and Wireless Security (WPA3)",
-            "OS Hardening, Access Control Models (DAC, MAC, RBAC)"
+            "Concept of Cyber Crime and the IT Act, 2000",
+            "Hacking, Teenage Web Vandals, Cyber Fraud and Cheating",
+            "Defamation, Harassment and E-mail Abuse, Other IT Act Offences",
+            "Monetary Penalties, jurisdiction and Cyber Crimes",
+            "Nature of Criminality, Strategies to tackle Cyber Crime and Trends"
           ]
         },
         {
-          "title": "Web and Application Security",
+          "title": "Indian Evidence Act and Electronic Evidence",
           "topics": [
-            "OWASP Top 10 Vulnerabilities Overview",
-            "SQL Injection and Parameterized Defenses",
-            "Cross-Site Scripting (XSS) and Cross-Site Request Forgery (CSRF)",
-            "Authentication, Session Hijacking, and OAuth/JWT Pitfalls",
-            "Secure Coding Lifecycle and Dependency Auditing"
+            "The Indian Evidence Act of 1872 v. Information Technology Act, 2000",
+            "Status of Electronic Records as Evidence, Proof and Management of Electronic Records",
+            "Relevancy, Admissibility and Probative Value of E-Evidence",
+            "Proving Digital Signatures, Proof of Electronic Agreements, Proving Electronic Messages"
           ]
         },
         {
-          "title": "Cyber Forensics, Compliance, and Incident Response",
+          "title": "Tools and Methods in Cybercrime",
           "topics": [
-            "Incident Response Lifecycle (NIST Framework)",
-            "Digital Evidence Acquisition and Chain of Custody",
-            "Log Analysis, SIEM, and Threat Hunting Basics",
-            "Indian IT Act 2000 (Amended 2008) and DPDP Act 2023",
-            "ISO 27001 and Ethical Hacking Methodology"
+            "Proxy Servers and Anonymizers, Password Cracking",
+            "Key loggers and Spyware, virus and worms, Trojan Horses, Backdoors",
+            "DoS and DDoS Attacks, Buffer and Overflow",
+            "Attack on Wireless Networks",
+            "Phishing: Method of Phishing, Phishing Techniques"
           ]
         }
       ]
     },
     "CSIT-504B": {
       "shortName": "AI",
+      "verified": true,
+      "source": "https://www.rgpv.ac.in/UC/frm_download_file.aspx?Filepath=CDN/PubContent/Scheme/V_Sem_CSIT_Syllabus230920124333.pdf",
       "units": [
         {
-          "title": "Introduction to Artificial Intelligence and Agents",
+          "title": "Introduction to AI and Search Techniques",
           "topics": [
-            "History, Foundations, and Turing Test",
-            "Intelligent Agents and PEAS Task Environments",
-            "Agent Architectures (Reflex, Model-Based, Goal-Based, Utility-Based)",
-            "Problem Formulation and State-Space Representation",
-            "Production Systems and AI Problem Characteristics"
-          ]
-        },
-        {
-          "title": "Search Techniques and Game Playing",
-          "topics": [
-            "Uninformed Search (BFS, DFS, Iterative Deepening, Uniform Cost)",
-            "Informed Search (Greedy Best-First, A* Search, Admissible Heuristics)",
-            "Local Search (Hill Climbing, Simulated Annealing, Genetic Algorithms)",
-            "Constraint Satisfaction Problems (Backtracking, Arc Consistency)",
-            "Adversarial Search (Minimax and Alpha-Beta Pruning)"
+            "Meaning and definition of artificial intelligence",
+            "Production systems, Characteristics of production systems",
+            "Study and comparison of breadth first search and depth first search techniques",
+            "Other Search Techniques like hill Climbing, Best first Search, A* algorithm, AO* algorithms etc.",
+            "Various types of control strategies"
           ]
         },
         {
           "title": "Knowledge Representation and Reasoning",
           "topics": [
-            "Propositional and First-Order Predicate Logic",
-            "Unification, Resolution Refutation, and Forward/Backward Chaining",
-            "Semantic Networks, Frames, and Conceptual Dependencies",
-            "Ontologies and Description Logics",
-            "Classical Planning (STRIPS, Partial-Order Planning)"
+            "Knowledge Representation, Problems in representing knowledge",
+            "Knowledge representation using propositional and predicate logic, comparison of propositional and predicate logic",
+            "Resolution, refutation, deduction, theorem proving, inferencing",
+            "Monotonic and non-monotonic reasoning"
           ]
         },
         {
-          "title": "Reasoning Under Uncertainty",
+          "title": "Probabilistic Reasoning and Structured Knowledge",
           "topics": [
-            "Probability Axioms, Conditional Probability, and Bayes' Rule",
-            "Bayesian Belief Networks and Inference",
-            "Dempster-Shafer Theory of Evidence",
-            "Fuzzy Sets, Membership Functions, and Fuzzy Inference Systems",
-            "Markov Decision Processes (MDPs) and Value Iteration"
+            "Probabilistic reasoning, Baye's theorem",
+            "Semantic networks, scripts, schemas, frames",
+            "Conceptual dependency",
+            "Fuzzy logic",
+            "Forward and backward reasoning"
           ]
         },
         {
-          "title": "Machine Learning, NLP, and Expert Systems",
+          "title": "Game Playing, Planning, and Natural Language Processing",
           "topics": [
-            "Supervised, Unsupervised, and Reinforcement Learning Overview",
-            "Decision Trees and Artificial Neural Networks Basics",
-            "Natural Language Processing Pipeline (Tokenization, Parsing, Semantics)",
-            "Expert System Architecture and Knowledge Acquisition",
-            "AI Ethics, Fairness, Explainability, and Safety"
+            "Game playing techniques like minimax procedure, alpha-beta cut-offs etc.",
+            "Planning, Study of the block world problem in robotics",
+            "Introduction to understanding",
+            "Natural language processing"
+          ]
+        },
+        {
+          "title": "Learning, Neural Networks, and Expert Systems",
+          "topics": [
+            "Introduction to learning, Various techniques used in learning",
+            "Introduction to neural networks, applications of neural networks",
+            "Common sense, reasoning",
+            "Some example of expert systems"
           ]
         }
       ]
     },
     "CSIT-504C": {
       "shortName": "WTE",
+      "verified": true,
+      "source": "https://www.rgpv.ac.in/UC/frm_download_file.aspx?Filepath=CDN/PubContent/Scheme/V_Sem_CSIT_Syllabus230920124333.pdf",
       "units": [
         {
-          "title": "Web Fundamentals and Frontend Markup",
+          "title": "Building Blocks of Electronic Commerce",
           "topics": [
-            "Internet Protocols (HTTP/HTTPS, DNS, URL, MIME)",
-            "HTML5 Semantic Elements, Forms, and Accessibility",
-            "CSS3 Box Model, Flexbox, Grid, and Responsive Design",
-            "Document Object Model (DOM) and Browser Rendering Pipeline",
-            "XML, DTD, XML Schema, and JSON Data Interchange"
+            "Introduction to building blocks of electronic commerce: Internet and networking technologies",
+            "IP addressing, ARP, RARP",
+            "BOOTP, DHCP, ICMP",
+            "DNS, TFTP, TELNET"
           ]
         },
         {
-          "title": "Client-Side Scripting",
+          "title": "Web Technologies and Application Architectures",
           "topics": [
-            "JavaScript Language Fundamentals, Closures, and Prototypes",
-            "DOM Manipulation and Event Delegation",
-            "Asynchronous JavaScript (Promises, async/await, Fetch API)",
-            "Client-Side Form Validation and Web Storage APIs",
-            "Single-Page Application Architecture Concepts"
+            "Static and dynamic web pages, tiers, plug-ins, frames and forms",
+            "Exposure to Markup languages: HTML, DHTML, VRML, SGML, XML etc.",
+            "CGI, Applets & Serve-lets, JSP & JAVA Beans, active X control, ASP cookies creating and reading cookies",
+            "Semantic web, semantic web service ontology",
+            "Comparative case study of Microsoft and JAVA technologies, web server scalability",
+            "Distributed objects, object request brokers, component technology, Web services, Web application architectures, Browsers, Search engines"
           ]
         },
         {
-          "title": "Server-Side Web Development",
+          "title": "Introduction to E-Commerce",
           "topics": [
-            "Web Server Architecture and Request-Response Lifecycle",
-            "MVC Design Pattern and Routing",
-            "Sessions, Cookies, and Token-Based Authentication",
-            "Database Connectivity and Parameterized Queries",
-            "RESTful API Design, Status Codes, and CORS"
+            "Introduction to e-commerce: History of e-commerce, e-business models B2B, B2C, C2C, C2B",
+            "Legal environment of e-commerce, ethical issues",
+            "Electronic data interchange",
+            "Value chain and supply chain",
+            "Advantages and disadvantages of e-commerce"
           ]
         },
         {
-          "title": "E-Commerce Models and Electronic Payments",
+          "title": "Electronic Payment Systems, M-Commerce, and E-Government",
           "topics": [
-            "E-Commerce Business Models (B2B, B2C, C2C, D2C)",
-            "Electronic Data Interchange (EDI) and Supply Chain Integration",
-            "Digital Payment Systems (UPI, Cards, Wallets, Payment Gateways)",
-            "3-D Secure, PCI-DSS, and Fraud Prevention",
-            "Order Fulfillment, Logistics, and E-CRM"
+            "Electronic Payment Systems: Credit cards, debit cards, smart cards, e-credit accounts, e-money",
+            "Marketing on the web, marketing strategies, advertising on the web, customer service and support",
+            "Introduction to m-commerce, case study: e-commerce in passenger air transport",
+            "E-Government: theoretical background of e-governance, issues in e-governance applications",
+            "Evolution of e-governance, its scope and content, benefits and reasons for the introduction of e-governance"
           ]
         },
         {
-          "title": "Web Security, SEO, and Deployment",
+          "title": "E-Government Systems Security",
           "topics": [
-            "HTTPS/TLS Certificates and Secure Headers",
-            "Mitigating XSS, CSRF, Injection, and Broken Access Control",
-            "Search Engine Optimization (On-Page, Structured Data, Sitemaps)",
-            "Web Performance Optimization, CDNs, and Caching",
-            "Cloud Hosting, CI/CD, and E-Commerce Legal Frameworks"
+            "E-Government systems security: Challenges and approach to e-government security",
+            "Security concern in e-commerce",
+            "Security for server computers",
+            "Communication channel security",
+            "Security for client computers"
           ]
         }
       ]
