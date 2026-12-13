@@ -5,6 +5,7 @@ import { departments, divisions, programs } from "./college";
 import { noteLinks, notes } from "./notes";
 import { studentElectives, students, users } from "./people";
 import { pushLog, pushSubscriptions } from "./push";
+import { pyqQuestions } from "./pyqs";
 import { programSubjects, subjects, topics, units } from "./syllabus";
 
 export const departmentsRelations = relations(departments, ({ many }) => ({
@@ -42,6 +43,7 @@ export const subjectsRelations = relations(subjects, ({ one, many }) => ({
   studentElectives: many(studentElectives),
   assignments: many(assignments),
   announcements: many(announcements),
+  pyqQuestions: many(pyqQuestions),
 }));
 
 export const programSubjectsRelations = relations(programSubjects, ({ one }) => ({
@@ -62,6 +64,7 @@ export const unitsRelations = relations(units, ({ one, many }) => ({
   }),
   topics: many(topics),
   assignments: many(assignments),
+  pyqQuestions: many(pyqQuestions),
 }));
 
 export const topicsRelations = relations(topics, ({ one, many }) => ({
@@ -226,5 +229,16 @@ export const pushLogRelations = relations(pushLog, ({ one }) => ({
   student: one(students, {
     fields: [pushLog.studentId],
     references: [students.id],
+  }),
+}));
+
+export const pyqQuestionsRelations = relations(pyqQuestions, ({ one }) => ({
+  subject: one(subjects, {
+    fields: [pyqQuestions.subjectId],
+    references: [subjects.id],
+  }),
+  unit: one(units, {
+    fields: [pyqQuestions.unitId],
+    references: [units.id],
   }),
 }));

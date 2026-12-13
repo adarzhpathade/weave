@@ -1,0 +1,3007 @@
+{
+  "subjects": {
+    "CSIT-501": {
+      "papers": [
+        {
+          "exam": "Dec 2025",
+          "year": 2025,
+          "source": "https://www.rgpvonline.com/be/it-502-computer-networks-dec-2025.html",
+          "questions": [
+            {
+              "no": "Q1(a)",
+              "text": "Define Local Area Network (LAN) and Wide Area Network (WAN). Compare LAN and WAN in terms of coverage area, transmission speed and applications.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q1(b)",
+              "text": "Explain the ISO-OSI reference model in detail. Describe the functions of each of the seven layers.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q2(a)",
+              "text": "Describe the TCP/IP reference model. Compare the TCP/IP model with the ISO-OSI model.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q2(b)",
+              "text": "Explain Address Resolution Protocol (ARP). Discuss its packet formats.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q3(a)",
+              "text": "Explain flow control and error control mechanisms in the Data Link Layer.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q3(b)",
+              "text": "Describe the Stop-and-Wait protocol in detail. Explain its working with a suitable diagram.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q4(a)",
+              "text": "Explain the HDLC (High-Level Data Link Control) protocol. Describe its frame format.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q4(b)",
+              "text": "Describe the functions of Logical Link Control (LLC) and Media Access Control (MAC) sublayers.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q5(a)",
+              "text": "Explain the Internet Protocol (IP) in detail. Describe the IPv4 header format.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q5(b)",
+              "text": "What is Transmission Control Protocol (TCP)? Explain TCP header format.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q6(a)",
+              "text": "Explain the Transport Layer in detail. How process-to-process delivery is achieved in computer networks?",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q6(b)",
+              "text": "Explain the concept of Quality of Service (QoS) in the transport layer.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q7(a)",
+              "text": "Explain User Datagram Protocol (UDP) in detail.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q7(b)",
+              "text": "Explain the E-Mail system architecture. Describe the working principles of SMTP protocol.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q8(a)",
+              "text": "Explain Simple Network Management Protocol (SNMP). Discuss its components.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q8(b)",
+              "text": "An organization is assigned the IP address 172.16.5.25. Identify the class of the IP address, find the default subnet mask, determine the network ID and host ID, and find the broadcast address.",
+              "marks": 7,
+              "unit": 3
+            }
+          ]
+        },
+        {
+          "exam": "Jun 2025",
+          "year": 2025,
+          "source": "https://www.rgpvonline.com/be/it-502-computer-networks-jun-2025.html",
+          "questions": [
+            {
+              "no": "Q1(a)",
+              "text": "What is the purpose of the physical layer? Discuss various physical media for data transmission.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q1(b)",
+              "text": "When is RARP required? Explain how it works and what is the limitation of RARP.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q2(a)",
+              "text": "Two neighboring nodes (A and B) use a sliding-window protocol with a 3-bit sequence number and Go-Back-N ARQ with a window size of 4. Show the window positions: (i) before A sends any frames, (ii) after A sends frames 0, 1, 2 and receives ACK for 0 and 1, (iii) after A sends frames 3, 4 and 5 and ACK for 4 is received by A.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q2(b)",
+              "text": "What is CSMA/CD? How does it work? Distinguish between 1-Persistent and Non-Persistent CSMA.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q3(a)",
+              "text": "One of the addresses in a block is 167.199.170.82/27. Find the number of addresses in the network, the first address, and the last address.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q3(b)",
+              "text": "What is bit stuffing and why is it needed in HDLC?",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q4(a)",
+              "text": "What are the duties of transport layer? Explain in brief.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q4(b)",
+              "text": "Explain UDP Encapsulation and protocol layering.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q5(a)",
+              "text": "Explain message transfer using Simple Mail Transfer Protocol (SMTP).",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q5(b)",
+              "text": "Why is an application such as POP needed for electronic messaging?",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q6(a)",
+              "text": "Compare Open loop Congestion Control and Closed loop congestion control.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q6(b)",
+              "text": "Explain why gateway is called protocol converter and also explain its working in detail.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q7(a)",
+              "text": "Explain the architecture of IEEE 802.11. Differentiate IEEE 802.11 A and IEEE 802.11 B.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q7(b)",
+              "text": "State the major differences between Distance Vector Routing and Link State Routing. Discuss how these routing techniques work.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q8",
+              "text": "Write short notes on (Any Three): (i) IPv6 (ii) BOOTP (iii) Bridges (iv) TCP Timers.",
+              "marks": 14,
+              "unit": 3
+            }
+          ]
+        },
+        {
+          "exam": "Dec 2024",
+          "year": 2024,
+          "source": "https://www.rgpvonline.com/be/it-502-computer-networks-dec-2024.html",
+          "questions": [
+            {
+              "no": "Q1(a)",
+              "text": "Compare and contrast the delays in connectionless and connection-oriented services. Which service creates less delay if the message is large and which if the message is small?",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q1(b)",
+              "text": "Explain the purpose of ARP protocol. Why is ARP request broadcast but ARP reply unicast?",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q2(a)",
+              "text": "A bit stream 10011101 is transmitted using the standard CRC method with generator polynomial x^3 + 1. Show the actual bit string transmitted and show error detection when the third bit from the left is inverted.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q2(b)",
+              "text": "Explain the working of carrier sense multiple access (CSMA) protocol.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q3(a)",
+              "text": "Explain various error reporting messages in ICMP protocol.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q3(b)",
+              "text": "Find the netid and hostid of the IP addresses: (i) 114.34.2.8 (ii) 132.56.8.6 (iii) 208.34.54.12 (iv) 251.34.98.5.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q4(a)",
+              "text": "Explain how a TCP connection can be established and released.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q4(b)",
+              "text": "Explain the principles behind: (i) the SACK-permitted option, (ii) protection against wrapped sequence numbers using the time-stamp option.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q5(a)",
+              "text": "Explain the principle of HTTP operation.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q5(b)",
+              "text": "Explain remote login in detail.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q6(a)",
+              "text": "If network topology never changes, which of shortest path routing and Distance vector routing is preferred and why?",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q6(b)",
+              "text": "Explain the Leaky bucket and token bucket algorithm with flow charts.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q7(a)",
+              "text": "Explain layering of protocols. Differentiate between TCP/IP and OSI model.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q7(b)",
+              "text": "How does a DNS Resolver bootstrap the domain name lookup process?",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q8",
+              "text": "Write Short Note on (Any Three): (a) SNMP (b) IMAP (c) TFTP (d) FDDI.",
+              "marks": 14,
+              "unit": 5
+            }
+          ]
+        },
+        {
+          "exam": "Nov 2023",
+          "year": 2023,
+          "source": "https://www.rgpvonline.com/be/ci-501-computer-networking-nov-2023.html",
+          "questions": [
+            {
+              "no": "Q1(a)",
+              "text": "Describe the OSI model along with function of each layer. Also give the similarities and differences of OSI with TCP/IP Model.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q1(b)",
+              "text": "Compare Connection oriented and connectionless service.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q2(a)",
+              "text": "Explain the working principle of ARP and RARP with suitable example.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q2(b)",
+              "text": "Briefly discuss about data link layer design issues.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q3(a)",
+              "text": "Discuss about Stop and wait protocol flow control technique.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q3(b)",
+              "text": "What is Pure ALOHA and slotted ALOHA? How is the efficiency of slotted ALOHA twice that of pure ALOHA? Derive it.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q4(a)",
+              "text": "What is the format of IPv4 header? Describe the significance of each field.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q4(b)",
+              "text": "A company is granted the site address 181.56.0.0 (class B). The company needs 1000 subnets. Design the subnets.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q5(a)",
+              "text": "Explain the following routing algorithms in detail: (i) Least cost (ii) Dijkstra's.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q5(b)",
+              "text": "Discuss the various timers used by TCP to perform its various operations.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q6(a)",
+              "text": "The UDP header in hexadecimal format is 0632000D001CE217. Obtain: (i) Source port number (ii) Destination port number (iii) Total length (iv) Length of the data (v) Name of client process.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q6(b)",
+              "text": "Discuss about process to process delivery service of TCP.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q7(a)",
+              "text": "Discuss about TCP connection establishment and termination with suitable diagram.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q7(b)",
+              "text": "Explain the working of Electronic mail. How is SMTP used in Email applications?",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q8",
+              "text": "Write a short notes on any two: (i) Piggybacking and Pipelining (ii) ICMP Message Types (iii) FDDI (iv) DHCP.",
+              "marks": 14,
+              "unit": 2
+            }
+          ]
+        },
+        {
+          "exam": "Nov 2022",
+          "year": 2022,
+          "source": "https://www.rgpvonline.com/be/it-502-computer-networks-nov-2022.html",
+          "questions": [
+            {
+              "no": "Q1(a)",
+              "text": "Describe the OSI model along with functions of each layer. Also give similarities and differences of OSI with TCP/IP protocol suite.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q1(b)",
+              "text": "Explain LAN communication standards. Describe all the techniques what a station should do when the channel is busy or idle.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q2(a)",
+              "text": "Given a hexadecimal dump of a TCP header 05320017 00000001 00000000 500207FF 00000000, find source port number, destination port number, sequence number, acknowledgment number, header length, type of segment, and window size.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q2(b)",
+              "text": "Explain the basics of Line coding in physical layer. Code the binary stream 010011100 in Manchester scheme and Differential Manchester scheme.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q3(a)",
+              "text": "Create 16 subnets for IP address 200.133.175.0, each with 16 hosts (including all reserved addresses), and provide the address range of each subnet's hosts.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q3(b)",
+              "text": "Justify the need of ARP and RARP in data transfer. For class C IP address 200.133.175.0, what will be the default subnet mask?",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q4",
+              "text": "Give the comparisons among: (a) Leaky Bucket and Token Bucket (b) Pure and Slotted ALOHA.",
+              "marks": 14,
+              "unit": 4
+            },
+            {
+              "no": "Q5(a)",
+              "text": "What are the functionalities of Transport Layer? Give a brief description on TCP and UDP header.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q5(b)",
+              "text": "Explain Routing Information Protocol (RIP). How is RIP table updated?",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q6(a)",
+              "text": "Explain the metrics used in determining the best path for a routing protocol.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q6(b)",
+              "text": "Discuss various Network topologies. Differentiate among star and mesh topologies.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q7(a)",
+              "text": "A broadcast LAN 2 km long using CSMA/CD has a bandwidth of 10^7 bps and signal speed 2 x 10^8 m/s. What is the smallest size of packets allowed on this network?",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q7(b)",
+              "text": "Explain any two sliding window strategies. Also discuss the usage of piggybacking in networking.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q8",
+              "text": "Explain the following: (i) Working of DNS system (ii) HTTP.",
+              "marks": 14,
+              "unit": 5
+            }
+          ]
+        }
+      ]
+    },
+    "CSIT-502": {
+      "papers": [
+        {
+          "exam": "Dec 2025",
+          "year": 2025,
+          "source": "https://www.rgpvonline.com/be/it-501-operating-system-dec-2025.html",
+          "questions": [
+            {
+              "no": "Q1(a)",
+              "text": "Define an Operating System. Explain its objectives and major services provided by an OS.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q1(b)",
+              "text": "Describe different types of Operating Systems with suitable examples.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q2(a)",
+              "text": "Explain the structure of an Operating System. Discuss system calls and their importance.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q2(b)",
+              "text": "Explain OS design and implementation issues. What is spooling and buffering?",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q3(a)",
+              "text": "Explain CPU scheduling criteria and different CPU scheduling algorithms.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q3(b)",
+              "text": "Consider processes P1 (burst 5), P2 (burst 3), P3 (burst 8) with arrival time 0. Calculate the average waiting time using FCFS scheduling.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q4(a)",
+              "text": "Explain process concept and operations on processes.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q4(b)",
+              "text": "Explain critical section problem and semaphores.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q5(a)",
+              "text": "Explain deadlock and its necessary conditions.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q5(b)",
+              "text": "Describe deadlock prevention, avoidance, and detection techniques.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q6(a)",
+              "text": "Explain memory management techniques including fixed and dynamic partitioning.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q6(b)",
+              "text": "Given memory blocks of sizes 100 KB, 500 KB, 200 KB, and 300 KB, allocate a process of size 212 KB using First-Fit and Best-Fit algorithms.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q7(a)",
+              "text": "Explain virtual memory and demand paging.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q7(b)",
+              "text": "Explain page replacement algorithms and the concept of thrashing.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q8(a)",
+              "text": "Explain disk scheduling and different disk scheduling algorithms.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q8(b)",
+              "text": "Explain file management in Operating System. Discuss file organization and access methods.",
+              "marks": 7,
+              "unit": 5
+            }
+          ]
+        },
+        {
+          "exam": "Jun 2025",
+          "year": 2025,
+          "source": "https://www.rgpvonline.com/be/it-501-operating-system-jun-2025.html",
+          "questions": [
+            {
+              "no": "Q1(a)",
+              "text": "Explain the different functions of an operating system and discuss the various services provided by an operating system.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q1(b)",
+              "text": "Explain different types of system calls with suitable example.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q2(a)",
+              "text": "Define process synchronization and explain Peterson solution algorithms.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q2(b)",
+              "text": "Consider 3 processes P1, P2 and P3 requiring 5, 7 and 6 time units arriving at time 0, 1 and 4. Draw the Gantt chart, process completion sequence and average waiting time for Round Robin (quantum = 2) and FCFS.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q3(a)",
+              "text": "What are the differences of internal and external memory fragmentation?",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q3(b)",
+              "text": "Using Banker's algorithm on the given 5-process (P0-P4) Allocation, Max, and Available (1, 5, 2, 0) snapshot: (a) find the Need matrix, (b) check if the system is in a safe state, (c) check if request (0, 4, 2, 0) from P1 can be granted immediately.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q4(a)",
+              "text": "For the page reference string 1, 2, 3, 4, 2, 1, 5, 6, 2, 1, 2, 3, 7, 6, 3, 2, 1, 2, 3, 6, find the number of page faults assuming 1 and 3 frames using LRU and FIFO replacement.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q4(b)",
+              "text": "On a simple paging system with 2^24 bytes of physical memory, 256 pages of logical address space, and a page size of 2^10 bytes, how many bits are in logical address?",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q5(a)",
+              "text": "A disk drive has 5000 cylinders (0 to 4999), currently at 143 (previous request 125) with pending queue 86, 1470, 913, 1774, 948, 1509, 1022, 1750, 130. Compute total head distance for FCFS, SSTF, and SCAN.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q5(b)",
+              "text": "What are the typical access rights that may be granted or denied to a particular user for a particular file?",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q6(a)",
+              "text": "Given five memory partitions of 100 KB, 500 KB, 200 KB, 300 KB and 600 KB (in order), show how first-fit, best-fit, and worst-fit place processes of 212 KB, 417 KB, 112 KB, and 426 KB (in order) and which is most efficient.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q6(b)",
+              "text": "When multiple interrupts from different devices appear at about the same time, discuss the issues considered in assigning priorities to different interrupts.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q7(a)",
+              "text": "Explain the process state transition diagram used in multiprogramming environment. Describe the fields in a Process Control Block (PCB).",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q7(b)",
+              "text": "What are various criteria for a good process scheduling algorithm? Explain any two preemptive scheduling algorithms in brief.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q8",
+              "text": "Write short notes on (Any Three): (a) Distributed System (b) Thrashing (c) Inter Process Communication (d) System Calls.",
+              "marks": 14,
+              "unit": 5
+            }
+          ]
+        },
+        {
+          "exam": "Dec 2024",
+          "year": 2024,
+          "source": "https://www.rgpvonline.com/be/it-501-operating-system-dec-2024.html",
+          "questions": [
+            {
+              "no": "Q1(a)",
+              "text": "List and explain services provided by an operating system that are designed to make using computer systems more convenient for users.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q1(b)",
+              "text": "Define Operating System and explain the various types of Operating Systems.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q2(a)",
+              "text": "For processes P1(0,10,3), P2(0,1,1), P3(3,2,3), P4(5,1,4), P5(10,5,2) (arrival, burst, priority with 1 highest), draw Gantt charts and calculate average waiting and turnaround time for FCFS and preemptive priority scheduling.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q2(b)",
+              "text": "What is meant by Indefinite Blocking or Starvation? Show that if wait() and signal() semaphore operations are not executed atomically, mutual exclusion may be violated.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q3(a)",
+              "text": "Consider the deadlock situation in the dining-philosophers problem when philosophers obtain chopsticks one at a time. Discuss how the four necessary conditions hold and how deadlocks could be avoided by eliminating any one.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q3(b)",
+              "text": "What are the conditions for deadlock? Explain deadlock detection and recovery in detail.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q4(a)",
+              "text": "What is demand paging? Explain it with address translation mechanism, specific advantages, and how a page table is implemented.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q4(b)",
+              "text": "Explain the difference between logical and physical addresses.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q5(a)",
+              "text": "Describe various directory structures.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q5(b)",
+              "text": "Suppose a disk drive has 5000 cylinders (0-4999), currently at 143 with pending queue 86, 1470, 913, 1774, 948, 1509, 1022, 1750, 130. Find total distance for FCFS and SSTF disk scheduling.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q6(a)",
+              "text": "Consider the given 5-segment table (base/length). Find physical addresses for logical addresses: (i) 0,430 (ii) 1,10 (iii) 2,500 (iv) 3,400 (v) 4,112.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q6(b)",
+              "text": "Given five memory partitions of 100 KB, 500 KB, 200 KB, 300 KB and 600 KB (in order), place processes of 212 KB, 417 KB, 112 KB and 426 KB using first-fit, best-fit and worst-fit algorithms.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q7(a)",
+              "text": "Discuss Remote Procedure Call in detail.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q7(b)",
+              "text": "Write difference between Batch and Multi-programming Operating System.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q8",
+              "text": "Write short notes on (Any Three): (a) Spooling and Buffering (b) Precedence Graph (c) Cache Memory Organization (d) File Management in Linux.",
+              "marks": 14,
+              "unit": 1
+            }
+          ]
+        },
+        {
+          "exam": "Nov 2023",
+          "year": 2023,
+          "source": "https://www.rgpvonline.com/be/ci-502-operating-system-nov-2023.html",
+          "questions": [
+            {
+              "no": "Q1",
+              "text": "Which type of services are provided by operating system in multiple environment? Also explain why layered approach is used for designing operating system.",
+              "marks": 14,
+              "unit": 1
+            },
+            {
+              "no": "Q2",
+              "text": "Explain buffering and the different ways in which buffering can be implemented.",
+              "marks": 14,
+              "unit": 1
+            },
+            {
+              "no": "Q3",
+              "text": "For jobs 1(0.0, 8), 2(0.4, 4), 3(1.0, 1) (arrival, burst): (i) draw Gantt chart for non-preemptive FCFS and SJF scheduling, (ii) calculate turnaround time and wait time of each job.",
+              "marks": 14,
+              "unit": 2
+            },
+            {
+              "no": "Q4",
+              "text": "What are the classical problems of process synchronization in Operating System? Explain in detail.",
+              "marks": 14,
+              "unit": 2
+            },
+            {
+              "no": "Q5",
+              "text": "What is the difference between deadlock prevention and deadlock avoidance methods? Explain approaches towards deadlock detection when: (i) single instance of a resource type, (ii) multiple instances of a resource type.",
+              "marks": 14,
+              "unit": 3
+            },
+            {
+              "no": "Q6",
+              "text": "Given 5 memory partitions of 100 KB, 500 KB, 200 KB, 300 KB, 600 KB (in order), how would first fit, best fit, worst fit place processes of 212 KB, 417 KB, 112 KB, 426 KB (in order)? Which algorithm makes the most efficient use of memory?",
+              "marks": 14,
+              "unit": 3
+            },
+            {
+              "no": "Q7",
+              "text": "What are the different page replacement algorithms? Also explain which page replacement algorithm is more efficient and why.",
+              "marks": 14,
+              "unit": 4
+            },
+            {
+              "no": "Q8",
+              "text": "Explain the following terms: (i) File management system (ii) Absolute path and Relative path (iii) Directory structure and direct access.",
+              "marks": 14,
+              "unit": 5
+            }
+          ]
+        },
+        {
+          "exam": "Nov 2022",
+          "year": 2022,
+          "source": "https://www.rgpvonline.com/be/it-501-operating-system-nov-2022.html",
+          "questions": [
+            {
+              "no": "Q1(a)",
+              "text": "Explain how protection is provided for the hardware resources by the operating system.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q1(b)",
+              "text": "Disk drive has 5000 cylinders (0-4999), currently at 143 (previous 125) with FIFO queue 86, 1470, 913, 1774, 948, 1509, 1022, 1750, 130. Find total distance for FCFS, SSTF, SCAN, and Look.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q2(a)",
+              "text": "In round-robin scheduling, new processes are placed at the end of the queue rather than at the beginning. Suggest a reason for this.",
+              "marks": 3,
+              "unit": 2
+            },
+            {
+              "no": "Q2(b)",
+              "text": "Explain why wait and signal operations on semaphores need to be atomic.",
+              "marks": 4,
+              "unit": 2
+            },
+            {
+              "no": "Q2(c)",
+              "text": "Show how to implement wait() and signal() semaphore operations in multiprocessor environments using TestandSet() with minimal busy waiting.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q3(a)",
+              "text": "Construct a Resource Allocation Graph where P1 requests X and P2 requests Y at t, then at t1 P1 requests Y and P2 requests X. Determine if there is a deadlock and discuss the four necessary conditions.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q3(b)",
+              "text": "For jobs P1..P5 with burst times (6,2,3,1,2), priorities (2,2,4,1,3), arrival times (0,1,1,2,2), draw Gantt charts and compute average waiting and turnaround time for FCFS, Round Robin (q=1), and Priority (preemptive & non-preemptive).",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q4(a)",
+              "text": "What is the difference between local and global page allocation? What are their respective advantages and disadvantages?",
+              "marks": 3,
+              "unit": 4
+            },
+            {
+              "no": "Q4(b)",
+              "text": "Compare the segmented paging scheme with the hashed page table scheme for handling large address spaces. Under what circumstances is one preferable over the other?",
+              "marks": 4,
+              "unit": 3
+            },
+            {
+              "no": "Q4(c)",
+              "text": "For page reference string 1, 2, 3, 4, 2, 1, 5, 6, 2, 1, 2, 3, 7, 6, 3, 2, 1, 2, 3, 6, compute page faults for 1 to 7 frames using LRU, FIFO, and Optimal replacement.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q5(a)",
+              "text": "Find the effective memory-access time with an 80% TLB hit ratio, TLB access time 20 ns, and memory access time 100 ns.",
+              "marks": 3,
+              "unit": 3
+            },
+            {
+              "no": "Q5(b)",
+              "text": "Consider a paging system with the page table stored in memory (memory reference 200 ns). How long does a paged memory reference take? If associative registers find 75% of references (0 ns lookup), what is the effective memory reference time?",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q5(c)",
+              "text": "On a system with paging, why can a process not access memory it does not own? How could the OS allow access to other memory and why should it or should it not?",
+              "marks": 4,
+              "unit": 4
+            },
+            {
+              "no": "Q6(a)",
+              "text": "Which file-allocation method would you use for a system whose main task is database management and why?",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q6(b)",
+              "text": "When a file is removed, its blocks are placed back onto the free list. What problems can occur and how would you resolve them?",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q7(a)",
+              "text": "Explain the indexed and linked file allocation methods. Discuss their advantages and disadvantages.",
+              "marks": 4,
+              "unit": 5
+            },
+            {
+              "no": "Q7(b)",
+              "text": "Give an example for an application that could benefit from operating system support for random access to indexed files.",
+              "marks": 3,
+              "unit": 5
+            },
+            {
+              "no": "Q7(c)",
+              "text": "Some file systems allow disk storage to be allocated at different levels of granularity (4 KB block or eight 512-byte blocks). How does this improve performance and what free-space management modifications are needed?",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q8(a)",
+              "text": "How long does it take to load a 64 KB program from a disk with seek time 10 ms, rotation time 20 ms, and track 32 KB when page size is 2 KB and 4 KB?",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q8(b)",
+              "text": "Given a disk with 200 tracks, starting at track 100, and requests 55, 58, 39, 18, 90, 160, 150, 38, 184, calculate tracks crossed for FCFS, SSTF, and Elevator (SCAN) starting toward 0.",
+              "marks": 7,
+              "unit": 5
+            }
+          ]
+        }
+      ]
+    },
+    "CSIT-503A": {
+      "papers": [
+        {
+          "exam": "Dec 2025",
+          "year": 2025,
+          "source": "https://www.rgpvonline.com/be/it-csit-503-a-theory-of-computation-dec-2025.html",
+          "questions": [
+            {
+              "no": "Q1(a)",
+              "text": "Design an NFA for the language L = { w | w contains substring 101 }.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q1(b)",
+              "text": "Compute the Regular Expression for the given 3-state DFA (q0, q1, q2).",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q2(a)",
+              "text": "Find a regular grammar that generates the language on {a, b} consisting of all strings with exactly one a and no more than two b's.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q2(b)",
+              "text": "State and prove Arden's Theorem. Use it to find the regular expression for a Finite Automaton where the transition system involves multiple state equations.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q3(a)",
+              "text": "Obtain a grammar in Chomsky Normal Form (CNF) equivalent to the grammar G with productions S -> aAbB, A -> aA | a, B -> bB | b.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q3(b)",
+              "text": "Obtain a CFG that generates the language L = { a^i b^j c^k | i, j, k >= 0 and either i = j or j = k }. Is the grammar you have generated ambiguous?",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q4(a)",
+              "text": "Construct a PDA accepting { a^n b^m a^n | m, n >= 1 } by final state.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q4(b)",
+              "text": "Define a deterministic PDA. How does a DPDA differ from a non-deterministic PDA?",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q5(a)",
+              "text": "Construct Turing Machine (TM) to accept the language L = { 0^(2n) 1^n 2^(2n) | n >= 0 } over alphabet {0, 1, 2}.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q5(b)",
+              "text": "What are NP-complete and NP-hard problems? Explain with examples.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q6(a)",
+              "text": "Determine the DFA that accepts strings from {a, b} where the number of b's is divisible by three. Sketch the state table diagram of the finite automaton M.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q6(b)",
+              "text": "For grammar S -> aB | bA, A -> a | aS | bAA, B -> b | bS | aBB and string aaabbabbba, find a rightmost derivation, leftmost derivation and parse tree.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q7(a)",
+              "text": "Determine an NFA accepting {ab, ba} and use it to find a DFA accepting it.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q7(b)",
+              "text": "Give Regular expressions on {a, b, c} for: (a) all strings containing exactly one a, (b) all strings containing no more than three a's, (c) all strings containing at least one occurrence of each symbol.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q8",
+              "text": "Explain the following (Any Three): (a) State and prove Greibach Normal Form (b) Turing machine (c) Difference between recursive and recursively enumerable languages (d) Halting problem.",
+              "marks": 14,
+              "unit": 3
+            }
+          ]
+        },
+        {
+          "exam": "Jun 2025",
+          "year": 2025,
+          "source": "https://www.rgpvonline.com/be/ci-it-503-a-theory-of-computation-jun-2025.html",
+          "questions": [
+            {
+              "no": "Q1(a)",
+              "text": "Construct an NFA where the second last symbol is zero over alphabet {0, 1}, then convert it to DFA.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q1(b)",
+              "text": "Design a DFA to accept strings of 0's and 1's when interpreted as binary numbers that are multiples of 4.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q2(a)",
+              "text": "Write CFG to accept the language defined by L = { a^i b^j c^k | i, j, k >= 0, i = j + k }.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q2(b)",
+              "text": "Derive Regular Expression from the given 2-state Finite Automata (q0, q1).",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q3(a)",
+              "text": "How are epsilon-productions eliminated from a grammar whose language doesn't have empty string? Remove epsilon-productions from S -> a | aA | B | C, A -> aB | epsilon, B -> Aa, C -> aCD, D -> ddd.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q3(b)",
+              "text": "Construct an equivalent FA for the given regular expression (101)*(01 + 11)(10 + 10)*.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q4",
+              "text": "Consider productions S -> aB | bA, A -> aS | bAA | a, B -> bS | aBB | b. For string aabbabbba, find: (i) Leftmost derivation (ii) Rightmost derivation (iii) Parse Tree.",
+              "marks": 14,
+              "unit": 3
+            },
+            {
+              "no": "Q5",
+              "text": "Construct the PDA accepting: (i) L = { (a^n b^(2n)) | n >= 1 } by empty stack, (ii) L = { w C w^R | w in (a+b)* } by empty stack, (iii) L = { a^n b^n c^(2m) | n >= 1 } by empty stack.",
+              "marks": 14,
+              "unit": 4
+            },
+            {
+              "no": "Q6(a)",
+              "text": "Let G be given by S -> aABB | aAA, A -> aBB | a, B -> bBB | A. Construct the PDA that accepts the language generated by G.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q6(b)",
+              "text": "Define ambiguous grammar. Show that S -> aSbS | bSaS | epsilon is ambiguous.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q7(a)",
+              "text": "What is the difference between recursive and recursively enumerable languages?",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q7(b)",
+              "text": "What are NP-complete and NP-hard problems? Explain them with examples.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q8",
+              "text": "Write short notes (any three): (i) Decidability (ii) Universal Turing Machine (iii) 2 Way DFA (iv) Petrinet Model.",
+              "marks": 14,
+              "unit": 5
+            }
+          ]
+        },
+        {
+          "exam": "Dec 2024",
+          "year": 2024,
+          "source": "https://www.rgpvonline.com/be/ci-503-it-a-theory-of-computation-dec-2024.html",
+          "questions": [
+            {
+              "no": "Q1(a)",
+              "text": "What are the components of finite automata model?",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q1(b)",
+              "text": "Construct deterministic finite automata to recognize odd number of 1's and even number of 0's.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q2(a)",
+              "text": "Convert the Regular expression (a + b)*abb directly into a DFA.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q2(b)",
+              "text": "Consider the given 4-state FA (A, B, C, D) and construct regular expressions accepted by it.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q3(a)",
+              "text": "Show id + id * id can be generated by two distinct leftmost derivations in the grammar E -> E + E / E * E / (E) / id.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q3(b)",
+              "text": "Can an ambiguous CFG be converted into Chomsky Normal Form? Explain briefly your answer.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q4(a)",
+              "text": "Construct PDA for the language L = { a^n b^(n+m) c^m | n >= 0, m >= 0 }.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q4(b)",
+              "text": "Construct the PDA for grammar X -> 0X3 | 0A3, A -> 1A2 | 12.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q5(a)",
+              "text": "Design a TM to accept the string L = (a, b)* where N(a) + N(b) = even.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q5(b)",
+              "text": "Give the tuple definition of Turing machine and explain the significance of movement of R/W head.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q6(a)",
+              "text": "Convert the given 4-state Mealy machine (Q0-Q3) to an equivalent Moore machine by the tabular format.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q6(b)",
+              "text": "Explain Chomsky hierarchy of grammar with suitable example.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q7(a)",
+              "text": "Convert CFG to GNF: A -> BB / 1, B -> AA / 0.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q7(b)",
+              "text": "Construct the context free grammar equivalent to regular expression (01 + 1)*(00 + 1).",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q8",
+              "text": "Write short notes on (Any three): (i) 2-way Finite Automata (ii) Properties of Regular Grammar (iii) Multi Tape TM (iv) Arden's Theorem.",
+              "marks": 14,
+              "unit": 1
+            }
+          ]
+        },
+        {
+          "exam": "Nov 2023",
+          "year": 2023,
+          "source": "https://www.rgpvonline.com/be/cs-501-theory-of-computation-nov-2023.html",
+          "questions": [
+            {
+              "no": "Q1(a)",
+              "text": "Draw a DFA to accept strings of 0's and 1's not ending with the string 01.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q1(b)",
+              "text": "Design a DFA to accept strings of 0's and 1's when interpreted as binary numbers that would be a multiple of 3.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q2(a)",
+              "text": "Find the context free grammar with no useless symbols equivalent to S -> AB | Ca, B -> BC | AB, A -> a, C -> aB | b.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q2(b)",
+              "text": "Derive regular expression from the given 3-state finite automata (q0, q1, q2).",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q3(a)",
+              "text": "What is meant by ambiguous grammar? Test whether the grammar S -> SS | a | b is ambiguous or not.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q3(b)",
+              "text": "Construct an equivalent FA for the given regular expression (0 + 1)*(00 + 11)(0 + 1)*.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q4",
+              "text": "Construct the following CFG grammar: (i) a^n b^m c^n where m, n >= 1, (ii) Obtain a CFG to generate an integer.",
+              "marks": 14,
+              "unit": 3
+            },
+            {
+              "no": "Q5",
+              "text": "Construct the PDA accepting: (i) L = { (ab)^n | n >= 1 } by empty stack, (ii) L = { w w^R | w in (a+b)* } by empty stack, (iii) L = { a^(2n) b^n | n >= 1 } by empty stack.",
+              "marks": 14,
+              "unit": 4
+            },
+            {
+              "no": "Q6(a)",
+              "text": "Let G be given by S -> aABB | aAA, A -> aBB | a, B -> bBB | A. Construct the PDA that accepts the language generated by this grammar G.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q6(b)",
+              "text": "Define context free grammars in the 4-tuple form (V, T, P, S) on Sigma = {a, b} for: (i) All strings having at least two a's, (ii) All possible strings not containing triple b's.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q7(a)",
+              "text": "What is the difference between a recursive and recursively enumerable languages?",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q7(b)",
+              "text": "What do you mean by saying that the halting problem of TM is undecidable?",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q8",
+              "text": "Write short notes on (Any three): (i) Post correspondence problem (ii) Halting problem (iii) Closure property of regular grammar (iv) Turing machine.",
+              "marks": 14,
+              "unit": 5
+            }
+          ]
+        },
+        {
+          "exam": "Nov 2022",
+          "year": 2022,
+          "source": "https://www.rgpvonline.com/be/ci-503-a-it-503-a-theory-of-computation-nov-2022.html",
+          "questions": [
+            {
+              "no": "Q1(a)",
+              "text": "Compute the Regular Expression for the given 3-state DFA (q0, q1, q2).",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q1(b)",
+              "text": "Design DFA for detecting 1100 sequence with overlap over the alphabet Sigma = {0, 1}.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q2(a)",
+              "text": "Design an NFA that accepts the language over alphabet {0, 1, 2} where the decimal equivalent of the language is divisible by 4.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q2(b)",
+              "text": "Identify the language L generated by grammar G = ({S, A, B}, {a, b}, {S -> Aaa, A -> aa | B, B -> bbB | bb}, S).",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q3(a)",
+              "text": "Convert the given 4-state NFA with lambda-transitions to an equivalent DFA.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q3(b)",
+              "text": "Find a regular grammar that generates the language on {a, b} consisting of all strings with at most one a and more than two b's.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q4(a)",
+              "text": "Construct context free grammars to accept the language L(G) = { a^n b^m c^m d^(2n) | n >= 0, m > 0 } over alphabet {a, b, c, d}.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q4(b)",
+              "text": "Construct Non-Deterministic Pushdown Automata (NPDA) to accept the language { w | w starts and ends with the same symbol } over alphabet {0, 1}.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q5(a)",
+              "text": "Construct Turing Machine (TM) to accept the language L = { 0^(2n) 1^n 2^(2n) | n >= 0 } over alphabet {0, 1, 2}.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q5(b)",
+              "text": "Construct corresponding CFG for the given 2-state NPDA.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q6(a)",
+              "text": "Give a Deterministic PDA that accepts { a^n b^m | m >= n + 2 } over alphabet {a, b}.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q6(b)",
+              "text": "Give an NPDA that simulates the grammar S -> aABB | aAA, A -> aBB | a, B -> bBB | A.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q7(a)",
+              "text": "Prove that the problem of determining whether for a Turing machine M there is some input string for which M halts is undecidable.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q7(b)",
+              "text": "Prove that recursive languages are closed under union, intersection, and complement.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q8",
+              "text": "For ambiguous CFG S -> Ab | aaB, A -> a | Aa, B -> b: (i) find string s with two leftmost derivations, (ii) show the two derivation trees, (iii) find an equivalent unambiguous CFG, (iv) give the unique leftmost derivation and derivation tree for s.",
+              "marks": 14,
+              "unit": 3
+            }
+          ]
+        }
+      ]
+    },
+    "CSIT-503B": {
+      "papers": [
+        {
+          "exam": "Nov 2023",
+          "year": 2023,
+          "source": "https://www.rgpvonline.com/be/ci-503-b-it-503-b-microprocessor-and-interfacing-nov-2023.html",
+          "questions": [
+            {
+              "no": "Q1(a)",
+              "text": "Draw and explain the architectural diagram of 8086 microprocessor.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q1(b)",
+              "text": "Explain in brief about the evolution of microprocessors.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q2(a)",
+              "text": "What are macros in 8086? Discuss them with suitable examples.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q2(b)",
+              "text": "Explain the following instructions with suitable example of each: (i) LXI (ii) MOV (iii) SHLD (iv) LDAX (v) CMP (vi) STA.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q3(a)",
+              "text": "Write a program to transfer a block of 1 data elements from memory location 5000 H to 6000 H.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q3(b)",
+              "text": "What is subroutine? Explain the use of stack in CALL and RETURN instructions.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q4(a)",
+              "text": "Write a program in Assembly language to add two 16 bit numbers using ADC instruction. Store the result in memory.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q4(b)",
+              "text": "List out the different Data transfer schemes present in Microprocessor and explain each one in detail.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q5(a)",
+              "text": "Explain about I/O Interfacing and Memory Interfacing with 8086 with an example.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q5(b)",
+              "text": "What is Bus? Describe ISA Bus and EISA Bus in detail.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q6(a)",
+              "text": "Explain 8259 programmable interrupt controller with neat functional block diagram.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q6(b)",
+              "text": "Explain direct memory access controller in detail with neat block diagram. Why is it needed?",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q7(a)",
+              "text": "With a neat sketch explain the function of memory array of PROM.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q7(b)",
+              "text": "What is primary, secondary and cache memory? Give the difference between Primary and Secondary Memory.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q8",
+              "text": "Write short notes on any two: (i) Parallel Printer Interface (ii) Microcomputer Development System (iii) Addressing Modes (iv) Real and Virtual Memory Buses.",
+              "marks": 14,
+              "unit": 4
+            }
+          ]
+        },
+        {
+          "exam": "Dec 2020",
+          "year": 2020,
+          "source": "https://www.rgpvonline.com/be/it-503-b-microprocessor-and-interfacing-dec-2020.html",
+          "questions": [
+            {
+              "no": "Q1(a)",
+              "text": "Draw and discuss the internal block diagram of 8086.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q1(b)",
+              "text": "Discuss the Addressing modes of 8086.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q2(a)",
+              "text": "What is the use of memory interface? Give memory module design.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q2(b)",
+              "text": "Explain the Physical memory organisation in an 8086 System.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q3(a)",
+              "text": "Draw and explain the architecture of 80286 processor.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q3(b)",
+              "text": "What are different types of interrupt supported by 8086 and explain IVT?",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q4(a)",
+              "text": "Explain bit set reset mode of 8255 with applications.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q4(b)",
+              "text": "List and describe the working of various calls and return instructions in 8085 microprocessor.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q5(a)",
+              "text": "Explain the features of Pentium Processor.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q5(b)",
+              "text": "What are the features of the SPARC architecture?",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q6(a)",
+              "text": "Explain how eight DIP switches are interfaced with 8085 microprocessor using a decoder.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q6(b)",
+              "text": "Explain pipeline stages on Pentium processor.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q7(a)",
+              "text": "Draw and explain the block diagram of 8255. Also, explain different operating modes of 8255.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q7(b)",
+              "text": "Discuss protection mechanism of 80386DX.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q8",
+              "text": "Explain the following terms with example: (a) ALU (b) 80486 Microprocessor (c) AGP (d) PROM.",
+              "marks": 14,
+              "unit": 2
+            }
+          ]
+        },
+        {
+          "exam": "Jun 2020",
+          "year": 2020,
+          "source": "https://www.rgpvonline.com/be/it-503-b-microprocessor-and-interfacing-jun-2020.html",
+          "questions": [
+            {
+              "no": "Q1(a)",
+              "text": "Write about the evolution of Microprocessors.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q1(b)",
+              "text": "What is the Interface? Explain input and output interface in detail.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q2(a)",
+              "text": "What is the Assembler? Explain the directives of assembler.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q2(b)",
+              "text": "Explain the register organization of 8086.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q3(a)",
+              "text": "Explain 8255 programmable interface in detail.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q3(b)",
+              "text": "Explain Memory interfacing in detail.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q4(a)",
+              "text": "What is Memory Map? Explain it with diagram.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q4(b)",
+              "text": "What is Addressing Mode? Explain.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q5(a)",
+              "text": "Draw the IC pin diagram of 8085 microprocessor and explain function of different pins.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q5(b)",
+              "text": "How does demultiplexing process of address/data bus take place in 8085? Explain.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q6(a)",
+              "text": "Differentiate max and min mode of 8086 microprocessor.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q6(b)",
+              "text": "Draw internal functional diagram of 8255 programmable interface and explain its working.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q7(a)",
+              "text": "Explain different mode of operations for 8254 timer with suitable wave form diagram.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q7(b)",
+              "text": "Explain the BSR mode of 8255 PPI.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q8",
+              "text": "Explain the following terms with example: (a) Addressing Modes (b) DMA (c) USB (d) EPROM.",
+              "marks": 14,
+              "unit": 1
+            }
+          ]
+        }
+      ]
+    },
+    "CSIT-503C": {
+      "papers": [
+        {
+          "exam": "Nov 2023",
+          "year": 2023,
+          "source": "https://www.rgpvonline.com/be/ci-503-c-principles-of-programming-languages-nov-2023.html",
+          "questions": [
+            {
+              "no": "Q1(a)",
+              "text": "What do you understand by programming paradigms? Explain in detail.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q1(b)",
+              "text": "Discuss attributes of good programming language. Differentiate between syntax and semantics by suitable example.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q2(a)",
+              "text": "What do you mean by compilation of program? Discuss different stages used in compilation process.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q2(b)",
+              "text": "Explain primitive and user defined data types with suitable example.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q3(a)",
+              "text": "What is type checking? Discuss static and dynamic type checking.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q3(b)",
+              "text": "Discuss sequence control in various statements with suitable examples.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q4(a)",
+              "text": "What do you understand by parameter passing? Discuss parameter passing by call by value and call by reference method.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q4(b)",
+              "text": "What is function? Define function prototype in detail with suitable program in C/C++.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q5(a)",
+              "text": "What is abstract data type? Define abstract class and abstract method with suitable example.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q5(b)",
+              "text": "Discuss static and stack-based storage management. Also discuss their advantages.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q6(a)",
+              "text": "What is logic programming? Discuss its applications and advantages.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q6(b)",
+              "text": "What is Prolog? Discuss its basic fields, syntax and advantages.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q7(a)",
+              "text": "What is Inheritance? Discuss different types of inheritance used in JAVA.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q7(b)",
+              "text": "Discuss different types of operators used in prolog with suitable syntax and program.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q8",
+              "text": "Write short notes on any two of the following: (a) Monitors (b) Java Threads (c) C# threads.",
+              "marks": 14,
+              "unit": 4
+            }
+          ]
+        },
+        {
+          "exam": "Jun 2020",
+          "year": 2020,
+          "source": "https://www.rgpvonline.com/be/it-503-c-principles-of-programming-languages-jun-2020.html",
+          "questions": [
+            {
+              "no": "Q1(a)",
+              "text": "Discuss various attributes of a good language. Differentiate between syntax and semantics by an example.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q1(b)",
+              "text": "Discuss various stages used in compilation with the help of one example.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q2(a)",
+              "text": "Explain various programming paradigms.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q2(b)",
+              "text": "What are the different factors which influence the evolution of programming languages?",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q3(a)",
+              "text": "Explain different looping and conditional statements used in C language.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q3(b)",
+              "text": "What is type Compatibility? Discuss its role in programming. Give one example.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q4(a)",
+              "text": "What is type checking? Differentiate between static and dynamic type checking. Give its advantages and disadvantages.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q4(b)",
+              "text": "State various components of referencing environment.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q5(a)",
+              "text": "Explain stack dynamic local variables and static local variable with their advantages and disadvantages.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q5(b)",
+              "text": "Discuss different parameter passing mechanism with an example of each.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q6(a)",
+              "text": "Explain static and stack based storage management.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q6(b)",
+              "text": "Write short note: (i) Semaphores (ii) Monitors.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q7(a)",
+              "text": "What is an Exception Handling? How exceptions are handled in C++?",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q7(b)",
+              "text": "How functions are declared in functional programming language?",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q8(a)",
+              "text": "Explain the concept of abstraction and encapsulation with suitable example.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q8(b)",
+              "text": "Give a brief note on 4 GL.",
+              "marks": 7,
+              "unit": 5
+            }
+          ]
+        }
+      ]
+    },
+    "CSIT-504A": {
+      "papers": [
+        {
+          "exam": "Dec 2025",
+          "year": 2025,
+          "source": "https://www.rgpvonline.com/be/cs-503-c-cyber-security-dec-2025.html",
+          "questions": [
+            {
+              "no": "Q1(a)",
+              "text": "Define Cyber-crime. Discuss the challenges of cyber-crime in the modern digital world.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q1(b)",
+              "text": "Explain different classifications of cyber-crimes such as e-mail spoofing, spamming, internet time theft and salami attack.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q2(a)",
+              "text": "Explain Web jacking, online fraud and software piracy with examples.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q2(b)",
+              "text": "Discuss Computer network intrusions, password sniffing and identity theft.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q3(a)",
+              "text": "Explain Cyber terrorism and virtual crimes. Discuss the perception of cyber criminals such as hackers and extremist groups.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q3(b)",
+              "text": "Write short notes on web server hacking and session hijacking.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q4(a)",
+              "text": "Explain the concept of cyber-crime in the context of the IT Act, 2000.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q4(b)",
+              "text": "Discuss offences such as Hacking, cyber fraud, cheating, defamation and e-mail abuse under the IT Act.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q5(a)",
+              "text": "Explain monetary penalties, jurisdiction and nature of criminality in cyber-crimes.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q5(b)",
+              "text": "Discuss strategies to tackle cybercrime and emerging trends in cyber security.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q6(a)",
+              "text": "Compare the Indian Evidence Act, 1872 and the Information Technology Act, 2000 with respect to electronic records.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q6(b)",
+              "text": "Explain relevancy, admissibility and probative value of electronic evidence.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q7(a)",
+              "text": "Explain how digital signatures and electronic agreements are proved in courts.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q7(b)",
+              "text": "Describe the proof and management of electronic messages and records.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q8(a)",
+              "text": "Explain tools used in cybercrimes such as proxy servers, anonymizers, key loggers, spyware and backdoors.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q8(b)",
+              "text": "Discuss DoS and DDoS attacks, buffer overflow and phishing techniques.",
+              "marks": 7,
+              "unit": 5
+            }
+          ]
+        },
+        {
+          "exam": "Jun 2025",
+          "year": 2025,
+          "source": "https://www.rgpvonline.com/be/cs-503-c-cyber-security-jun-2025.html",
+          "questions": [
+            {
+              "no": "Q1(a)",
+              "text": "Explain the term Cyber Crime. List down some important cyber crimes and explain each of them in two to three sentences.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q1(b)",
+              "text": "Which are more threatening to cyber security between viruses and worms? Describe precisely.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q2(a)",
+              "text": "What is Salami Attack? What are the different techniques?",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q2(b)",
+              "text": "Explain the different types of phishing techniques.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q3(a)",
+              "text": "What is password sniffing and cyber terrorism?",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q3(b)",
+              "text": "Explain session hijacking. What are the problems that may be generated due to session hijacking?",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q4(a)",
+              "text": "Explain the term 'Frauds' with reference to cyber crime and define the various types of online frauds.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q4(b)",
+              "text": "What do you mean by identity theft? Describe its types and what techniques are used for ID theft.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q5(a)",
+              "text": "What are the different types of offence in Information Technology Act, 2000? Discuss cyber offence control mechanism under this Act.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q5(b)",
+              "text": "List down some of the strategies to tackle cyber crime.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q6(a)",
+              "text": "How can we check the validity of digital evidence?",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q6(b)",
+              "text": "Explain records as evidence and status of electronic term according to IT Act 2000.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q7(a)",
+              "text": "Define DoS and DDoS attacks in brief. What are the techniques behind such attacks?",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q7(b)",
+              "text": "Explain in brief note on Indian Evidence Act of 1872.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q8",
+              "text": "Write short notes on: (a) Key loggers (b) Email spoofing (c) Software piracy.",
+              "marks": 14,
+              "unit": 5
+            }
+          ]
+        },
+        {
+          "exam": "Dec 2024",
+          "year": 2024,
+          "source": "https://www.rgpvonline.com/be/cs-503-c-cyber-security-dec-2024.html",
+          "questions": [
+            {
+              "no": "Q1(a)",
+              "text": "Explain the term Cyber Crime. List down some important cyber crimes and explain each of them in two to three sentences.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q1(b)",
+              "text": "Define 'Spoofing' and 'Spamming' in detail. Describe types of spamming in cyber space and give some prevention mechanism regarding email spoofing.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q2(a)",
+              "text": "What do you mean by 'Salami attack'? What is its adverse effect on economic structure of society? Explain with example.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q2(b)",
+              "text": "Explain the terms Password Sniffing and Session Hijacking.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q3(a)",
+              "text": "Discuss the ways of classification of cyber crimes. Give suitable example for each crime in that particular class.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q3(b)",
+              "text": "Explain defamation in the context of cyber crime. List down some important provisions about cyber defamation mentioned in Indian Penal Code 1860.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q4(a)",
+              "text": "Enlighten Information Technology Act, 2000. What do you know about Indian Evidence Act, 1872?",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q4(b)",
+              "text": "Discuss the management of Electronic records.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q5",
+              "text": "Discuss the following attacks/crimes in detail: (i) Email Abuse (ii) Trojan Horses (iii) Ransomware attack.",
+              "marks": 14,
+              "unit": 3
+            },
+            {
+              "no": "Q6(a)",
+              "text": "Define phishing. What are the major phishing activities performed by cyber criminals in recent days?",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q6(b)",
+              "text": "What do you understand by 'Attack on web server'? Explain the steps taken to avoid web server hacking.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q7(a)",
+              "text": "Give a note on significance of digital signature. What are the pros and cons of digital signatures?",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q7(b)",
+              "text": "What do you understand by term VIRUS and WORMS? Give definitions along with their types in detail.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q8",
+              "text": "Write short notes on any two of the following: (i) Password Cracking (ii) Nature of Criminality (iii) Types of Hackers.",
+              "marks": 14,
+              "unit": 5
+            }
+          ]
+        },
+        {
+          "exam": "Nov 2023",
+          "year": 2023,
+          "source": "https://www.rgpvonline.com/be/cs-503-c-cyber-security-nov-2023.html",
+          "questions": [
+            {
+              "no": "Q1(a)",
+              "text": "What are the various modes or manner of committing cybercrime?",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q1(b)",
+              "text": "What is internet time theft in cybercrime? What is the 1st cybercrime in India?",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q2",
+              "text": "Where did the term Salami attack come from? Can a single salami attack take away a large sum of money from a single account? If yes, explain the process.",
+              "marks": 14,
+              "unit": 1
+            },
+            {
+              "no": "Q3(a)",
+              "text": "What are the different layers of cyber security?",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q3(b)",
+              "text": "What are the common cyber-attacks which can be used by Hackers to damage network?",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q4(a)",
+              "text": "Write the differences between Session Hijacking and Spoofing.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q4(b)",
+              "text": "Explain how to prevent session hijacking attacks from happening.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q5(a)",
+              "text": "What are the different activities under the jurisdiction of cybercrime laws?",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q5(b)",
+              "text": "What are the monetary penalties under IT Act 2000?",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q6(a)",
+              "text": "Will cybercrime in the coming years affect hackers' attacks aimed at technology devices of the Internet of things?",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q6(b)",
+              "text": "What is the Information Technology Act 2000 dealing with and who issues the digital signature under the Information Technology Act 2000?",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q7(a)",
+              "text": "What are the different types of evidences required for proving the electronic agreements and how is it protected?",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q7(b)",
+              "text": "What are the various techniques for proofing evidence of digital record?",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q8(a)",
+              "text": "What is the role of proxy servers and anonymizers in phishing?",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q8(b)",
+              "text": "What is the difference between Trojan horses and Backdoors?",
+              "marks": 7,
+              "unit": 5
+            }
+          ]
+        },
+        {
+          "exam": "Nov 2022",
+          "year": 2022,
+          "source": "https://www.rgpvonline.com/be/cs-503-c-cyber-security-nov-2022.html",
+          "questions": [
+            {
+              "no": "Q1(a)",
+              "text": "Which are more threatening to cyber security between viruses and worms? Describe precisely.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q1(b)",
+              "text": "Illustrate how password-based authentication system contributes to strengthening Secure System Design.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q2(a)",
+              "text": "Determine the conceptual differences between Spoofing and Session Hijacking.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q2(b)",
+              "text": "Talk about the different issues and challenges of cybercrime. Also explain the power and characteristics of cyber terrorism.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q3(a)",
+              "text": "Discuss the importance of digital signatures and certificates in the formation of SSL/TLS-based sessions.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q3(b)",
+              "text": "Analyse how phishing and pharming assaults have affected various web-based transactions.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q4(a)",
+              "text": "Write short note on 'Strategies to tackle Cyber Crime and Trends'.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q4(b)",
+              "text": "Consider the given HTML form auto-submit script targeting VULNERABLE_APP/attack.php. What type of vulnerabilities can be possible with the script? Justify your answer.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q5(a)",
+              "text": "Analyse the given string-concatenated SQL login query for any threat and write the alternative statements to make it safe.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q5(b)",
+              "text": "Explain Electronic Signature Certificate. What are the duties of subscriber in relation to it?",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q6(a)",
+              "text": "Discuss the roles of Document Object Model (DOM) in web security. What is cross-window attack?",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q6(b)",
+              "text": "Explain the role of cookies in enhancing threats against various web applications.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q7(a)",
+              "text": "What are the different types of offence in Information Technology Act 2000? Discuss cyber offence control mechanism under this Act.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q7(b)",
+              "text": "How can attacker inject malicious code in a specific address and execute it using buffer overflow attack? Explain it with suitable example.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q8(a)",
+              "text": "Discuss the different issues and challenges of cybercrime. Also explain the power and characteristics of cyber terrorism.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q8(b)",
+              "text": "Discuss the importance of TLS handshaking in a secure session establishment.",
+              "marks": 7,
+              "unit": 5
+            }
+          ]
+        }
+      ]
+    },
+    "CSIT-504B": {
+      "papers": [
+        {
+          "exam": "Dec 2025",
+          "year": 2025,
+          "source": "https://www.rgpvonline.com/be/it-504-a-artificial-intelligence-dec-2025.html",
+          "questions": [
+            {
+              "no": "Q1(a)",
+              "text": "Define Artificial Intelligence. Explain the goals and applications of Artificial Intelligence in detail. Discuss different definitions of AI given by various researchers.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q1(b)",
+              "text": "Compare and contrast Breadth First Search vs Best First Search, and Hill Climbing vs A* Algorithm. Explain their advantages, disadvantages, and applications.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q2(a)",
+              "text": "Explain Knowledge Representation using Predicate Logic (First Order Logic). Discuss constants, variables, predicates, quantifiers, and inference rules with suitable examples.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q2(b)",
+              "text": "Describe the role of logic in Artificial Intelligence. Explain how propositional and predicate logic support knowledge representation and automated reasoning.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q3(a)",
+              "text": "State and explain Bayes' Theorem. Describe its significance in Artificial Intelligence and illustrate it with a suitable numerical example.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q3(b)",
+              "text": "What is probabilistic reasoning? Compare probabilistic reasoning with logical reasoning and explain where probabilistic reasoning is preferred over deterministic approaches.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q4(a)",
+              "text": "Explain different approaches to Natural Language Processing. Discuss rule-based, statistical, and hybrid approaches with suitable examples.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q4(b)",
+              "text": "Explain the Block World problem in robotics. Describe the representation of blocks, actions, and constraints, and explain how planning is used to solve it.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q5(a)",
+              "text": "Explain the architecture of artificial neural networks. Discuss single-layer and multi-layer neural networks with neat diagrams.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q5(b)",
+              "text": "Explain the development of expert systems. Discuss knowledge acquisition and knowledge representation techniques used in expert systems.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q6(a)",
+              "text": "What is a Production System? Explain its components with a suitable example. Discuss the characteristics of production systems and their importance in AI problem solving.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q6(b)",
+              "text": "Explain the concept of Knowledge Representation in detail. Discuss the characteristics of a good knowledge representation system and challenges faced while representing real-world knowledge.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q7(a)",
+              "text": "Explain probabilistic reasoning in Artificial Intelligence. Discuss why probabilistic methods are required for reasoning under uncertainty, along with advantages and limitations.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q7(b)",
+              "text": "Explain Natural Language Processing (NLP). Describe levels of language processing such as morphological, syntactic, semantic, and pragmatic analysis.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q8",
+              "text": "Write short notes on any two: (a) Hill Climbing algorithm in detail (b) Benefits of expert system (c) Alpha-beta cut-off in game playing techniques (d) A* algorithms in detail.",
+              "marks": 14,
+              "unit": 1
+            }
+          ]
+        },
+        {
+          "exam": "Jun 2025",
+          "year": 2025,
+          "source": "https://www.rgpvonline.com/be/ci-it-504-artificial-intelligence-jun-2025.html",
+          "questions": [
+            {
+              "no": "Q1(a)",
+              "text": "Explain the terms f', g', h', open and closed in A* algorithm with suitable example.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q1(b)",
+              "text": "Test whether the two given rule-based production systems (KB1 and KB2) are commutative. Justify your answer.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q2(a)",
+              "text": "Given: Steve only likes easy courses; Science courses are hard; All courses in CSE department are easy; CS301 is a CSE course. Use resolution to answer 'what course would Steve like?'.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q2(b)",
+              "text": "Show that the formula (A(X) OR B(Y)) -> C(Z) => (NOT A(X) AND NOT B(Y)) OR C(Z) is valid.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q3(a)",
+              "text": "Show a conceptual dependency representation of the sentence 'John begged Mary for a pencil'. How does this representation make it possible to answer 'Did John talk to Mary?'?",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q3(b)",
+              "text": "Construct partitioned semantic net representations for: (i) Every batter hit a ball, (ii) All the batters like the pitcher.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q4(a)",
+              "text": "Show a parse tree for each sentence: (i) John wanted to go to the movie with Sue, (ii) I heard the story listening to the radio.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q4(b)",
+              "text": "Show the computation for the first 3 ply moves in a tic-tac-toe game using alpha-beta cut-off algorithm.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q5(a)",
+              "text": "How does learning in problem solving improve performance?",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q5(b)",
+              "text": "Briefly describe how transformational and derivational analogy apply in case-based reasoning systems.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q6(a)",
+              "text": "Given knowledge base (The-humidity-is-high OR the-sky-is-cloudy; If-the-sky-is-cloudy then it-will-rain; If-the-humidity-is-high then it-is-hot; it-is-not-hot), prove by resolution theorem that goal 'it-will-rain' is derivable.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q6(b)",
+              "text": "What are the different stages of the expert system life cycles? Describe each stage.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q7(a)",
+              "text": "A math teacher gave two tests: 25% passed both and 42% passed first test. Using Bayesian theorem calculate the percentage of those who passed first test and also passed second test.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q7(b)",
+              "text": "Define fuzzy logic with its various operations.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q8",
+              "text": "Write short notes on following (any two): (i) Forward and Backward Reasoning (ii) AO* algorithm (iii) Refutation and Resolution.",
+              "marks": 14,
+              "unit": 3
+            }
+          ]
+        },
+        {
+          "exam": "Dec 2024",
+          "year": 2024,
+          "source": "https://www.rgpvonline.com/be/ci-504-b-it-504-a-artificial-intelligence-dec-2024.html",
+          "questions": [
+            {
+              "no": "Q1(a)",
+              "text": "Explain breadth first search algorithm. Give an example of a problem for which breadth first search would work better than depth first search.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q1(b)",
+              "text": "Find the shortest path using A* algorithm on the given weighted graph (nodes S, A, B, C, D, G with heuristic values H(n)).",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q2(a)",
+              "text": "Apply resolution theorem to prove: P OR Q, P -> R, Q -> R => R.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q2(b)",
+              "text": "Rewrite the sentences in first order logic: (i) Coconut crunchy is a Biscuit, (ii) Mary is a child who takes Coconut crunchy, (iii) John loves children who take biscuits, (iv) Jay loves Kites.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q3(a)",
+              "text": "Represent by a semantic net: (i) loves(mary, john), (ii) loves(mary, john) AND Hates(john, mita), (iii) loves(mary, john) -> Hates(mita, john).",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q3(b)",
+              "text": "Given statements about spots, measles, high fever, rocky mountain spotted fever, inoculation, tick bite, and allergy, make a Bayesian network by constructing necessary conditional probability matrix.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q4(a)",
+              "text": "For the given blocks world problem (Start/Goal states with A, B, C, D), show how STRIPS and TWEAK would solve this problem.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q4(b)",
+              "text": "How would the minimax procedure have to be modified to be used by a program playing a three or four person game rather than a two person one?",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q5(a)",
+              "text": "Give one domain in which the expert system approach would be more promising and one where the neural network approach would be more promising.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q5(b)",
+              "text": "Explain basic model of ANN. What is the difference between biological neurons and artificial neural net?",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q6(a)",
+              "text": "Define Hill climbing algorithm with its limitations and their solutions.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q6(b)",
+              "text": "What is knowledge representation? Explain its approaches and issues.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q7(a)",
+              "text": "What is control strategy? What are the characteristics of a good control strategy?",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q7(b)",
+              "text": "Given fuzzy sets A = {1/2 + 0.5/3 + 0.3/4 + 0.2/5} and B = {0.5/2 + 0.7/3 + 0.2/4 + 0.4/5}, find A U B, A intersect B, A', and B'.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q8",
+              "text": "Write short notes on following (any two): (i) Monotonic and Non-monotonic Reasoning (ii) NLP phases and fundamental problems (iii) Script.",
+              "marks": 14,
+              "unit": 2
+            }
+          ]
+        },
+        {
+          "exam": "Nov 2023",
+          "year": 2023,
+          "source": "https://www.rgpvonline.com/be/ci-504-b-it-504-a-artificial-intelligence-nov-2023.html",
+          "questions": [
+            {
+              "no": "Q1",
+              "text": "Discuss Breadth First Search and Depth First Search techniques with the help of an example. Also discuss the benefits and shortcomings of each.",
+              "marks": 14,
+              "unit": 1
+            },
+            {
+              "no": "Q2(a)",
+              "text": "How do you define a problem as State Space Search? Discuss it with the help of an example.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q2(b)",
+              "text": "Explain briefly the difference between procedural and declarative knowledge.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q3(a)",
+              "text": "Discuss the heuristic function. Explain how the heuristic function helps during search procedure with a suitable example.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q3(b)",
+              "text": "What is A* search? Explain various stages of A* search with an example.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q4",
+              "text": "Represent in predicate logic: (i) Marcus tried to assassinate Caesar, (ii) All Pompeians were Roman, (iii) All Romans were either loyal to Caesar or hated him, (iv) Everyone is loyal to someone.",
+              "marks": 14,
+              "unit": 2
+            },
+            {
+              "no": "Q5",
+              "text": "Explain conceptual dependency with an example and build conceptual dependency structures for: (i) John pushed the cart, (ii) John took the book from Mary, (iii) While going home, I saw a frog.",
+              "marks": 14,
+              "unit": 3
+            },
+            {
+              "no": "Q6(a)",
+              "text": "What is explanation based learning? Explain in detail with an example.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q6(b)",
+              "text": "State Bayes Theorem and explain with example.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q7(a)",
+              "text": "Define expert systems. Explain the architecture of expert systems in detail with a neat diagram and an example.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q7(b)",
+              "text": "What is a plausible-move generator? What is its role?",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q8",
+              "text": "Write a short note on (Attempt any three): (a) Various Techniques used in Learning (b) NLP (c) Knowledge Representation (d) Frames.",
+              "marks": 14,
+              "unit": 5
+            }
+          ]
+        },
+        {
+          "exam": "Nov 2022",
+          "year": 2022,
+          "source": "https://www.rgpvonline.com/be/ci-it-504-b-artificial-intelligence-nov-2022.html",
+          "questions": [
+            {
+              "no": "Q1(a)",
+              "text": "Compare Depth First Search and Breadth First Search.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q1(b)",
+              "text": "Given an initial and final state of the 8-puzzle problem, find the most cost-effective path using A* Algorithm with g(n) = depth of node and h(n) = number of misplaced tiles.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q2(a)",
+              "text": "What is Production rule? Explain the characteristics of production rules.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q2(b)",
+              "text": "For the 4-gallon and 3-gallon water jug problem (goal: 2 gallons in the 4-gallon jug): (i) write the production rules, (ii) write any one solution.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q3(a)",
+              "text": "Explain the different problems present in Hill climbing algorithm.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q3(b)",
+              "text": "Find an optimal path for the mouse to reach the cheese across the given walled grid maze using Manhattan distance as heuristics.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q4(a)",
+              "text": "What are properties of a good system for knowledge representation? Explain various knowledge representation techniques in brief.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q4(b)",
+              "text": "Convert into Predicate logic: (i) Everybody loves Ram, (ii) Everybody loves somebody, (iii) There is somebody whom everybody loves, (iv) There is somebody who Ram doesn't love, (v) There is somebody whom no one loves.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q5(a)",
+              "text": "Given fuzzy sets A = 1/x1 + 0.3/x2 + 0.5/x3 + 0.2/x4 and B = 0.5/x1 + 0.4/x2 + 0.1/x3 + 1/x4, perform union, intersection, difference and complement over A and B.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q5(b)",
+              "text": "Distinguish forward and backward reasoning with example.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q6(a)",
+              "text": "Explain how the semantic net is used in knowledge representation and reasoning.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q6(b)",
+              "text": "Explain the Min-max method and apply it to the given game tree (MAX-MIN-MAX) to decide which move is chosen.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q7(a)",
+              "text": "Explain the various types of learning in neural network.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q7(b)",
+              "text": "Explain the different components of Natural Language understanding process.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q8",
+              "text": "Write short notes on (any three): (a) Expert System (b) Bayes' theorem (c) Resolution technique (d) Monotonic and Non-monotonic reasoning.",
+              "marks": 14,
+              "unit": 5
+            }
+          ]
+        }
+      ]
+    },
+    "CSIT-504C": {
+      "papers": [
+        {
+          "exam": "Nov 2023",
+          "year": 2023,
+          "source": "https://www.rgpvonline.com/be/ci-504-c-web-technology-and-e-commerce-nov-2023.html",
+          "questions": [
+            {
+              "no": "Q1(a)",
+              "text": "List and explain the building blocks of electronic commerce.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q1(b)",
+              "text": "Explain the pros and cons of DHCP and ICMP.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q2(a)",
+              "text": "Discuss about Web Application Architecture with a neat sketch.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q2(b)",
+              "text": "What is Servlet? How to create a web application with Servlets?",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q3(a)",
+              "text": "List and describe about ethical issues of E-business in detail.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q3(b)",
+              "text": "Discuss about history of E-commerce in brief.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q4(a)",
+              "text": "Explain about the case study of E-commerce in passenger air transport system.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q4(b)",
+              "text": "Define e-money and write the advantages of it with suitable examples.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q5(a)",
+              "text": "Explain how SSL protocol is used for secure transaction.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q5(b)",
+              "text": "State and explain how security is provided for E-government server computers.",
+              "marks": 7,
+              "unit": 5
+            },
+            {
+              "no": "Q6(a)",
+              "text": "What is TELNET? Discuss about it in brief.",
+              "marks": 7,
+              "unit": 1
+            },
+            {
+              "no": "Q6(b)",
+              "text": "State and list the differences between Static and dynamic web pages.",
+              "marks": 7,
+              "unit": 2
+            },
+            {
+              "no": "Q7(a)",
+              "text": "Explain the architecture of B2C E-business model with neat sketch.",
+              "marks": 7,
+              "unit": 3
+            },
+            {
+              "no": "Q7(b)",
+              "text": "Describe about Mondex in detail.",
+              "marks": 7,
+              "unit": 4
+            },
+            {
+              "no": "Q8",
+              "text": "Write short notes on any two: (a) Search Engines (b) Credit Cards (c) ICMP (d) Browsers.",
+              "marks": 14,
+              "unit": 2
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

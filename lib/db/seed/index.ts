@@ -4,6 +4,7 @@ import { eq, inArray, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/neon-http";
 import * as schema from "../schema";
 import csitSubjectsRaw from "./data/csit-subjects.json";
+import pyqsSem5Raw from "./data/pyqs-sem5.json";
 import unitsTopicsRaw from "./data/units-topics.json";
 import {
   CSIT2_SEM5_ANNOUNCEMENTS,
@@ -64,6 +65,27 @@ type UnitsTopicsFile = {
 
 const csitSubjects = csitSubjectsRaw as CsitSubjectsFile;
 const unitsTopics = unitsTopicsRaw as UnitsTopicsFile;
+
+type PyqsSem5File = {
+  subjects: Record<
+    string,
+    {
+      papers: Array<{
+        exam: string;
+        year: number;
+        source?: string | null;
+        questions: Array<{
+          no: string;
+          text: string;
+          marks?: number | null;
+          unit: number;
+        }>;
+      }>;
+    }
+  >;
+};
+
+const pyqsSem5 = pyqsSem5Raw as PyqsSem5File;
 
 function offsetDays(base: Date, days: number, hour = 17): Date {
   const date = new Date(base.getTime() + days * 24 * 60 * 60 * 1000);
@@ -1008,12 +1030,74 @@ async function main(): Promise<void> {
     deletedExtraTopics = deletableIds.length;
   }
 
+  // 13. Semester 5 PYQs (deterministic ids with seedUuid, idempotent upsert)
+  const pyqRows: Array<{
+    id: string;
+    subjectId: string;
+    unitId: string;
+    exam: string;
+    year: number;
+    questionNo: string;
+    text: string;
+    marks: number | null;
+    sourceUrl: string | null;
+  }> = [];
+
+  for (const [subjectCode, subjectData] of Object.entries(pyqsSem5.subjects)) {
+    const subjectId = subjectIdByCode.get(subjectCode);
+    if (!subjectId) {
+      throw new Error(`Missing subject ID for PYQs: ${subjectCode}`);
+    }
+    for (const paper of subjectData.papers) {
+      for (const question of paper.questions) {
+        const unitId = unitIdByKey.get(`${subjectCode}:${question.unit}`);
+        if (!unitId) {
+          throw new Error(
+            `Missing unit ID for PYQ ${subjectCode} ${paper.exam} ${question.no} (unit ${question.unit})`,
+          );
+        }
+        pyqRows.push({
+          id: seedUuid(`pyq:${subjectCode}:${paper.exam}:${question.no}`),
+          subjectId,
+          unitId,
+          exam: paper.exam,
+          year: paper.year,
+          questionNo: question.no,
+          text: question.text,
+          marks: question.marks ?? null,
+          sourceUrl: paper.source ?? null,
+        });
+      }
+    }
+  }
+
+  for (const batch of chunk(pyqRows, 100)) {
+    await db
+      .insert(schema.pyqQuestions)
+      .values(batch)
+      .onConflictDoUpdate({
+        target: [
+          schema.pyqQuestions.subjectId,
+          schema.pyqQuestions.exam,
+          schema.pyqQuestions.questionNo,
+        ],
+        set: {
+          unitId: sql`excluded.unit_id`,
+          year: sql`excluded.year`,
+          text: sql`excluded.text`,
+          marks: sql`excluded.marks`,
+          sourceUrl: sql`excluded.source_url`,
+          updatedAt: now,
+        },
+      });
+  }
+
   console.log(
     `Seed complete: 1 dept, 2 programs, ${SEED_DIVISIONS.length} divisions, ` +
       `${subjectEntries.length} subjects, ${unitValues.length} units, ${topicValues.length} topics, ` +
       `${studentInsertRows.length} students (demo: ${primaryDemoInput.email}), ` +
       `${CSIT2_SEM5_ASSIGNMENTS.length} assignments, ${CSIT2_SEM5_ANNOUNCEMENTS.length} announcements, ` +
-      `${DEMO_STUDENT_NOTES.length} demo notes (${noteLinkRows.length} links)` +
+      `${DEMO_STUDENT_NOTES.length} demo notes (${noteLinkRows.length} links), ${pyqRows.length} PYQs` +
       `${deletedExtraTopics > 0 || keptLinkedExtraTopics > 0 ? `, pruned ${deletedExtraTopics} extra topic(s), kept ${keptLinkedExtraTopics} linked extra topic(s)` : ""}.`,
   );
 }
