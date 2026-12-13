@@ -1,6 +1,6 @@
 import { loadEnvConfig } from "@next/env";
 import { neon } from "@neondatabase/serverless";
-import { eq, sql } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/neon-http";
 import * as schema from "../schema";
 import csitSubjectsRaw from "./data/csit-subjects.json";
@@ -52,6 +52,8 @@ type UnitsTopicsFile = {
     string,
     {
       shortName: string;
+      verified?: boolean;
+      source?: string;
       units: Array<{
         title: string;
         topics: string[];
@@ -327,6 +329,10 @@ async function main(): Promise<void> {
   }
 
   const unitIdByKey = new Map<string, string>();
+  const unitMetaById = new Map<
+    string,
+    { subjectCode: string; unitOrder: number; maxTopicOrder: number }
+  >();
   const subjectCodeById = new Map<string, string>(subjectRows.map((s) => [s.id, s.code]));
   for (const batch of chunk(unitValues, 50)) {
     const inserted = await db
@@ -356,6 +362,14 @@ async function main(): Promise<void> {
       const code = subjectCodeById.get(row.subjectId);
       if (code) {
         unitIdByKey.set(`${code}:${row.order}`, row.id);
+        const unitDraft = unitsTopics.subjects[code]?.units[row.order - 1];
+        if (unitDraft) {
+          unitMetaById.set(row.id, {
+            subjectCode: code,
+            unitOrder: row.order,
+            maxTopicOrder: unitDraft.topics.length,
+          });
+        }
       }
     }
   }
@@ -898,8 +912,100 @@ async function main(): Promise<void> {
     }
   }
 
+  const desiredNoteLinkIds = new Set(noteLinkRows.map((r) => r.id));
+  const demoNoteIds = Array.from(noteIdByKey.values());
+  if (demoNoteIds.length > 0) {
+    const existingDemoLinks = await db
+      .select({ id: schema.noteLinks.id })
+      .from(schema.noteLinks)
+      .where(inArray(schema.noteLinks.noteId, demoNoteIds));
+
+    // Only remove stale deterministic seedUuid() links (UUIDv5) so user-added links (UUIDv4) stay intact.
+    const staleSeededLinkIds = existingDemoLinks
+      .filter((row) => row.id.charAt(14) === "5" && !desiredNoteLinkIds.has(row.id))
+      .map((row) => row.id);
+
+    for (const batch of chunk(staleSeededLinkIds, 100)) {
+      await db.delete(schema.noteLinks).where(inArray(schema.noteLinks.id, batch));
+    }
+  }
+
   if (noteLinkRows.length > 0) {
     await db.insert(schema.noteLinks).values(noteLinkRows).onConflictDoNothing();
+  }
+
+  // 12. Prune extra topics when a unit now has fewer topics than before, only if no note links to them.
+  const allUnitIds = Array.from(unitMetaById.keys());
+  const extraTopics: Array<{
+    id: string;
+    title: string;
+    order: number;
+    subjectCode: string;
+    unitOrder: number;
+  }> = [];
+
+  for (const unitBatch of chunk(allUnitIds, 100)) {
+    const existingTopics = await db
+      .select({
+        id: schema.topics.id,
+        unitId: schema.topics.unitId,
+        order: schema.topics.order,
+        title: schema.topics.title,
+      })
+      .from(schema.topics)
+      .where(inArray(schema.topics.unitId, unitBatch));
+
+    for (const topic of existingTopics) {
+      const meta = unitMetaById.get(topic.unitId);
+      if (meta && topic.order > meta.maxTopicOrder) {
+        extraTopics.push({
+          id: topic.id,
+          title: topic.title,
+          order: topic.order,
+          subjectCode: meta.subjectCode,
+          unitOrder: meta.unitOrder,
+        });
+      }
+    }
+  }
+
+  let deletedExtraTopics = 0;
+  let keptLinkedExtraTopics = 0;
+  if (extraTopics.length > 0) {
+    const linkCountByTopicId = new Map<string, number>();
+    for (const topicBatch of chunk(
+      extraTopics.map((t) => t.id),
+      100,
+    )) {
+      const linkedRows = await db
+        .select({ topicId: schema.noteLinks.topicId })
+        .from(schema.noteLinks)
+        .where(inArray(schema.noteLinks.topicId, topicBatch));
+
+      for (const row of linkedRows) {
+        if (row.topicId) {
+          linkCountByTopicId.set(row.topicId, (linkCountByTopicId.get(row.topicId) ?? 0) + 1);
+        }
+      }
+    }
+
+    const deletableIds: string[] = [];
+    for (const extra of extraTopics) {
+      const linkCount = linkCountByTopicId.get(extra.id) ?? 0;
+      if (linkCount > 0) {
+        keptLinkedExtraTopics += 1;
+        console.warn(
+          `[seed] Warning: keeping extra topic ${extra.subjectCode} U${extra.unitOrder} T${extra.order} ("${extra.title}") because ${linkCount} note link(s) reference it.`,
+        );
+      } else {
+        deletableIds.push(extra.id);
+      }
+    }
+
+    for (const batch of chunk(deletableIds, 100)) {
+      await db.delete(schema.topics).where(inArray(schema.topics.id, batch));
+    }
+    deletedExtraTopics = deletableIds.length;
   }
 
   console.log(
@@ -907,7 +1013,8 @@ async function main(): Promise<void> {
       `${subjectEntries.length} subjects, ${unitValues.length} units, ${topicValues.length} topics, ` +
       `${studentInsertRows.length} students (demo: ${primaryDemoInput.email}), ` +
       `${CSIT2_SEM5_ASSIGNMENTS.length} assignments, ${CSIT2_SEM5_ANNOUNCEMENTS.length} announcements, ` +
-      `${DEMO_STUDENT_NOTES.length} demo notes (${noteLinkRows.length} links).`,
+      `${DEMO_STUDENT_NOTES.length} demo notes (${noteLinkRows.length} links)` +
+      `${deletedExtraTopics > 0 || keptLinkedExtraTopics > 0 ? `, pruned ${deletedExtraTopics} extra topic(s), kept ${keptLinkedExtraTopics} linked extra topic(s)` : ""}.`,
   );
 }
 
