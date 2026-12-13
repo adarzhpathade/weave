@@ -22,10 +22,10 @@ window.WEAVE_TEAM = {
     subtitle:
       "Where Weave stands, how each part works, and what every file in the repo does. This version: Semester 5 (RGPV), mock data.",
     department: "Team DevZ · CSIT Department",
-    lastUpdated: "10 Dec 2026",
+    lastUpdated: "13 Dec 2026",
     branch: "main",
-    commit: "7bc4a55",
-    commitUrl: "https://github.com/adarzhpathade/weave/commit/7bc4a55",
+    commit: "efef292",
+    commitUrl: "https://github.com/adarzhpathade/weave/commit/efef292",
     deadline: {
       date: "2026-12-11",
       label: "Fri 11 Dec 2026"
@@ -36,7 +36,7 @@ window.WEAVE_TEAM = {
     deckUrl: "https://weave-sigma-sepia.vercel.app/deck/index.html",
     demoEmail: "demo.student@weave.test",
     demoNote: "No code needed for demo sign-in.",
-    checksNote: "Checks at last merge: typecheck, lint, 55 Vitest tests, and production build pass."
+    checksNote: "Checks at last merge: typecheck, lint, 70 Vitest tests, and production build pass."
   },
 
   areas: [
@@ -53,14 +53,16 @@ window.WEAVE_TEAM = {
         { title: "Profile", note: "Account details, notification switches, sign out" },
         { title: "Graph", note: "Interactive SVG tree with notes shown as diamonds" },
         { title: "PWA install and offline page", note: "Manifest, icons, service worker, /offline fallback" },
-        { title: "Push subscriptions and Remind me", note: "Save/remove device keys, VAPID sender, Profile toggle" }
+        { title: "Push subscriptions and Remind me", note: "Save/remove device keys, VAPID sender, Profile toggle" },
+        { title: "Deadline reminders (PR #17)", note: "Due in 2 days / today cron, new assignment, status marked" },
+        { title: "Official Sem 5 syllabus (PR #25)", note: "RGPV units and topics across all 8 Sem 5 CSIT subjects" }
       ]
     },
     {
       key: "in_progress",
       label: "In progress",
       items: [
-        { title: "Deadline reminders (PR #17)", note: "Due in 2 days / today cron, new assignment, status marked" }
+        { title: "Light / dark theme switch", note: "Nav pill toggle with circle reveal; browser check pending" }
       ]
     },
     {
@@ -70,7 +72,7 @@ window.WEAVE_TEAM = {
         { title: "Onboarding confirm", note: "Confirm your department list details on first sign-in" },
         { title: "Install button in Profile", note: "Guided install action inside Profile settings" },
         { title: "Faculty panel", note: "Assignments, offline submission marking, aggregated class progress" },
-        { title: "Sem 5 syllabus and PYQs", note: "Farhin: s1 official syllabus, s2 previous year questions" }
+        { title: "Sem 5 PYQs", note: "Farhin: s2 previous year questions (last 5 RGPV exams)" }
       ]
     },
     {
@@ -118,8 +120,8 @@ window.WEAVE_TEAM = {
       role: "Backend · syllabus and PYQs",
       github: "farhinkhan22",
       githubUrl: "https://github.com/farhinkhan22",
-      inviteState: "Invite sent (accept it on GitHub)",
-      stateKind: "in_progress"
+      inviteState: "Has access",
+      stateKind: "done"
     }
   ],
 
@@ -149,8 +151,8 @@ window.WEAVE_TEAM = {
         {
           id: "b3",
           title: "b3 Deadline reminders",
-          status: "in_progress",
-          desc: "Pushes 2 days before and on the due day, plus helpers for 'new assignment' and 'status marked'. PR #17 is open: fix review comments and get it merged.",
+          status: "done",
+          desc: "Pushes 2 days before and on the due day, plus helpers for 'new assignment' and 'status marked'. Merged in PR #17; /api/cron/push-reminders is live.",
           file: "tasks/b3-push-reminders.md",
           due: "2026-12-11",
           after: null
@@ -197,8 +199,8 @@ window.WEAVE_TEAM = {
         {
           id: "s1",
           title: "s1 Official Sem 5 syllabus",
-          status: "next",
-          desc: "Copy the official RGPV units and topics for all 8 Sem 5 subjects from the RGPV PDF into the seed data.",
+          status: "done",
+          desc: "Official RGPV units and topics for all 8 Sem 5 subjects seeded into live Neon main. Merged in PR #25.",
           file: "tasks/s1-sem5-syllabus.md",
           due: "2026-12-11",
           after: null
@@ -382,6 +384,7 @@ window.WEAVE_TEAM = {
           { path: "app/(public)/login/EmailStep.tsx", desc: "Client form that checks college email and requests a code or demo login." },
           { path: "app/(public)/login/LoginClient.tsx", desc: "Manages switching between the email entry step and the 6-digit code step." },
           { path: "app/(public)/login/page.tsx", desc: "Dark-themed sign-in page showing the Weave header and interactive login form." },
+          { path: "app/api/cron/push-reminders/route.ts", desc: "Cron GET endpoint protected by CRON_SECRET triggering due-soon assignment push reminders." },
           { path: "app/apple-icon.tsx", desc: "Generates the 180x180 PNG Apple touch icon using Next.js ImageResponse." },
           { path: "app/globals.css", desc: "Defines Tailwind CSS 4 color, type, radius, and motion tokens plus styles." },
           { path: "app/icon.tsx", desc: "Dynamically generates 192 px, 512 px, and maskable PNG app icons." },
@@ -501,7 +504,7 @@ window.WEAVE_TEAM = {
           { path: "lib/db/schema/relations.ts", desc: "Defines Drizzle ORM relations connecting college, syllabus, users, notes, assignments, and push." },
           { path: "lib/db/schema/syllabus.ts", desc: "Defines subjects, program_subjects, units, and topics tables with order constraints." },
           { path: "lib/db/seed/data/csit-subjects.json", desc: "Lists RGPV CSIT core subjects and elective groups across semesters three through eight." },
-          { path: "lib/db/seed/data/units-topics.json", desc: "Stores drafted five-unit topic outlines for every CSIT theory subject." },
+          { path: "lib/db/seed/data/units-topics.json", desc: "Stores official RGPV Sem 5 units/topics (8 subjects) and drafted outlines for other semesters." },
           { path: "lib/db/seed/demoContent.ts", desc: "Defines sample CSIT-2 semester 5 assignments, announcements, and linked notes for seeding." },
           { path: "lib/db/seed/helpers.ts", desc: "Provides deterministic UUIDs, PRNG, production-seed guards, and 270 fake student builders." },
           { path: "lib/db/seed/index.ts", desc: "Idempotent seed script populating CSIT/CY syllabus, 270 students, and demo content." },
@@ -511,6 +514,8 @@ window.WEAVE_TEAM = {
           { path: "lib/progress/index.test.ts", desc: "Unit tests verifying topic coverage, unit, subject, semester percentages, and status bands." },
           { path: "lib/progress/index.ts", desc: "Single source of truth computing topic coverage, progress percentages, and status bands." },
           { path: "lib/push/config.ts", desc: "Reads VAPID keys from env and configures web-push on the server once." },
+          { path: "lib/push/reminders.test.ts", desc: "Unit tests for IST deadline windows, payload builders, cron auth, and deduplication." },
+          { path: "lib/push/reminders.ts", desc: "Runs 2-day/today deadline reminders and new-assignment or status-marked push helpers." },
           { path: "lib/push/send.ts", desc: "Sends Web Push notifications to a student's devices and removes expired 404/410 endpoints." },
           { path: "lib/utils.test.ts", desc: "Unit tests verifying the Tailwind cn helper merges classes and skips falsy values." },
           { path: "lib/utils.ts", desc: "Re-exports the cn CSS class-merging utility from the cn package." }
