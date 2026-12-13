@@ -1,15 +1,11 @@
 import "server-only";
-import * as webpushModule from "web-push";
+import { sendNotification } from "web-push";
 import {
   deletePushSubscriptionByEndpoint,
   getSubscriptionsForStudent,
   markPushSuccess,
 } from "@/lib/db/queries/push";
 import { ensureVapidConfig } from "./config";
-
-const webpush =
-  (webpushModule as unknown as { default?: typeof webpushModule }).default ??
-  webpushModule;
 
 export type PushPayload = {
   title: string;
@@ -49,7 +45,7 @@ export async function sendPushToStudent(
             },
           };
 
-          await webpush.sendNotification(
+          await sendNotification(
             pushSubscription,
             JSON.stringify(payload),
             { TTL: 60 * 60 * 24 },

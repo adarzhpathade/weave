@@ -1,9 +1,5 @@
 import "server-only";
-import * as webpushModule from "web-push";
-
-const webpush =
-  (webpushModule as unknown as { default?: typeof webpushModule }).default ??
-  webpushModule;
+import { setVapidDetails } from "web-push";
 
 let vapidConfigured = false;
 
@@ -25,6 +21,6 @@ export function ensureVapidConfig(): void {
   }
 
   const { subject, publicKey, privateKey } = getVapidKeys();
-  webpush.setVapidDetails(subject, publicKey, privateKey);
+  setVapidDetails(subject, publicKey, privateKey);
   vapidConfigured = true;
 }

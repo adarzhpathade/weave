@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Weave Abstract</title>
+<style>
+  @page { size: A4; margin: 20mm 22mm 18mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font-family: "Times New Roman", Times, serif; font-size: 12pt; line-height: 1.42; color: #000; background: #fff; }
+  .top { text-align: center; }
+  .kicker { font-size: 11pt; letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 10pt; }
+  h1 { font-size: 18pt; line-height: 1.25; margin: 0 0 12pt; font-weight: bold; }
+  .team { font-size: 12pt; margin: 0 0 2pt; }
+  .team b { font-weight: bold; }
+  .dept { font-size: 11pt; font-style: italic; margin: 0 0 16pt; }
+  hr { border: none; border-top: 0.8pt solid #000; margin: 0 0 14pt; }
+  h2 { font-size: 13pt; text-align: center; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 10pt; }
+  p { text-align: justify; margin: 0 0 8pt; text-indent: 0; }
+  .kw { margin-top: 14pt; }
+  .kw b, .tech b { font-weight: bold; }
+  .tech { margin-top: 6pt; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="kicker">Minor Project · Abstract</div>
+    <h1>Weave: A Syllabus-Mapped Progressive Web App for Linking Student Notes, Learning Progress and Deadlines</h1>
+    <p class="team" style="text-align:center"><b>Team DevZ:</b> Adarsh Pathade, Aashi Sajjan, Aashi Bindal, Farhin Khan</p>
+    <p class="dept" style="text-align:center">Department of Computer Science and Information Technology · 2026–27</p>
+  </div>
+  <hr>
+  <h2>Abstract</h2>
+  <p>Undergraduate students usually manage their syllabus, personal notes and assignment deadlines in separate places: printed syllabi, notebooks, messaging groups and general-purpose note apps. Because these sources are not connected, students find it hard to see which parts of the syllabus they have actually studied, and they often miss deadlines that were announced only in class. Generic AI chatbots add a further problem, because their answers are not tied to what was taught.</p>
+  <p>This project presents <b>Weave</b>, an installable Progressive Web App (PWA) built for the students of the CSIT department (programs CSIT and Cyber Security, semesters 3–8). Weave models the official curriculum as a hierarchy of semesters, subjects, units and topics, in which a subject is defined once and placed into each program's semester plan. Each student writes private Markdown notes that link to syllabus topics and to other notes, with backlinks and an interactive syllabus tree. From these links, and later from practice-quiz scores, a single server-side module computes an explainable coverage measure at topic, unit, subject and semester level. Assignments, which are still submitted on paper, are shown with live countdowns, and Web Push notifications remind students before deadlines on both Android and iOS without an app store. Sign-in uses a one-time code sent to the college email and is restricted to students on the department's list. Notes stay private to their owner, and only minimal personal data is stored.</p>
+  <p>The system is built with Next.js, React and TypeScript, PostgreSQL (Neon) with pgvector and the Drizzle ORM, and a service worker for offline access, and it is deployed on Vercel. Planned extensions include faculty tools for assignments and marking, and an AI tutor that uses retrieval-augmented generation (RAG) to answer only from the faculty's material and the student's own notes, with citations. The system will be evaluated through performance measurements on mid-range phones, a load test with 200 concurrent simulated students, and a usability study with students of the department.</p>
+  <p class="kw"><b>Keywords:</b> Progressive Web App, syllabus mapping, personal knowledge management, learning progress tracking, web push notifications, retrieval-augmented generation</p>
+  <p class="tech"><b>Technology:</b> Next.js, React 19, TypeScript, Tailwind CSS, PostgreSQL (Neon) + pgvector, Drizzle ORM, Neon Auth, Web Push (VAPID), Vercel AI SDK (Groq, Gemini), Vercel</p>
+</body>
+</html>
