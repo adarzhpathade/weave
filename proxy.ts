@@ -14,7 +14,7 @@ const PUBLIC_EXACT_PATHS = new Set([
   "/sitemap.xml",
 ]);
 
-const PUBLIC_PREFIXES = ["/_next/", "/icon/", "/apple-icon/"];
+const PUBLIC_PREFIXES = ["/_next/", "/icon/", "/apple-icon/", "/api/cron/"];
 const STATIC_FILE_PATTERN = /\.[^/]+$/;
 
 function isPublicAssetOrRoute(pathname: string): boolean {
@@ -73,6 +73,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon\\.ico|manifest\\.webmanifest|sw\\.js|icon(?:/.*)?|apple-icon(?:/.*)?|robots\\.txt|sitemap\\.xml).*)",
+    "/((?!_next/static|_next/image|favicon\\.ico|manifest\\.webmanifest|sw\\.js|icon(?:/.*)?|apple-icon(?:/.*)?|robots\\.txt|sitemap\\.xml|api/cron(?:/.*)?).*)",
   ],
 };
