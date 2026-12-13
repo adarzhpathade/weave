@@ -53,7 +53,7 @@ export const CSIT2_SEM5_ASSIGNMENTS: readonly DemoAssignmentSpec[] = [
   {
     key: "csit2-sem5-ai-a2",
     subjectCode: "CSIT-504B",
-    unitOrder: 2,
+    unitOrder: 1,
     title: "Assignment 2: A* Search & Alpha-Beta Pruning Traces",
     description:
       "Trace A* search on the 8-puzzle state graph using Manhattan distance and prune the given game tree with alpha-beta cutoffs.",

@@ -628,7 +628,7 @@
         {
           "title": "Introduction to Operating Systems",
           "topics": [
-            "Introduction to Operating Systems, Evaluation of OS, Types of operating Systems",
+            "Introduction to Operating Systems, Evolution of OS, Types of operating Systems",
             "System protection, Operating system services, Operating System structure",
             "System Calls and System Boots",
             "Operating System design and implementation",
@@ -744,16 +744,16 @@
             "Microprocessor and its architecture, addressing modes",
             "Instruction, Instruction sets, Arithmetic and Logic Instruction, Program control instruction",
             "Introduction - 8086 family, procedure and macros, connection, Timing and Troubleshooting interrupt",
-            "80286, 80836 and 80486 micro processor system concept"
+            "80286, 80386 and 80486 micro processor system concept"
           ]
         },
         {
           "title": "8086 Architecture, Pentium Processors, and Assembly Programming",
           "topics": [
-            "Microprocessor Cycle, AIU, Timing and control Unit, Register data, Address bus, Pin Configuration",
+            "Microprocessor Cycle, ALU, Timing and control Unit, Register data, Address bus, Pin Configuration",
             "Intel 8086 instruction, Opcode and operands, limitation word size, Programming the microprocessor Assembly language",
             "The Pentium and Pentium Pro Micro Processor with features, Pentium II, Pentium III and Pentium-IV Microprocessor with software changes",
-            "Instruction set for Intel 8086, Introduction Intimation and data formats, Addressing modes, Status flags, Symbols and abbreviations",
+            "Instruction set for Intel 8086, Instruction formats and data formats, Addressing modes, Status flags, Symbols and abbreviations",
             "Programming of microprocessors, Assembly language, high level language, areas of application of various languages",
             "Stacks, Sub routines system, software, commands in assembly language, software Development, Debugging program",
             "Modular programming, Structured programming, Top-down, Bottom-up design, MACRO microprogramming"
@@ -766,7 +766,7 @@
             "Address partitioning, addressing mode, type of addressing mode",
             "Memory and I/O interfacing, Data transfer schemes, Interfacing device and I/O devices I/O ports, Basic I/O Interfacing MDS",
             "Micro controllers, Microcomputer Development system, Single chip micro computers, intel 8748, intel 8051, intel 8096, intel 8049, intel 2920/2921",
-            "I/O processor and co-processors, UPI-425, UPI-41, 42, math co-processor 8087, 80287, 80387DX, 803875x"
+            "I/O processor and co-processors, UPI-425, UPI-41, 42, math co-processor 8087, 80287, 80387DX, 80387SX"
           ]
         },
         {
@@ -777,7 +777,7 @@
             "8259A Programmable Interrupt Controller, 8237 DMA Controller, Shared bus operation, disk Memory system Video display",
             "ISA Bus, Extended ISA (EISA) and VESA Local Buses, Peripheral Component InterConnect (PCI) Bus",
             "Parallel Printer interface (LPT), Universal serial Bus (USB), Accelerated graphics port (AGP)",
-            "Programmable Communication interface 8251 VSART, CRT Controller 8275, 6854, Floppy disk Controller 8272, I/O processor 8089"
+            "Programmable Communication interface 8251 USART, CRT Controller 8275, 6854, Floppy disk Controller 8272, I/O processor 8089"
           ]
         },
         {
@@ -785,7 +785,7 @@
           "topics": [
             "Memory Unit: RAM, SRAM, DRAM, ROM, PROM, EPROM, EEPROM, Nonvolatile RAM",
             "Semiconductor Technology for memory, Shift register",
-            "Magnetic Memory, Tap, disc, main memory and secondary memory",
+            "Magnetic Memory, Tape, disc, main memory and secondary memory",
             "Cache memory, program memory and Data Memory",
             "Real and virtual memory Buses, memory Addressing capacity of CPU, processing speed of computer"
           ]
@@ -929,7 +929,7 @@
         {
           "title": "Probabilistic Reasoning and Structured Knowledge",
           "topics": [
-            "Probabilistic reasoning, Baye's theorem",
+            "Probabilistic reasoning, Bayes' theorem",
             "Semantic networks, scripts, schemas, frames",
             "Conceptual dependency",
             "Fuzzy logic",
@@ -975,7 +975,7 @@
           "topics": [
             "Static and dynamic web pages, tiers, plug-ins, frames and forms",
             "Exposure to Markup languages: HTML, DHTML, VRML, SGML, XML etc.",
-            "CGI, Applets & Serve-lets, JSP & JAVA Beans, active X control, ASP cookies creating and reading cookies",
+            "CGI, Applets & Servlets, JSP & JAVA Beans, active X control, ASP cookies creating and reading cookies",
             "Semantic web, semantic web service ontology",
             "Comparative case study of Microsoft and JAVA technologies, web server scalability",
             "Distributed objects, object request brokers, component technology, Web services, Web application architectures, Browsers, Search engines"
