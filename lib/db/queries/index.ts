@@ -12,6 +12,8 @@ export type {
   AssignmentMarkNotification,
   NotificationItem,
 } from "./notifications";
+export { getSubjectPyqCounts, getUnitPyqs } from "./pyqs";
+export type { SubjectPyqCount, UnitPyqItem } from "./pyqs";
 export { ensureStudentUser, getStudentByEmail } from "./students";
 export type { StudentByEmail } from "./students";
 export {
