@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weave: interactive ER diagram</title>
+<meta name="description" content="An interactive entity relationship diagram of Weave, the student PWA for the CSIT department. Click any entity or relationship to see what it means, its attributes and how it connects.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+  --bg:#ECECE8;--app:#F4F4F1;--surface:#FFFFFF;--ink:#0B0B0C;--muted:#6E6E73;--line:#D8D8D3;
+  --lime:#62E04E;--accent:#6D6AF4;
+  --s1:#D7C6F7;--s2:#E9F49A;--s4:#C8CDF7;--s5:#BDE9D3;--s6:#F8CBAA;
+  --r-sm:14px;--r-md:22px;--r-lg:30px;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Urbanist,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+header{background:var(--surface);border-bottom:1px solid var(--line)}
+header .in,main,footer{max-width:1480px;margin:0 auto;padding-left:24px;padding-right:24px}
+header .in{padding-top:36px;padding-bottom:28px;display:grid;gap:14px}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
+header p{margin:0;max-width:70ch;color:var(--muted);font-size:17px}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 6px;font-weight:800}
+.lead{color:var(--muted);margin:0 0 18px;max-width:72ch}
+section{padding-top:36px}
+button{font:inherit;cursor:pointer}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;min-height:44px;padding:0 18px;font-weight:700;font-size:15px;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink)}
+.btn.main{background:var(--ink);color:var(--app);border-color:var(--ink)}
+.btn.main:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn[aria-pressed=true]{background:var(--lime);border-color:var(--lime)}
+.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.step{font-weight:700;color:var(--muted);min-width:5ch;text-align:center}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:6px}
+.legend div{display:flex;gap:12px;align-items:center;background:var(--app);border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 14px;font-size:14px;line-height:1.35}
+.legend svg{flex:none;width:46px;height:30px}
+.legend b{display:block;font-size:15px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg)}
+.stage{padding:16px}
+.scroll{overflow-x:auto}
+#er{display:block;width:100%;min-width:900px;height:auto;font-family:Urbanist,system-ui,sans-serif;color:var(--ink)}
+#er .ent{cursor:pointer}
+#er .ent rect{transition:stroke-width .15s}
+#er .ent:hover rect,#er .ent.sel rect{stroke-width:3.4}
+#er .rel{cursor:pointer}
+#er .rel polygon{transition:fill .15s}
+#er .rel:hover polygon,#er .rel.sel polygon{fill:var(--lime)}
+#er .ent:focus-visible rect,#er .rel:focus-visible polygon{stroke:var(--accent);stroke-width:4}
+#er .ent:focus,#er .rel:focus{outline:none}
+.panel{padding:22px;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+.panel h3{margin:0 0 6px;font-size:26px;line-height:1.1;font-weight:800}
+.chip{display:inline-block;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:700;border:1px solid rgba(11,11,12,.18);margin-bottom:10px;color:#0B0B0C}
+.panel p{margin:0 0 12px}
+.panel h4{margin:16px 0 8px;font-size:14px;color:var(--muted);font-weight:700}
+.panel ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.panel li,.panel .jump{background:var(--app);border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 12px;font-size:15px;line-height:1.4}
+.panel .jump{display:block;width:100%;text-align:left;color:inherit}
+.panel .jump:hover{border-color:var(--ink)}
+.panel li code,.tag code{font:500 13px "JetBrains Mono",monospace}
+.panel li.hl{border-color:var(--accent);background:#fff}
+.k{display:inline-block;background:var(--lime);border-radius:6px;padding:0 6px;font-size:12px;font-weight:800;margin-left:6px}
+.card2{display:inline-block;background:var(--ink);color:var(--app);border-radius:10px;padding:2px 12px;font-weight:800;font-size:18px;margin-bottom:10px}
+.tag{font-size:14px;color:var(--muted)}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:16px 18px;text-align:left;color:inherit;width:100%;transition:border-color .15s,transform .2s var(--ease)}
+.item:hover{border-color:var(--ink);transform:translateY(-2px)}
+.item b{display:block;font-size:18px;margin-bottom:2px}
+.item span{display:block;color:var(--muted);font-size:15px}
+.item .m{margin-top:8px;font-size:13px;font-weight:700;color:var(--ink)}
+footer{padding-top:40px;padding-bottom:40px;color:var(--muted);font-size:14px}
+@media(max-width:1000px){.wrap{grid-template-columns:minmax(0,1fr)}.panel{position:static;max-height:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>Weave ER diagram</h1>
+  <p>How the data of Weave fits together: the syllabus, students, assignments and notes. Click any box or diamond to see what it means. Press <b>Start tour</b> to go through it one entity at a time.</p>
+  <div class="bar">
+    <button class="btn main" id="tour">Start tour</button>
+    <button class="btn" id="prev" disabled aria-label="Previous step">&larr; Back</button>
+    <span class="step" id="step" aria-live="polite">&ndash;</span>
+    <button class="btn" id="next" disabled aria-label="Next step">Next &rarr;</button>
+    <button class="btn" id="reset">Show all</button>
+    <button class="btn" id="attrs" aria-pressed="true">Attributes: on</button>
+    <button class="btn" id="replay">Replay animation</button>
+  </div>
+</div></header>
+
+<main>
+<section style="padding-top:28px">
+  <h2>How to read it</h2>
+  <p class="lead">This is a simplified Entity Relationship diagram in Chen notation. It shows 8 of the 18 tables, the ones that carry the main idea of the app.</p>
+  <div class="legend" id="legend"></div>
+</section>
+
+<section>
+  <h2>The diagram</h2>
+  <p class="lead">Click a box (entity) or a diamond (relationship). Everything not connected to it fades out. Use the arrow keys after starting the tour.</p>
+  <div class="wrap">
+    <div class="card stage"><div class="scroll"><svg id="er" viewBox="0 0 1340 880" role="group" aria-label="ER diagram of Weave with 8 entities and 9 relationships. Use Tab to move between entities and relationships."></svg></div></div>
+    <aside class="card panel" id="panel" aria-live="polite"></aside>
+  </div>
+</section>
+
+<section>
+  <h2>Entities</h2>
+  <p class="lead">The 8 things Weave keeps data about. Click one to open it in the diagram.</p>
+  <div class="cols" id="entlist"></div>
+</section>
+
+<section>
+  <h2>Relationships</h2>
+  <p class="lead">How the entities are connected. <b>1</b> means one, <b>N</b> and <b>M</b> mean many. A double line means every row must take part.</p>
+  <div class="cols" id="rellist"></div>
+</section>
+</main>
+
+<footer>
+  Weave &middot; Team DevZ &middot; CSIT department, Acropolis Institute of Technology and Research, Indore.<br>
+  Simplified on purpose: the real database has 18 tables (it also keeps users, push subscriptions, announcements, student electives, reminders and more). In the database a note belongs to the student's login account, here it is shown as the student's note to keep it simple.
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script>
+{
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const GROUP={college:['College','var(--s4)'],people:['People','var(--s1)'],syllabus:['Syllabus','var(--s5)'],work:['Assignments','var(--s6)'],notes:['Notes','var(--s2)']};
+
+/* ---------- data ---------- */
+const ENT=[
+ {id:'pro',t:'Program',g:'college',x:200,y:140,table:'programs',what:'A degree program of the department. There are two: CSIT and CY (Cyber Security).',
+  attrs:[['id',50,90,1,'Unique ID of the program.'],['name',50,190,0,'Name of the program (its code is CSIT or CY).']]},
+ {id:'div',t:'Division',g:'college',x:200,y:330,table:'divisions',what:'One class group of a program, for one admission year, for example CSIT-1, CSIT-2 or CY. Each division is in one semester (3 to 8) at a time.',
+  attrs:[['id',40,290,1,'Unique ID of the division.'],['name',40,345,0,'Name such as CSIT-1.'],['semester',70,400,0,'The semester the division is in now (3 to 8).']]},
+ {id:'stu',t:'Student',g:'people',x:200,y:520,table:'students',what:'A student on the department list. Only students on this list can sign in. The row is linked to a login the first time the student signs in.',
+  attrs:[['id',40,480,1,'Unique ID of the student.'],['name',40,535,0,'Full name.'],['enrollment_no',80,600,0,'College enrollment number. It is unique.']]},
+ {id:'sub',t:'Subject',g:'syllabus',x:720,y:140,table:'subjects',what:'A subject is defined once, with its units and topics. Each program then places it into a semester of its own plan.',
+  attrs:[['id',620,45,1,'Unique ID of the subject.'],['code',720,35,0,'Subject code from the syllabus.'],['name',820,45,0,'Name of the subject.']]},
+ {id:'uni',t:'Unit',g:'syllabus',x:1160,y:140,table:'units',what:'An ordered part of a subject (Unit 1, Unit 2 and so on).',
+  attrs:[['id',1290,95,1,'Unique ID of the unit.'],['title',1290,185,0,'Title of the unit.']]},
+ {id:'top',t:'Topic',g:'syllabus',x:1160,y:520,table:'topics',what:'The smallest item of the syllabus. A topic counts as covered once the student has linked at least one note to it. That is how progress is measured.',
+  attrs:[['id',1290,475,1,'Unique ID of the topic.'],['title',1290,565,0,'Title of the topic.']]},
+ {id:'asg',t:'Assignment',g:'work',x:720,y:520,table:'assignments',what:'Work given by faculty for a subject, with a deadline. It is submitted on paper. The app shows the countdown and the status the teacher marks.',
+  attrs:[['id',620,615,1,'Unique ID of the assignment.'],['title',720,635,0,'Title of the assignment.'],['due_at',830,615,0,'Deadline date and time. Push reminders are sent before it.']]},
+ {id:'note',t:'Note',g:'notes',x:1160,y:790,table:'notes',what:'A private note written in Markdown. Only its owner can see it, never other students or faculty. A note can link to topics and to other notes.',
+  attrs:[['id',1050,860,1,'Unique ID of the note.'],['title',1270,860,0,'Title of the note.']]},
+];
+const REL=[
+ {id:'r1',t:'has',x:200,y:235,a:'pro',ac:'1',b:'div',bc:'N',tot:'b',table:'divisions (program_id)',
+  say:'One program has many divisions. Each division belongs to exactly one program.'},
+ {id:'r2',t:'has',x:200,y:425,a:'div',ac:'1',b:'stu',bc:'N',tot:'b',table:'students (division_id)',
+  say:'One division has many students. Each student is in exactly one division.'},
+ {id:'r3',t:'studies',x:460,y:140,a:'pro',ac:'M',b:'sub',bc:'N',tot:'',table:'program_subjects',
+  say:'One program studies many subjects, and one subject can be studied by many programs. CSIT and CY share most subjects, sometimes in a different semester, so the semester belongs to the relationship.',
+  attrs:[['semester',460,55,0,'Semester in which this program studies this subject.']]},
+ {id:'r4',t:'has',x:940,y:140,a:'sub',ac:'1',b:'uni',bc:'N',tot:'b',table:'units (subject_id)',
+  say:'One subject has many units. Each unit belongs to exactly one subject.'},
+ {id:'r5',t:'has',x:1160,y:330,a:'uni',ac:'1',b:'top',bc:'N',tot:'b',table:'topics (unit_id)',
+  say:'One unit has many topics. Each topic belongs to exactly one unit.'},
+ {id:'r6',t:'has',x:720,y:330,a:'sub',ac:'1',b:'asg',bc:'N',tot:'b',table:'assignments (subject_id)',
+  say:'One subject has many assignments. Each assignment belongs to exactly one subject.'},
+ {id:'r7',t:'marked',x:460,y:520,a:'stu',ac:'M',b:'asg',bc:'N',tot:'',table:'assignment_marks',
+  say:'Faculty mark each student for each assignment. One student is marked for many assignments, and one assignment is marked for many students. The status belongs to the relationship.',
+  attrs:[['status',460,610,0,'Submitted, Late or Not submitted. Marked by the teacher, because submission is on paper.']]},
+ {id:'r8',t:'writes',x:460,y:790,a:'stu',ac:'1',b:'note',bc:'N',tot:'b',table:'notes (owner_id)',
+  say:'One student writes many notes. Each note has exactly one owner, and nobody else can see it.'},
+ {id:'r9',t:'linked to',x:1160,y:655,a:'note',ac:'M',b:'top',bc:'N',tot:'',table:'note_links',
+  say:'A note can be linked to many topics, and a topic can have many notes. This link is what marks a topic as covered.'},
+];
+const TOUR=['pro','div','stu','sub','uni','top','asg','note'];
+const TOURTEXT={pro:'Start here: the college has programs.',div:'Each program has divisions (classes).',stu:'Each division has students.',sub:'Subjects are defined once and planned per program.',uni:'A subject is split into units.',top:'A unit is split into topics.',asg:'Teachers give assignments for a subject.',note:'Students write notes and link them to topics. That gives progress.'};
+
+const E=Object.fromEntries(ENT.map(e=>[e.id,e])),R=Object.fromEntries(REL.map(r=>[r.id,r]));
+const tw=(s,f)=>s.length*f*0.56;
+for(const e of ENT){e.w=Math.max(150,tw(e.t,19)+44);e.h=52}
+for(const r of REL){r.w=Math.max(124,tw(r.t,15)+60);r.h=64}
+
+/* ---------- legend ---------- */
+$('legend').innerHTML=[
+ ['<rect x="3" y="5" width="40" height="20" rx="5" fill="var(--s5)" stroke="#0B0B0C" stroke-width="1.5"/>','Entity','A thing we keep data about.'],
+ ['<polygon points="23,2 44,15 23,28 2,15" fill="#fff" stroke="#0B0B0C" stroke-width="1.5"/>','Relationship','How two entities connect.'],
+ ['<ellipse cx="23" cy="15" rx="20" ry="10" fill="var(--app)" stroke="#0B0B0C"/>','Attribute','A detail we store.'],
+ ['<ellipse cx="23" cy="15" rx="20" ry="10" fill="var(--app)" stroke="#0B0B0C"/><text x="23" y="19" text-anchor="middle" font-size="11" font-weight="700" text-decoration="underline">id</text>','Key attribute','Underlined. Identifies a row.'],
+ ['<line x1="2" y1="15" x2="44" y2="15" stroke="#0B0B0C" stroke-width="5"/><line x1="2" y1="15" x2="44" y2="15" stroke="#fff" stroke-width="1.6"/>','Double line','Every row must take part.'],
+ ['<text x="23" y="21" text-anchor="middle" font-size="16" font-weight="800">1 N M</text>','Cardinality','1 = one, N and M = many.'],
+].map(([g,t,d])=>`<div><svg viewBox="0 0 46 30" aria-hidden="true">${g}</svg><span><b>${t}</b>${d}</span></div>`).join('');
+
+/* ---------- build the diagram ---------- */
+const svg=$('er');
+const L={lines:mk('g'),attrs:mk('g'),rels:mk('g'),ents:mk('g'),labels:mk('g')};
+function mk(tag,attrs={},parent){const n=document.createElementNS(NS,tag);for(const k in attrs)n.setAttribute(k,attrs[k]);if(parent)parent.appendChild(n);return n}
+for(const k of ['lines','attrs','rels','ents','labels'])svg.appendChild(L[k]);
+const reg={ents:{},rels:{},lines:[],attrs:[],cards:[]};
+
+const edge=(n,tx,ty)=>{const dx=tx-n.x,dy=ty-n.y;const hw=n.w/2,hh=n.h/2;
+  const t=n.dia?1/(Math.abs(dx)/hw+Math.abs(dy)/hh):Math.min(dx?hw/Math.abs(dx):1e9,dy?hh/Math.abs(dy):1e9);return[n.x+dx*t,n.y+dy*t]};
+for(const r of REL)r.dia=true;
+
+for(const r of REL)for(const [eid,card,tot] of [[r.a,r.ac,r.tot==='a'],[r.b,r.bc,r.tot==='b']]){
+  const e=E[eid],p=edge(e,r.x,r.y),q=edge(r,e.x,e.y);
+  const g=mk('g',{},L.lines);
+  mk('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:'#0B0B0C','stroke-width':tot?5:1.5},g);
+  if(tot)mk('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:'#fff','stroke-width':1.6},g);
+  const dx=q[0]-p[0],dy=q[1]-p[1],len=Math.hypot(dx,dy)||1;
+  const cx=p[0]+dx/len*24-dy/len*13,cy=p[1]+dy/len*24+dx/len*13;
+  const c=mk('text',{x:cx,y:cy+5,'text-anchor':'middle','font-size':21,'font-weight':800,stroke:'#fff','stroke-width':5,'paint-order':'stroke'},L.labels);c.textContent=card;
+  reg.lines.push({g,rel:r.id,ent:eid,len});reg.cards.push({el:c,rel:r.id,ent:eid});
+}
+
+function attrNode(owner,ownerObj,[n,x,y,key]){
+  const g=mk('g',{},L.attrs),rx=Math.max(38,tw(n,15)/2+18);
+  mk('line',{x1:ownerObj.x,y1:ownerObj.y,x2:x,y2:y,stroke:'#0B0B0C','stroke-width':1.2},g);
+  mk('ellipse',{cx:x,cy:y,rx,ry:20,fill:'var(--app)',stroke:'#0B0B0C','stroke-width':1.2},g);
+  const t=mk('text',{x,y:y+5.5,'text-anchor':'middle','font-size':15,'font-weight':key?700:500,'text-decoration':key?'underline':'none'},g);t.textContent=n;
+  reg.attrs.push({g,owner,name:n,x,y});
+}
+for(const e of ENT)e.attrs.forEach(a=>attrNode(e.id,e,a));
+for(const r of REL)(r.attrs||[]).forEach(a=>attrNode(r.id,r,a));
+
+for(const r of REL){
+  const g=mk('g',{class:'rel',tabindex:0,role:'button','aria-label':`Relationship: ${E[r.a].t} ${r.t} ${E[r.b].t}`},L.rels);
+  mk('polygon',{points:`${r.x},${r.y-r.h/2} ${r.x+r.w/2},${r.y} ${r.x},${r.y+r.h/2} ${r.x-r.w/2},${r.y}`,fill:'#fff',stroke:'#0B0B0C','stroke-width':1.6},g);
+  const t=mk('text',{x:r.x,y:r.y+5,'text-anchor':'middle','font-size':15,'font-weight':700,'pointer-events':'none'},g);t.textContent=r.t;
+  g.addEventListener('click',()=>pick('rel',r.id));g.addEventListener('keydown',kd(()=>pick('rel',r.id)));
+  reg.rels[r.id]=g;
+}
+for(const e of ENT){
+  const g=mk('g',{class:'ent',tabindex:0,role:'button','aria-label':`Entity: ${e.t}`},L.ents);
+  mk('rect',{x:e.x-e.w/2,y:e.y-e.h/2,width:e.w,height:e.h,rx:7,fill:GROUP[e.g][1],stroke:'#0B0B0C','stroke-width':1.8},g);
+  const t=mk('text',{x:e.x,y:e.y+5,'text-anchor':'middle','font-size':19,'font-weight':800,fill:'#0B0B0C','pointer-events':'none'},g);t.textContent=e.t;
+  g.addEventListener('click',()=>pick('ent',e.id));g.addEventListener('keydown',kd(()=>pick('ent',e.id)));
+  reg.ents[e.id]=g;
+}
+function kd(f){return ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();f()}}}
+
+/* ---------- panel ---------- */
+const panel=$('panel');
+const relsOf=id=>REL.filter(r=>r.a===id||r.b===id);
+const other=(r,id)=>r.a===id?r.b:r.a;
+const sentence=r=>`${E[r.a].t} ${r.t} ${E[r.b].t}`;
+const attrList=(list,ownerId)=>`<ul>${list.map(a=>`<li data-attr="${esc(ownerId)}:${esc(a[0])}"><code>${esc(a[0])}</code>${a[3]?'<span class="k">KEY</span>':''}<br>${esc(a[4])}</li>`).join('')}</ul>`;
+function homePanel(){
+  panel.innerHTML=`<h3>Start anywhere</h3><p>Click an <b>entity</b> (box) or a <b>relationship</b> (diamond) to see what it means, which details it stores and what it connects to.</p>
+  <h4>Quick facts</h4><ul><li>8 entities, 9 relationships.</li><li>A <b>topic</b> is covered when a <b>note</b> is linked to it.</li><li><b>Assignments</b> are handed in on paper. The teacher marks the status in the app.</li><li>Notes are private to their owner.</li></ul>`;
+}
+function entPanel(e){
+  const gname=GROUP[e.g][0];
+  panel.innerHTML=`<span class="chip" style="background:${GROUP[e.g][1]}">${esc(gname)}</span><h3>${esc(e.t)}</h3><p>${esc(e.what)}</p>
+  <div class="tag">Stored in table <code>${esc(e.table)}</code></div>
+  <h4>Attributes</h4>${attrList(e.attrs,e.id)}
+  <h4>Connected to</h4><ul>${relsOf(e.id).map(r=>`<li style="padding:0"><button class="jump" data-rel="${r.id}"><b>${esc(sentence(r))}</b><br><span class="tag">${r.a===e.id?r.ac+' to '+r.bc:r.bc+' to '+r.ac}</span> &middot; ${esc(E[other(r,e.id)].t)}</button></li>`).join('')}</ul>`;
+}
+function relPanel(r){
+  const a=E[r.a],b=E[r.b];
+  panel.innerHTML=`<span class="card2">${r.ac} : ${r.bc}</span><h3>${esc(sentence(r))}</h3><p>${esc(r.say)}</p>
+  <div class="tag">Stored in <code>${esc(r.table)}</code>${r.tot?'<br>Double line: every '+esc(E[r.tot==='a'?r.a:r.b].t)+' must take part.':''}</div>
+  ${r.attrs?`<h4>Attributes of the relationship</h4>${attrList(r.attrs.map(x=>x),r.id)}`:''}
+  <h4>Connects</h4><ul><li style="padding:0"><button class="jump" data-ent="${a.id}"><b>${esc(a.t)}</b><br>${esc(a.what)}</button></li><li style="padding:0"><button class="jump" data-ent="${b.id}"><b>${esc(b.t)}</b><br>${esc(b.what)}</button></li></ul>`;
+}
+panel.addEventListener('click',ev=>{
+  const j=ev.target.closest('[data-rel],[data-ent]');if(!j)return;
+  tourIdx=-1;syncTour();
+  if(j.dataset.rel)pick('rel',j.dataset.rel);else pick('ent',j.dataset.ent);
+});
+panel.addEventListener('mouseover',ev=>{const li=ev.target.closest('[data-attr]');if(li)pulse(li.dataset.attr,true)});
+panel.addEventListener('mouseout',ev=>{const li=ev.target.closest('[data-attr]');if(li)pulse(li.dataset.attr,false)});
+function pulse(key,on){const [o,n]=key.split(':');const a=reg.attrs.find(x=>x.owner===o&&x.name===n);if(!a)return;
+  const el=a.g.querySelector('ellipse');el.setAttribute('fill',on?'var(--lime)':'var(--app)');el.setAttribute('stroke-width',on?2.6:1.2)}
+
+/* ---------- focus / dim ---------- */
+let cur=null,attrsOn=true;
+function lit(kind,id){
+  if(kind==='rel'){const r=R[id];return{ents:new Set([r.a,r.b]),rels:new Set([id]),owners:new Set([id,r.a,r.b])}}
+  const rs=relsOf(id);return{ents:new Set([id,...rs.map(r=>other(r,id))]),rels:new Set(rs.map(r=>r.id)),owners:new Set([id,...rs.map(r=>r.id)])}
+}
+function apply(kind,id,instant){
+  const d=reduce||instant?0:.35,all=kind==null,S=all?null:lit(kind,id);
+  for(const [k,g] of Object.entries(reg.ents)){gsap.to(g,{opacity:all||S.ents.has(k)?1:.14,duration:d});g.classList.toggle('sel',kind==='ent'&&k===id)}
+  for(const [k,g] of Object.entries(reg.rels)){gsap.to(g,{opacity:all||S.rels.has(k)?1:.14,duration:d});g.classList.toggle('sel',kind==='rel'&&k===id)}
+  for(const l of reg.lines)gsap.to(l.g,{opacity:all||(S.rels.has(l.rel)&&S.ents.has(l.ent))?1:.1,duration:d});
+  for(const c of reg.cards)gsap.to(c.el,{opacity:all||(S.rels.has(c.rel)&&S.ents.has(c.ent))?1:0,duration:d});
+  for(const a of reg.attrs)gsap.to(a.g,{opacity:!attrsOn?0:(all||S.owners.has(a.owner))?1:.08,duration:d});
+}
+function pick(kind,id){
+  cur={kind,id};apply(kind,id);
+  kind==='ent'?entPanel(E[id]):relPanel(R[id]);
+  if(!reduce)gsap.fromTo(panel.children,{y:10,opacity:0},{y:0,opacity:1,duration:.35,stagger:.04,ease:'power2.out',clearProps:'transform'});
+  if(innerWidth<=1000)panel.scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'});
+}
+function clearPick(){cur=null;apply(null);homePanel()}
+
+/* ---------- tour ---------- */
+let tourIdx=-1;
+function syncTour(){
+  $('step').textContent=tourIdx<0?'–':`${tourIdx+1} / ${TOUR.length}`;
+  $('prev').disabled=tourIdx<=0;$('next').disabled=tourIdx<0||tourIdx>=TOUR.length-1;
+  $('tour').textContent=tourIdx<0?'Start tour':'Restart tour';
+}
+function goTour(i){
+  tourIdx=Math.max(0,Math.min(TOUR.length-1,i));syncTour();pick('ent',TOUR[tourIdx]);
+  const p=panel.querySelector('h3');if(p){const n=document.createElement('p');n.innerHTML='<b>Step '+(tourIdx+1)+':</b> '+esc(TOURTEXT[TOUR[tourIdx]]);n.style.background='var(--lime)';n.style.padding='8px 12px';n.style.borderRadius='14px';panel.insertBefore(n,p)}
+}
+$('tour').onclick=()=>goTour(0);
+$('next').onclick=()=>goTour(tourIdx+1);
+$('prev').onclick=()=>goTour(tourIdx-1);
+$('reset').onclick=()=>{tourIdx=-1;syncTour();clearPick()};
+addEventListener('keydown',ev=>{if(tourIdx<0)return;if(ev.key==='ArrowRight')goTour(tourIdx+1);if(ev.key==='ArrowLeft')goTour(tourIdx-1);if(ev.key==='Escape')$('reset').click()});
+svg.addEventListener('click',ev=>{if(ev.target===svg||ev.target.tagName==='svg'){tourIdx=-1;syncTour();clearPick()}});
+for(const k of Object.keys(reg.ents))reg.ents[k].addEventListener('click',()=>{tourIdx=-1;syncTour()},true);
+for(const k of Object.keys(reg.rels))reg.rels[k].addEventListener('click',()=>{tourIdx=-1;syncTour()},true);
+
+$('attrs').onclick=()=>{attrsOn=!attrsOn;$('attrs').setAttribute('aria-pressed',attrsOn);$('attrs').textContent='Attributes: '+(attrsOn?'on':'off');cur?apply(cur.kind,cur.id):apply(null)};
+
+/* ---------- lists under the diagram ---------- */
+$('entlist').innerHTML=ENT.map(e=>`<button class="item" data-e="${e.id}"><b>${esc(e.t)}</b><span>${esc(e.what)}</span><div class="m">Table: ${esc(e.table)} &middot; ${e.attrs.map(a=>esc(a[0])).join(', ')}</div></button>`).join('');
+$('rellist').innerHTML=REL.map(r=>`<button class="item" data-r="${r.id}"><b>${esc(sentence(r))} <span style="display:inline;color:var(--accent)">${r.ac} : ${r.bc}</span></b><span>${esc(r.say)}</span><div class="m">Table: ${esc(r.table)}</div></button>`).join('');
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('.item');if(!b)return;
+  tourIdx=-1;syncTour();
+  b.dataset.e?pick('ent',b.dataset.e):pick('rel',b.dataset.r);
+  $('er').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
+});
+
+/* ---------- intro animation (GSAP) ---------- */
+let tl;
+function intro(){
+  if(tl)tl.kill();
+  tourIdx=-1;syncTour();cur=null;
+  gsap.killTweensOf('#er *');
+  const all=[...Object.values(reg.ents),...Object.values(reg.rels),...reg.lines.map(l=>l.g),...reg.cards.map(c=>c.el),...reg.attrs.map(a=>a.g)];
+  gsap.set(all,{clearProps:'all'});gsap.set(all,{opacity:1});
+  homePanel();
+  if(reduce)return;
+  tl=gsap.timeline({defaults:{ease:'power2.out'}});
+  const order=TOUR.map(id=>reg.ents[id]);
+  tl.from(order,{scale:0,opacity:0,duration:.55,stagger:.09,ease:'back.out(1.7)',transformOrigin:'50% 50%',transformBox:'fill-box'},0);
+  tl.from(Object.values(reg.rels),{scale:0,opacity:0,duration:.45,stagger:.06,ease:'back.out(1.7)',transformOrigin:'50% 50%',transformBox:'fill-box'},.5);
+  reg.lines.forEach((l,i)=>{l.g.querySelectorAll('line').forEach(ln=>{const len=l.len+2;gsap.set(ln,{strokeDasharray:len,strokeDashoffset:len});
+    tl.to(ln,{strokeDashoffset:0,duration:.6},.7+i*.03)})});
+  tl.from(reg.cards.map(c=>c.el),{opacity:0,duration:.3,stagger:.02},1.5);
+  tl.from(reg.attrs.map(a=>a.g),{opacity:0,scale:.4,transformOrigin:'50% 50%',transformBox:'fill-box',duration:.35,stagger:.025,ease:'back.out(1.6)'},1.4);
+}
+$('replay').onclick=intro;
+
+homePanel();intro();
+}
+</script>
+</body>
+</html>
