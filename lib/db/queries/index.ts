@@ -3,7 +3,9 @@ export type {
   HomeData,
   HomeDueNext,
   HomeLastNote,
+  HomeProgressSummary,
   HomeStudentSummary,
+  HomeSubjectProgress,
   HomeWeekItem,
 } from "./home";
 export { getNotifications, markAllAnnouncementsRead } from "./notifications";

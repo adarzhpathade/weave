@@ -2,7 +2,18 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type RefObject,
+} from "react";
 import { PlusIcon } from "@/components/ui/icons";
 import { BackIcon, LinkIcon, MoreIcon } from "./icons";
 import { chipBase, LinkChip, linkKey, toTarget } from "./LinkChip";
@@ -14,13 +25,19 @@ import type { ActionResult, NoteEditorActions, NoteEditorData, NoteLinkChip } fr
 const SAVE_DELAY_MS = 800;
 
 type SaveState = { kind: "idle" } | { kind: "saving" } | { kind: "saved" } | { kind: "error"; message: string };
-type Mode = "write" | "preview";
+type Mode = "write" | "split" | "preview";
+
+type TocHeading = {
+  blockIndex: number;
+  lineIndex: number;
+  level: 1 | 2;
+  text: string;
+};
 
 function step(n: number): CSSProperties {
   return { "--n": n } as CSSProperties;
 }
 
-/** A thrown server action (offline, server down) becomes a visible error, never a silent success. */
 async function run<T>(call: () => Promise<ActionResult<T>>, fallbackMessage: string): Promise<ActionResult<T>> {
   try {
     return await call();
@@ -39,8 +56,59 @@ function useAutoGrow(ref: RefObject<HTMLTextAreaElement | null>, value: string, 
   }, [ref, value, active]);
 }
 
-// Kit "NOTE EDITOR" phone: back · save status · more, big title, link chips + "+ Link" picker, Markdown body,
-// "Also linked from" card. Auto-saves 800 ms after the last keystroke.
+function countWords(text: string): number {
+  const trimmed = text.trim();
+  if (!trimmed) return 0;
+  return trimmed.split(/\s+/).length;
+}
+
+/** Mirrors `toBlocks` in markdown.tsx so block indices align with `#heading-<blockIndex>` in Preview. */
+function extractHeadings(md: string): TocHeading[] {
+  const headings: TocHeading[] = [];
+  let blockIndex = 0;
+  let inParagraph = false;
+  let inList = false;
+
+  const flush = () => {
+    if (inParagraph) {
+      blockIndex += 1;
+      inParagraph = false;
+    }
+    if (inList) {
+      blockIndex += 1;
+      inList = false;
+    }
+  };
+
+  const lines = md.replace(/\r\n?/g, "\n").split("\n");
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i]?.trimEnd() ?? "";
+    const heading = /^(#{1,2})\s+(.+)$/.exec(line.trimStart());
+    const bullet = /^\s*[-*]\s+(.+)$/.exec(line);
+
+    if (line.trim() === "") {
+      flush();
+    } else if (heading) {
+      flush();
+      headings.push({
+        blockIndex,
+        lineIndex: i,
+        level: heading[1] === "#" ? 1 : 2,
+        text: (heading[2] ?? "").trim(),
+      });
+      blockIndex += 1;
+    } else if (bullet) {
+      if (inParagraph) flush();
+      inList = true;
+    } else {
+      if (inList) flush();
+      inParagraph = true;
+    }
+  }
+  return headings;
+}
+
+// 2-column desktop Note Studio: wide Left-Center document (Title + Links + Body) | Right Table of Contents.
 export function NoteEditorScreen({ note, actions }: { note: NoteEditorData; actions: NoteEditorActions }) {
   const router = useRouter();
   const [title, setTitle] = useState(note.title);
@@ -48,7 +116,6 @@ export function NoteEditorScreen({ note, actions }: { note: NoteEditorData; acti
   const [links, setLinks] = useState<NoteLinkChip[]>(note.links);
   const [noteId, setNoteId] = useState<string | null>(note.id);
   const [save, setSave] = useState<SaveState>({ kind: "idle" });
-  // Existing notes open rendered (like the kit); empty/new notes open ready to type.
   const [mode, setMode] = useState<Mode>(note.contentMd.trim() ? "preview" : "write");
   const [pickerOpen, setPickerOpen] = useState(false);
   const [poppedKey, setPoppedKey] = useState<string | null>(null);
@@ -62,7 +129,6 @@ export function NoteEditorScreen({ note, actions }: { note: NoteEditorData; acti
   const cancelDeleteRef = useRef<HTMLButtonElement>(null);
   const pickerId = useId();
 
-  // Save machinery lives in refs so a slow save never races a newer keystroke.
   const actionsRef = useRef(actions);
   const idRef = useRef<string | null>(note.id);
   const draftRef = useRef({ title: note.title, body: note.contentMd });
@@ -78,7 +144,7 @@ export function NoteEditorScreen({ note, actions }: { note: NoteEditorData; acti
   }, [actions]);
 
   useAutoGrow(titleRef, title, true);
-  useAutoGrow(bodyRef, body, mode === "write");
+  useAutoGrow(bodyRef, body, mode === "write" || mode === "split");
 
   const updateLinks = useCallback((next: (current: NoteLinkChip[]) => NoteLinkChip[]) => {
     linksRef.current = next(linksRef.current);
@@ -127,12 +193,12 @@ export function NoteEditorScreen({ note, actions }: { note: NoteEditorData; acti
       clearTimeout(timerRef.current);
       timerRef.current = null;
     }
-    if (savingRef.current) return; // the running save re-checks dirtyRef when it finishes
+    if (savingRef.current) return;
     const { title: t, body: b } = draftRef.current;
     const id = idRef.current;
     if (!id && !t.trim() && !b.trim()) {
       dirtyRef.current = false;
-      return; // a new note is only created once it has a title or a body
+      return;
     }
 
     savingRef.current = true;
@@ -154,9 +220,7 @@ export function NoteEditorScreen({ note, actions }: { note: NoteEditorData; acti
     idRef.current = result.data.id;
     setNoteId(result.data.id);
     if (!id) {
-      // Keep this component (caret, scroll, typing) and only swap the URL; Next.js syncs it with the router.
       if (mountedRef.current) window.history.replaceState(null, "", `/notes/${result.data.id}`);
-      // Links changed while the first save was in flight were not part of pendingLinks.
       const sent = new Set(sentLinks.map(linkKey));
       const now = new Set(linksRef.current.map(linkKey));
       linksRef.current.forEach((link) => {
@@ -168,7 +232,6 @@ export function NoteEditorScreen({ note, actions }: { note: NoteEditorData; acti
     }
 
     if (dirtyRef.current) {
-      // Typed during the save: keep "Saving…" and save again (now, if the debounce already fired).
       setSave({ kind: "saving" });
       if (!timerRef.current) void flushRef.current();
     } else {
@@ -186,7 +249,6 @@ export function NoteEditorScreen({ note, actions }: { note: NoteEditorData; acti
     timerRef.current = setTimeout(() => void flush(), SAVE_DELAY_MS);
   }, [flush]);
 
-  // Save pending edits when the app is backgrounded or the editor unmounts; warn before closing mid-save.
   useEffect(() => {
     mountedRef.current = true;
     const onHide = () => {
@@ -217,6 +279,105 @@ export function NoteEditorScreen({ note, actions }: { note: NoteEditorData; acti
     scheduleSave();
   }
 
+  function applyInlineFormat(prefix: string, suffix: string, fallback: string) {
+    const el = bodyRef.current;
+    if (!el) return;
+    const start = el.selectionStart ?? body.length;
+    const end = el.selectionEnd ?? body.length;
+    const selected = body.slice(start, end);
+
+    if (
+      selected &&
+      start >= prefix.length &&
+      body.slice(start - prefix.length, start) === prefix &&
+      body.slice(end, end + suffix.length) === suffix
+    ) {
+      const next = body.slice(0, start - prefix.length) + selected + body.slice(end + suffix.length);
+      changeBody(next);
+      requestAnimationFrame(() => {
+        el.focus();
+        el.setSelectionRange(start - prefix.length, end - prefix.length);
+      });
+      return;
+    }
+
+    const inner = selected || fallback;
+    const next = body.slice(0, start) + prefix + inner + suffix + body.slice(end);
+    changeBody(next);
+    requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(start + prefix.length, start + prefix.length + inner.length);
+    });
+  }
+
+  function applyLinePrefix(prefix: string) {
+    const el = bodyRef.current;
+    if (!el) return;
+    const start = el.selectionStart ?? body.length;
+    const end = el.selectionEnd ?? body.length;
+    const lineStart = body.lastIndexOf("\n", Math.max(0, start - 1)) + 1;
+    const lineEndIdx = body.indexOf("\n", end);
+    const lineEnd = lineEndIdx === -1 ? body.length : lineEndIdx;
+    const block = body.slice(lineStart, lineEnd);
+    const lines = block.split("\n");
+
+    const allPrefixed = prefix !== "" && lines.every((l) => l.startsWith(prefix));
+    const transformed = lines
+      .map((line) => {
+        if (allPrefixed) return line.slice(prefix.length);
+        const stripped = line.replace(/^(#{1,2}\s+|[-*]\s+)/, "");
+        return prefix + stripped;
+      })
+      .join("\n");
+
+    const next = body.slice(0, lineStart) + transformed + body.slice(lineEnd);
+    changeBody(next);
+    requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(lineStart, lineStart + transformed.length);
+    });
+  }
+
+  function jumpToHeading(heading: TocHeading) {
+    if (mode === "preview" || mode === "split") {
+      const target = document.getElementById(`heading-${heading.blockIndex}`);
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+    }
+    const el = bodyRef.current;
+    if (!el) return;
+    const lines = body.replace(/\r\n?/g, "\n").split("\n");
+    let offset = 0;
+    for (let i = 0; i < heading.lineIndex && i < lines.length; i += 1) {
+      offset += (lines[i]?.length ?? 0) + 1;
+    }
+    el.focus();
+    el.setSelectionRange(offset, offset + (lines[heading.lineIndex]?.length ?? 0));
+  }
+
+  function onBodyKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
+    if (!(e.ctrlKey || e.metaKey)) return;
+    const key = e.key.toLowerCase();
+    if (key === "b") {
+      e.preventDefault();
+      applyInlineFormat("**", "**", "bold");
+    } else if (key === "i") {
+      e.preventDefault();
+      applyInlineFormat("*", "*", "italic");
+    } else if (key === "e") {
+      e.preventDefault();
+      applyInlineFormat("`", "`", "code");
+    } else if (key === "k") {
+      e.preventDefault();
+      applyInlineFormat("[[", "]]", "Note title");
+    } else if (key === "s") {
+      e.preventDefault();
+      void flush();
+    }
+  }
+
   function closePicker() {
     setPickerOpen(false);
     addRef.current?.focus();
@@ -227,7 +388,6 @@ export function NoteEditorScreen({ note, actions }: { note: NoteEditorData; acti
     updateLinks((current) => [...current, link]);
     setPoppedKey(linkKey(link));
     closePicker();
-    // New note: the link travels with the first save as a pending link (or is added right after it).
     if (idRef.current) void persistAdd(link);
   }
 
@@ -273,10 +433,9 @@ export function NoteEditorScreen({ note, actions }: { note: NoteEditorData; acti
     [note.linkOptions, linked, noteId],
   );
 
-  // [[Note title]] in the preview links to the note when the title is one of the student's notes.
   const resolveNote = useMemo(() => {
     const byTitle = new Map<string, string>();
-    const add = (title: string, id: string) => byTitle.set(title.trim().toLocaleLowerCase(), `/notes/${id}`);
+    const add = (t: string, id: string) => byTitle.set(t.trim().toLocaleLowerCase(), `/notes/${id}`);
     for (const o of [...note.linkOptions, ...note.links]) {
       if (o.kind === "note") add(o.label, o.noteId);
     }
@@ -284,25 +443,43 @@ export function NoteEditorScreen({ note, actions }: { note: NoteEditorData; acti
     return (t: string) => byTitle.get(t.trim().toLocaleLowerCase()) ?? null;
   }, [note.linkOptions, note.links, note.backlinks]);
 
+  const headings = useMemo(() => extractHeadings(body), [body]);
+  const words = useMemo(() => countWords(body), [body]);
+  const readMins = Math.max(1, Math.ceil(words / 200));
+  const showFormatting = mode === "write" || mode === "split";
+
   return (
-    <main className="mx-auto flex w-full max-w-column flex-1 flex-col gap-4 px-4.5 pt-screen pb-screen">
+    <main className="flex w-full flex-1 flex-col gap-5 px-4.5 pt-screen pb-screen lg:px-8 xl:px-10">
+      {/* Top Row: Back · Save Status · More */}
       <div style={step(0)} className="stagger flex animate-fade-up items-center justify-between gap-2.5">
         <Link
           href="/notes"
           aria-label="Back to notes"
-          className="grid size-10 flex-none place-items-center rounded-full border border-line bg-app text-ink transition-transform duration-fast ease-out active:scale-90"
+          className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-surface px-3.5 text-small font-bold text-ink transition-colors duration-fast hover:border-ink active:scale-95"
         >
-          <BackIcon className="size-5" />
+          <BackIcon className="size-4" />
+          <span className="hidden sm:inline">Your notes</span>
         </Link>
-        <span aria-live="polite" className="truncate font-mono text-label tracking-label text-muted uppercase">
-          {statusLabel(save, noteId)}
-        </span>
+
+        <div className="flex items-center gap-2">
+          <span
+            aria-hidden="true"
+            className={cx(
+              "size-2 rounded-full",
+              save.kind === "error" ? "bg-missing" : save.kind === "saving" ? "bg-late" : "bg-lime",
+            )}
+          />
+          <span aria-live="polite" className="truncate font-mono text-label tracking-label text-muted uppercase">
+            {statusLabel(save, noteId)}
+          </span>
+        </div>
+
         {noteId ? (
           <button
             type="button"
             onClick={openDeleteConfirm}
             aria-label="More: delete note"
-            className="grid size-10 flex-none place-items-center rounded-full border border-line bg-app text-ink transition-transform duration-fast ease-out active:scale-90"
+            className="grid size-10 flex-none place-items-center rounded-full border border-line bg-surface text-ink transition-colors duration-fast hover:border-ink active:scale-90"
           >
             <MoreIcon className="size-5" />
           </button>
@@ -312,7 +489,7 @@ export function NoteEditorScreen({ note, actions }: { note: NoteEditorData; acti
       </div>
 
       {save.kind === "error" ? (
-        <div role="alert" className="grid gap-2.5 rounded-md border border-missing bg-app p-4">
+        <div role="alert" className="grid gap-2.5 rounded-md border border-missing bg-surface p-4">
           <b className="flex items-center gap-2 before:size-2 before:rounded-full before:bg-missing">Not saved</b>
           <p className="text-small text-muted">{save.message}</p>
           <button type="button" onClick={() => void flush()} className={`${inkButtonSm} justify-self-start`}>
@@ -321,97 +498,257 @@ export function NoteEditorScreen({ note, actions }: { note: NoteEditorData; acti
         </div>
       ) : null}
 
-      <textarea
-        ref={titleRef}
-        style={step(1)}
-        rows={1}
-        value={title}
-        onChange={(e) => changeTitle(e.target.value.replace(/\n/g, " "))}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            setMode("write");
-            requestAnimationFrame(() => bodyRef.current?.focus());
-          }
-        }}
-        placeholder="Untitled"
-        aria-label="Note title"
-        className="stagger w-full animate-fade-up resize-none overflow-hidden bg-transparent font-display text-note-title font-black tracking-display text-ink outline-none placeholder:text-muted"
-      />
-
-      <div style={step(2)} className="stagger grid animate-fade-up gap-2">
-        <ul aria-label="Links" className="flex min-w-0 max-w-full flex-wrap gap-1.5">
-          {links.map((link) => (
-            <li key={linkKey(link)} className="max-w-full">
-              <LinkChip link={link} pop={linkKey(link) === poppedKey} onRemove={() => remove(link)} />
-            </li>
-          ))}
-          <li>
-            <button
-              ref={addRef}
-              type="button"
-              aria-expanded={pickerOpen}
-              aria-controls={pickerOpen ? pickerId : undefined}
-              onClick={() => (pickerOpen ? closePicker() : setPickerOpen(true))}
-              className={cx(
-                chipBase,
-                "pr-2.5 transition-colors duration-fast",
-                pickerOpen ? "border-solid border-ink text-ink" : "border-dashed border-line text-muted",
-              )}
-            >
-              <PlusIcon className="size-3 flex-none" />
-              Link
-            </button>
-          </li>
-        </ul>
-        {linkError ? (
-          <p role="alert" className="flex items-center gap-2 text-hint text-muted before:size-1.5 before:rounded-full before:bg-missing">
-            {linkError}
-          </p>
-        ) : null}
-      </div>
-
-      {pickerOpen ? <LinkPicker id={pickerId} options={options} onPick={pick} onClose={closePicker} /> : null}
-
-      <div style={step(3)} className="stagger grid animate-fade-up gap-2.5">
-        <div role="group" aria-label="Body view" className="inline-flex justify-self-end rounded-pill border border-line bg-surface p-0.75">
-          {(["write", "preview"] as const).map((m) => (
-            <button
-              key={m}
-              type="button"
-              aria-pressed={mode === m}
-              onClick={() => setMode(m)}
-              className={cx(
-                "h-7.5 rounded-pill px-3 text-toggle font-bold transition-colors duration-fast",
-                mode === m ? "bg-ink text-app" : "bg-transparent text-muted",
-              )}
-            >
-              {m === "write" ? "Write" : "Preview"}
-            </button>
-          ))}
-        </div>
-
-        {mode === "write" ? (
+      {/* 2-Column Desktop Studio: Wide Left-Center Document (Title + Links + Body) | Right Table of Contents */}
+      <div className="grid flex-1 grid-cols-1 items-start gap-6 lg:grid-cols-editor lg:gap-8">
+        {/* LEFT-CENTER: Elevated Document Sheet (Title + Links + Toolbar + Body) */}
+        <section
+          style={step(1)}
+          aria-label="Note editor"
+          className="stagger flex min-h-editor-sheet w-full animate-fade-up flex-col gap-4 rounded-md border border-line bg-surface p-5 md:rounded-lg md:p-8 xl:px-10 xl:py-9"
+        >
           <textarea
-            ref={bodyRef}
-            value={body}
-            onChange={(e) => changeBody(e.target.value)}
-            placeholder={"Start writing…\n- bullets, **bold**, *italic*, # headings, [[Note title]]"}
-            aria-label="Note body (Markdown)"
-            className="min-h-40 w-full resize-none overflow-hidden bg-transparent text-note-body text-ink outline-none placeholder:text-muted"
+            ref={titleRef}
+            rows={1}
+            value={title}
+            onChange={(e) => changeTitle(e.target.value.replace(/\n/g, " "))}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                setMode((cur) => (cur === "preview" ? "write" : cur));
+                requestAnimationFrame(() => bodyRef.current?.focus());
+              }
+            }}
+            placeholder="Untitled"
+            aria-label="Note title"
+            className="w-full resize-none overflow-hidden bg-transparent font-display text-note-title font-black tracking-display text-ink outline-none placeholder:text-muted"
           />
-        ) : (
-          <div className="grid min-h-40 content-start gap-2.5 text-note-body">
-            <MarkdownPreview markdown={body} resolve={resolveNote} />
+
+          <div className="grid gap-2">
+            <ul aria-label="Links" className="flex min-w-0 max-w-full flex-wrap gap-1.5">
+              {links.map((link) => (
+                <li key={linkKey(link)} className="max-w-full">
+                  <LinkChip link={link} pop={linkKey(link) === poppedKey} onRemove={() => remove(link)} />
+                </li>
+              ))}
+              <li>
+                <button
+                  ref={addRef}
+                  type="button"
+                  aria-expanded={pickerOpen}
+                  aria-controls={pickerOpen ? pickerId : undefined}
+                  onClick={() => (pickerOpen ? closePicker() : setPickerOpen(true))}
+                  className={cx(
+                    chipBase,
+                    "pr-2.5 transition-colors duration-fast",
+                    pickerOpen ? "border-solid border-ink text-ink" : "border-dashed border-line text-muted hover:border-ink hover:text-ink",
+                  )}
+                >
+                  <PlusIcon className="size-3 flex-none" />
+                  Link
+                </button>
+              </li>
+            </ul>
+            {linkError ? (
+              <p role="alert" className="flex items-center gap-2 text-hint text-muted before:size-1.5 before:rounded-full before:bg-missing">
+                {linkError}
+              </p>
+            ) : null}
           </div>
-        )}
+
+          {pickerOpen ? <LinkPicker id={pickerId} options={options} onPick={pick} onClose={closePicker} /> : null}
+
+          {/* Toolbar Row: formatting buttons while editing (left) + Write / Split / Preview pill (right) */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5 border-y border-line py-2">
+            {showFormatting ? (
+              <div
+                role="toolbar"
+                aria-label="Markdown formatting"
+                className={cx("flex flex-wrap items-center gap-1", mode === "split" ? "hidden xl:flex" : "flex")}
+              >
+                <ToolbarButton label="H1" title="Heading 1" onClick={() => applyLinePrefix("# ")} />
+                <ToolbarButton label="H2" title="Heading 2" onClick={() => applyLinePrefix("## ")} />
+                <span aria-hidden="true" className="mx-1 h-4 w-px bg-line" />
+                <ToolbarButton label="B" title="Bold (Ctrl+B)" bold onClick={() => applyInlineFormat("**", "**", "bold")} />
+                <ToolbarButton label="I" title="Italic (Ctrl+I)" italic onClick={() => applyInlineFormat("*", "*", "italic")} />
+                <ToolbarButton label="</>" title="Inline code (Ctrl+E)" mono onClick={() => applyInlineFormat("`", "`", "code")} />
+                <span aria-hidden="true" className="mx-1 h-4 w-px bg-line" />
+                <ToolbarButton label="• List" title="Bullet list" onClick={() => applyLinePrefix("- ")} />
+                <ToolbarButton label="[[Link]]" title="Wiki link (Ctrl+K)" mono onClick={() => applyInlineFormat("[[", "]]", "Note title")} />
+              </div>
+            ) : (
+              <span className="font-mono text-mono-xs tracking-label text-muted uppercase">Reading view</span>
+            )}
+
+            <div role="group" aria-label="Body view" className="ml-auto inline-flex rounded-pill border border-line bg-app p-0.75">
+              <button
+                type="button"
+                aria-pressed={mode === "write"}
+                onClick={() => setMode("write")}
+                className={cx(
+                  "h-7 rounded-pill px-3 text-toggle font-bold transition-colors duration-fast",
+                  mode === "write" ? "bg-ink text-app" : "bg-transparent text-muted hover:text-ink",
+                )}
+              >
+                Write
+              </button>
+              <button
+                type="button"
+                aria-pressed={mode === "split"}
+                onClick={() => setMode("split")}
+                className={cx(
+                  "hidden h-7 rounded-pill px-3 text-toggle font-bold transition-colors duration-fast xl:inline-flex xl:items-center",
+                  mode === "split" ? "bg-ink text-app" : "bg-transparent text-muted hover:text-ink",
+                )}
+              >
+                Split
+              </button>
+              <button
+                type="button"
+                aria-pressed={mode === "preview"}
+                onClick={() => setMode("preview")}
+                className={cx(
+                  "h-7 rounded-pill px-3 text-toggle font-bold transition-colors duration-fast",
+                  mode === "preview"
+                    ? "bg-ink text-app"
+                    : mode === "split"
+                      ? "bg-ink text-app xl:bg-transparent xl:text-muted xl:hover:text-ink"
+                      : "bg-transparent text-muted hover:text-ink",
+                )}
+              >
+                Preview
+              </button>
+            </div>
+          </div>
+
+          {/* Note Description / Body */}
+          {mode === "write" ? (
+            <textarea
+              ref={bodyRef}
+              value={body}
+              onChange={(e) => changeBody(e.target.value)}
+              onKeyDown={onBodyKeyDown}
+              placeholder={"Start writing…\n- bullets, **bold**, *italic*, # headings, [[Note title]]"}
+              aria-label="Note body (Markdown)"
+              className="min-h-96 w-full flex-1 resize-none overflow-hidden bg-transparent text-note-body leading-relaxed text-ink outline-none placeholder:text-muted"
+            />
+          ) : mode === "preview" ? (
+            <div className="grid content-start gap-3 text-note-body">
+              <MarkdownPreview markdown={body} resolve={resolveNote} />
+            </div>
+          ) : (
+            <div className="grid flex-1 grid-cols-1 gap-6 xl:grid-cols-2 xl:gap-8">
+              <textarea
+                ref={bodyRef}
+                value={body}
+                onChange={(e) => changeBody(e.target.value)}
+                onKeyDown={onBodyKeyDown}
+                placeholder={"Start writing…\n# heading, **bold**, *italic*, `code`, [[Note title]]"}
+                aria-label="Note body (Markdown)"
+                className="hidden min-h-96 w-full resize-none overflow-hidden bg-transparent font-mono text-small leading-relaxed text-ink outline-none placeholder:text-muted xl:block"
+              />
+              <div className="grid content-start gap-3 text-note-body xl:border-l xl:border-line xl:pl-8">
+                <MarkdownPreview markdown={body} resolve={resolveNote} />
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* RIGHT COLUMN (Desktop): Table of Contents (sub-headings), Backlinks, Stats & Delete */}
+        <aside
+          style={step(2)}
+          className="stagger hidden animate-fade-up flex-col gap-5 lg:sticky lg:top-6 lg:flex"
+        >
+          <nav aria-label="Table of contents" className="grid gap-2.5">
+            <span className="font-mono text-mono-xs tracking-label text-muted uppercase">Table of contents</span>
+            {headings.length > 0 ? (
+              <ul className="grid gap-1.5">
+                {headings.map((h) => (
+                  <li key={`${h.blockIndex}-${h.lineIndex}`}>
+                    <button
+                      type="button"
+                      onClick={() => jumpToHeading(h)}
+                      className={cx(
+                        "w-full truncate text-left text-excerpt underline decoration-line underline-offset-4 transition-colors duration-fast hover:text-ink hover:decoration-ink",
+                        h.level === 1 ? "font-bold text-ink" : "pl-3.5 font-medium text-muted",
+                      )}
+                    >
+                      {h.text}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-hint text-muted">Add # or ## headings to see sub-headings here.</p>
+            )}
+          </nav>
+
+          {note.backlinks.length > 0 ? (
+            <section aria-label="Also linked from" className="grid gap-2 border-t border-line pt-4">
+              <span className="font-mono text-mono-xs tracking-label text-muted uppercase">Also linked from</span>
+              <ul className="grid gap-1">
+                {note.backlinks.map((b) => (
+                  <li key={b.noteId}>
+                    <Link
+                      href={`/notes/${b.noteId}`}
+                      className="flex items-center gap-1.5 py-0.5 text-excerpt font-bold text-ink transition-colors duration-fast hover:text-muted"
+                    >
+                      <LinkIcon className="size-3.5 flex-none text-muted" />
+                      <span className="truncate">{b.title.trim() || "Untitled"}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          <div className="grid gap-1.5 border-t border-line pt-4 text-hint text-muted">
+            <span>{`${words} ${words === 1 ? "word" : "words"} · ${readMins} min read`}</span>
+            <span>Private to you.</span>
+          </div>
+
+          {noteId ? (
+            <div className="grid border-t border-line pt-4">
+              {confirmDelete ? (
+                <div role="alertdialog" aria-labelledby={`${pickerId}-del-d`} className="grid gap-2.5 rounded-md border border-missing bg-surface p-3.5">
+                  <b id={`${pickerId}-del-d`} className="text-small font-bold text-ink">
+                    Delete this note?
+                  </b>
+                  <p className="text-hint text-muted">This can&apos;t be undone.</p>
+                  {deleteState.error ? <p className="text-hint text-missing">{deleteState.error}</p> : null}
+                  <div className="flex gap-2">
+                    <button
+                      ref={cancelDeleteRef}
+                      type="button"
+                      disabled={deleteState.busy}
+                      onClick={() => setConfirmDelete(false)}
+                      className={ghostButtonSm}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      disabled={deleteState.busy}
+                      onClick={() => void confirmDeleteNote()}
+                      className={dangerButtonSm}
+                    >
+                      {deleteState.busy ? "Deleting…" : "Delete"}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button type="button" onClick={openDeleteConfirm} className={`${ghostButtonSm} w-full`}>
+                  Delete note
+                </button>
+              )}
+            </div>
+          ) : null}
+        </aside>
       </div>
 
+      {/* Mobile Backlinks & Delete (< lg) */}
       {note.backlinks.length > 0 ? (
-        <section style={step(4)} aria-labelledby={`${pickerId}-back`} className="stagger grid animate-fade-up rounded-md bg-surface p-4">
-          <h2 id={`${pickerId}-back`} className="pb-1.5 font-mono text-label tracking-label text-muted uppercase">
-            Also linked from
-          </h2>
+        <section aria-label="Also linked from" className="grid rounded-md bg-surface p-4 lg:hidden">
+          <h2 className="pb-1.5 font-mono text-label tracking-label text-muted uppercase">Also linked from</h2>
           <ul className="grid">
             {note.backlinks.map((b) => (
               <li key={b.noteId}>
@@ -427,34 +764,17 @@ export function NoteEditorScreen({ note, actions }: { note: NoteEditorData; acti
       ) : null}
 
       {noteId ? (
-        <div style={step(5)} className="stagger mt-2 grid animate-fade-up">
+        <div className="mt-2 grid lg:hidden">
           {confirmDelete ? (
-            <div role="alertdialog" aria-labelledby={`${pickerId}-del`} className="grid gap-2.5 rounded-md border border-missing bg-app p-4">
-              <b id={`${pickerId}-del`} className="flex items-center gap-2 before:size-2 before:rounded-full before:bg-missing">
-                Delete this note?
-              </b>
+            <div role="alertdialog" className="grid gap-2.5 rounded-md border border-missing bg-app p-4">
+              <b className="flex items-center gap-2 before:size-2 before:rounded-full before:bg-missing">Delete this note?</b>
               <p className="text-small text-muted">This can&apos;t be undone. Its links go with it.</p>
-              {deleteState.error ? (
-                <p role="alert" className="text-small font-semibold text-ink">
-                  {deleteState.error}
-                </p>
-              ) : null}
+              {deleteState.error ? <p className="text-small font-semibold text-ink">{deleteState.error}</p> : null}
               <div className="flex flex-wrap gap-2">
-                <button
-                  ref={cancelDeleteRef}
-                  type="button"
-                  disabled={deleteState.busy}
-                  onClick={() => setConfirmDelete(false)}
-                  className={ghostButtonSm}
-                >
+                <button type="button" disabled={deleteState.busy} onClick={() => setConfirmDelete(false)} className={ghostButtonSm}>
                   Cancel
                 </button>
-                <button
-                  type="button"
-                  disabled={deleteState.busy}
-                  onClick={() => void confirmDeleteNote()}
-                  className={dangerButtonSm}
-                >
+                <button type="button" disabled={deleteState.busy} onClick={() => void confirmDeleteNote()} className={dangerButtonSm}>
                   {deleteState.busy ? "Deleting…" : "Delete note"}
                 </button>
               </div>
@@ -467,6 +787,39 @@ export function NoteEditorScreen({ note, actions }: { note: NoteEditorData; acti
         </div>
       ) : null}
     </main>
+  );
+}
+
+function ToolbarButton({
+  label,
+  title,
+  bold,
+  italic,
+  mono,
+  onClick,
+}: {
+  label: string;
+  title: string;
+  bold?: boolean;
+  italic?: boolean;
+  mono?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      title={title}
+      aria-label={title}
+      onClick={onClick}
+      className={cx(
+        "inline-flex h-7 items-center justify-center rounded-pill border border-transparent px-2.5 text-hint text-muted transition-colors duration-fast hover:border-line hover:bg-app hover:text-ink active:scale-95",
+        bold ? "font-black" : "font-bold",
+        italic && "italic",
+        mono && "font-mono",
+      )}
+    >
+      {label}
+    </button>
   );
 }
 
@@ -483,28 +836,36 @@ function statusLabel(save: SaveState, noteId: string | null): string {
   }
 }
 
-// Loading state for /notes/[id] (route loading.tsx). Same frame as NoteEditorScreen.
+// Loading state for /notes/[id] matching the 2-column desktop studio.
 export function NoteEditorSkeleton() {
   return (
     <main
       aria-busy="true"
       aria-label="Loading your note"
-      className="mx-auto flex w-full max-w-column flex-1 flex-col gap-4 px-4.5 pt-screen pb-screen"
+      className="flex w-full flex-1 flex-col gap-5 px-4.5 pt-screen pb-screen lg:px-8 xl:px-10"
     >
       <div className="flex items-center justify-between">
-        <span className="skel size-10 rounded-full" />
+        <span className="skel h-10 w-28 rounded-full" />
         <span className="skel h-3 w-20 rounded-sm" />
         <span className="skel size-10 rounded-full" />
       </div>
-      <span className="skel h-9 w-4/5 rounded-sm" />
-      <div className="flex gap-1.5">
-        <span className="skel h-6.5 w-36 rounded-pill" />
-        <span className="skel h-6.5 w-28 rounded-pill" />
-      </div>
-      <div className="grid gap-2.5">
-        <span className="skel h-3.5 w-full rounded-sm" />
-        <span className="skel h-3.5 w-11/12 rounded-sm" />
-        <span className="skel h-3.5 w-3/4 rounded-sm" />
+      <div className="grid flex-1 grid-cols-1 gap-6 lg:grid-cols-editor lg:gap-8">
+        <div className="grid min-h-editor-sheet content-start gap-4 rounded-md border border-line bg-surface p-6 md:rounded-lg md:p-8">
+          <span className="skel h-10 w-2/3 rounded-sm" />
+          <div className="flex gap-1.5">
+            <span className="skel h-6.5 w-36 rounded-pill" />
+            <span className="skel h-6.5 w-28 rounded-pill" />
+          </div>
+          <span className="skel h-4 w-full rounded-sm" />
+          <span className="skel h-4 w-11/12 rounded-sm" />
+          <span className="skel h-4 w-3/4 rounded-sm" />
+        </div>
+        <div className="hidden gap-2.5 lg:grid lg:content-start">
+          <span className="skel h-3 w-28 rounded-sm" />
+          {[0, 1, 2, 3].map((i) => (
+            <span key={i} className="skel h-4 w-full rounded-sm" />
+          ))}
+        </div>
       </div>
     </main>
   );

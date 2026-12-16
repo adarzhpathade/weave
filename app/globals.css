@@ -2,7 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* Weave design tokens — copied from design/ui-kit/index.html (:root). Light + dark via prefers-color-scheme. */
+/* Weave design tokens — copied from design/ui-kit/index.html (:root). Light + dark via data-theme or prefers-color-scheme. */
 
 :root {
   /* color */
@@ -30,6 +30,7 @@
   --c-sub-5: #BDE9D3;
   --c-sub-6: #F8CBAA;
   --c-on-sub: #0B0B0C;
+  color-scheme: light;
 
   /* shape */
   --r-xs: 8px;
@@ -95,6 +96,8 @@
   --w-sheet: 480px; /* centered dialog width on laptop */
   /* notes (kit .prow, .ilink, chip pop-in) */
   --col-picker-kind: 3.375rem; /* .prow 54px "Topic" / "Note" column */
+  --cols-editor: minmax(0, 1fr) 17rem; /* 2-column desktop note studio: wide editor + right TOC */
+  --h-editor-sheet: 72dvh; /* tall center document sheet on desktop */
   --d-pop: 320ms; /* kit script: added link chip scales in */
   --ilink-mark: 62%; /* .ilink highlighter starts 62% down the line */
   /* profile (kit .switch) */
@@ -118,8 +121,22 @@
   --d-glead: 80ms; /* edges start just before their column */
 }
 
+/* Dark tokens apply via explicit data-theme="dark" or OS preference when not overridden to light.
+   CSS cannot share one declaration block across an unconditional selector and @media, so keep both blocks identical. */
+:root[data-theme="dark"] {
+  --c-bg: #050506;
+  --c-app: #0B0B0C;
+  --c-surface: #17171A;
+  --c-ink: #F4F4F1;
+  --c-muted: #9C9CA3;
+  --c-line: #2C2C30;
+  --c-scrim: rgba(0, 0, 0, 0.55);
+  --shadow-lift: 0 24px 48px -24px rgba(0, 0, 0, 0.8);
+  color-scheme: dark;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --c-bg: #050506;
     --c-app: #0B0B0C;
     --c-surface: #17171A;
@@ -358,6 +375,9 @@
 }
 @utility bottom-dock {
   bottom: calc(var(--s-dock) + env(safe-area-inset-bottom, 0px));
+}
+@utility max-h-menu-body {
+  max-height: calc(100dvh - var(--s-screen-bottom) - var(--s-dock) - env(safe-area-inset-bottom, 0px));
 }
 @utility grid-cols-menu-head {
   grid-template-columns: var(--col-menu-idx) 1fr auto;
@@ -668,6 +688,12 @@
 @utility grid-cols-picker {
   grid-template-columns: var(--col-picker-kind) 1fr;
 }
+@utility grid-cols-editor {
+  grid-template-columns: var(--cols-editor);
+}
+@utility min-h-editor-sheet {
+  min-height: var(--h-editor-sheet);
+}
 @utility ilink {
   font-weight: 700;
   border-radius: 2px;
@@ -683,6 +709,26 @@
     translate: none;
   }
 }
+/* theme switch: circle reveal from the ThemeToggle button (--tx / --ty set in useTheme.ts) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-new(root) {
+    animation: theme-reveal var(--d-menu) var(--e-in-out) both;
+  }
+}
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0px at var(--tx, 50%) var(--ty, 95%));
+  }
+  to {
+    clip-path: circle(150% at var(--tx, 50%) var(--ty, 95%));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -694,6 +740,13 @@
 }
 
 @layer base {
+  * {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  *::-webkit-scrollbar {
+    display: none;
+  }
   html {
     font-family: var(--font-sans);
     background: var(--c-app);

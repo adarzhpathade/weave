@@ -1,7 +1,7 @@
 "use client";
 
 import type { Ref } from "react";
-import { SearchIcon } from "@/components/ui/icons";
+import { ThemeToggle } from "./ThemeToggle";
 
 type NavPillProps = {
   where: string;
@@ -11,26 +11,20 @@ type NavPillProps = {
   controls: string;
 };
 
-// Kit .navpill: night pill with the current place, a search button and the lime Menu / Close button.
+// Bottom bar inside the floating nav card: current place, theme toggle, and lime Menu / Close button.
 export function NavPill({ where, mode, menuButtonRef, onMenuButton, controls }: NavPillProps) {
   const open = mode !== "closed";
+  const night = mode === "notifications";
   const buttonLabel = mode === "notifications" ? "Close notifications" : mode === "menu" ? "Close menu" : "Open menu";
 
   return (
-    <div className="flex h-15 items-center gap-1.5 rounded-pill bg-night py-1.5 pr-1.5 pl-4.5 text-on-night shadow-float">
+    <div className="flex h-15 items-center gap-1.5 py-1.5 pr-1.5 pl-4.5">
       <span
         className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden text-small font-bold text-ellipsis whitespace-nowrap before:size-2 before:flex-none before:rounded-full before:bg-lime"
       >
         <span className="truncate">{where}</span>
       </span>
-      <button
-        type="button"
-        aria-label="Search, coming soon"
-        aria-disabled="true"
-        className="inline-flex size-12 flex-none items-center justify-center rounded-pill bg-night-line text-on-night transition-transform duration-fast ease-out active:scale-94"
-      >
-        <SearchIcon className="size-4.5" />
-      </button>
+      <ThemeToggle onNight={night} />
       <button
         ref={menuButtonRef}
         type="button"

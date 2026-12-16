@@ -15,6 +15,8 @@ import {
   topics,
   units,
 } from "@/lib/db/schema";
+import { computeSemesterPercent } from "@/lib/progress";
+import { getSubjectsPage } from "./subjects";
 import { getVisibleSubjectIds } from "./visibleSubjects";
 
 export type HomeStudentSummary = {
@@ -24,15 +26,38 @@ export type HomeStudentSummary = {
 };
 
 export type HomeDueNext = {
+  id: string;
   title: string;
   subjectName: string;
+  subjectShort: string;
   subjectCode: string;
   dueAt: Date;
 };
 
 export type HomeWeekItem = {
+  id: string;
   dueAt: Date;
+  subjectShort: string;
+  title: string;
   label: string;
+};
+
+export type HomeSubjectProgress = {
+  id: string;
+  code: string;
+  shortName: string;
+  name: string;
+  percent: number;
+  coveredTopics: number;
+  totalTopics: number;
+  colorIndex: number;
+};
+
+export type HomeProgressSummary = {
+  semesterPercent: number;
+  coveredTopics: number;
+  totalTopics: number;
+  subjects: HomeSubjectProgress[];
 };
 
 export type HomeLastNote = {
@@ -47,6 +72,7 @@ export type HomeData = {
   student: HomeStudentSummary;
   dueNext: HomeDueNext | null;
   thisWeek: HomeWeekItem[];
+  progress: HomeProgressSummary;
   lastNote: HomeLastNote | null;
   unreadCount: number;
 };
@@ -81,11 +107,12 @@ export async function getHomeData(studentId: string): Promise<HomeData | null> {
   const now = new Date();
   const weekEnd = new Date(now.getTime() + SEVEN_DAYS_MS);
 
-  const [visibleSubjectIds, upcomingAssignments, lastNoteRows, divisionAnnouncements] =
+  const [visibleSubjectIds, upcomingAssignments, lastNoteRows, divisionAnnouncements, subjectsPage] =
     await Promise.all([
       getVisibleSubjectIds(studentRow.id, studentRow.programId, studentRow.currentSemester),
       db
         .select({
+          id: assignments.id,
           title: assignments.title,
           dueAt: assignments.dueAt,
           subjectId: subjects.id,
@@ -169,6 +196,7 @@ export async function getHomeData(studentId: string): Promise<HomeData | null> {
                 eq(announcements.divisionId, studentRow.divisionId),
               ),
             ),
+      getSubjectsPage(studentRow.id),
     ]);
 
   const scopedUpcoming = upcomingAssignments.filter((item) =>
@@ -178,19 +206,48 @@ export async function getHomeData(studentId: string): Promise<HomeData | null> {
   const firstDue = scopedUpcoming[0];
   const dueNext: HomeDueNext | null = firstDue
     ? {
+        id: firstDue.id,
         title: firstDue.title,
         subjectName: firstDue.subjectName,
+        subjectShort: firstDue.subjectShort,
         subjectCode: firstDue.subjectCode,
         dueAt: firstDue.dueAt,
       }
     : null;
 
   const thisWeek: HomeWeekItem[] = scopedUpcoming
-    .filter((item) => item.dueAt.getTime() <= weekEnd.getTime())
+    .filter((item) => item.id !== firstDue?.id && item.dueAt.getTime() <= weekEnd.getTime())
     .map((item) => ({
+      id: item.id,
       dueAt: item.dueAt,
+      subjectShort: item.subjectShort,
+      title: item.title,
       label: `${item.subjectShort} · ${item.title}`,
     }));
+
+  const subjectCards = subjectsPage?.subjects ?? [];
+  let coveredTopics = 0;
+  let totalTopics = 0;
+  for (const subject of subjectCards) {
+    coveredTopics += subject.coveredTopics;
+    totalTopics += subject.totalTopics;
+  }
+
+  const progress: HomeProgressSummary = {
+    semesterPercent: computeSemesterPercent(subjectCards.map((subject) => subject.percent)),
+    coveredTopics,
+    totalTopics,
+    subjects: subjectCards.map((subject) => ({
+      id: subject.id,
+      code: subject.code,
+      shortName: subject.shortName,
+      name: subject.name,
+      percent: subject.percent,
+      coveredTopics: subject.coveredTopics,
+      totalTopics: subject.totalTopics,
+      colorIndex: subject.colorIndex,
+    })),
+  };
 
   const rawLastNote = lastNoteRows[0];
   const lastNote: HomeLastNote | null = rawLastNote
@@ -217,6 +274,7 @@ export async function getHomeData(studentId: string): Promise<HomeData | null> {
     },
     dueNext,
     thisWeek,
+    progress,
     lastNote,
     unreadCount,
   };

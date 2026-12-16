@@ -22,10 +22,10 @@ window.WEAVE_TEAM = {
     subtitle:
       "Where Weave stands, how each part works, and what every file in the repo does. This version: Semester 5 (RGPV), mock data.",
     department: "Team DevZ · CSIT Department",
-    lastUpdated: "13 Dec 2026",
+    lastUpdated: "16 Dec 2026",
     branch: "main",
-    commit: "efef292",
-    commitUrl: "https://github.com/adarzhpathade/weave/commit/efef292",
+    commit: "5e8405e",
+    commitUrl: "https://github.com/adarzhpathade/weave/commit/5e8405e",
     deadline: {
       date: "2026-12-11",
       label: "Fri 11 Dec 2026"
@@ -45,24 +45,27 @@ window.WEAVE_TEAM = {
       label: "Done",
       items: [
         { title: "Sign-in with email code", note: "Neon Auth 6-digit code, student-list gate, demo login" },
-        { title: "Home", note: "Greeting, due next countdown, this week, keep writing" },
-        { title: "Menu and bell panel", note: "Floating bottom pill, full-screen menu, mark-all-read feed" },
+        { title: "Home", note: "Dark Due Next card, calm countdown, Sem 5 progress, this week, keep writing" },
+        { title: "Menu and bell panel", note: "Expanding rectangle menu, theme switch, full-screen bell panel" },
         { title: "Subjects to units and topics", note: "Stacked cards, unit progress bars, covered topics" },
-        { title: "Notes", note: "Editor, 800 ms auto-save, topic/note links, backlinks, search" },
+        { title: "Notes", note: "Full-width variable cards, 2-col desktop studio with toolbar, split view & TOC" },
         { title: "Assignments", note: "Pending/marked list, calendar view, detail sheet" },
         { title: "Profile", note: "Account details, notification switches, sign out" },
         { title: "Graph", note: "Interactive SVG tree with notes shown as diamonds" },
         { title: "PWA install and offline page", note: "Manifest, icons, service worker, /offline fallback" },
         { title: "Push subscriptions and Remind me", note: "Save/remove device keys, VAPID sender, Profile toggle" },
         { title: "Deadline reminders (PR #17)", note: "Due in 2 days / today cron, new assignment, status marked" },
-        { title: "Official Sem 5 syllabus (PR #25)", note: "RGPV units and topics across all 8 Sem 5 CSIT subjects" }
+        { title: "Official Sem 5 syllabus (PR #25)", note: "RGPV units and topics across all 8 Sem 5 CSIT subjects" },
+        { title: "Light / dark theme switch", note: "Nav pill toggle with circle reveal and localStorage persistence" },
+        { title: "Interactive ER diagram (PR #28)", note: "Chen-notation 8-entity diagram and guided tour at /er/index.html" }
       ]
     },
     {
       key: "in_progress",
       label: "In progress",
       items: [
-        { title: "Light / dark theme switch", note: "Nav pill toggle with circle reveal; browser check pending" }
+        { title: "Desktop responsiveness", note: "Menu & Notes done; Subjects, Assignments, Profile, Graph next" },
+        { title: "Sem 5 PYQs (PR #27)", note: "Farhin: s2 table, seed data, and queries open for review" }
       ]
     },
     {
@@ -71,8 +74,7 @@ window.WEAVE_TEAM = {
       items: [
         { title: "Onboarding confirm", note: "Confirm your department list details on first sign-in" },
         { title: "Install button in Profile", note: "Guided install action inside Profile settings" },
-        { title: "Faculty panel", note: "Assignments, offline submission marking, aggregated class progress" },
-        { title: "Sem 5 PYQs", note: "Farhin: s2 previous year questions (last 5 RGPV exams)" }
+        { title: "Faculty panel", note: "Assignments, offline submission marking, aggregated class progress" }
       ]
     },
     {
@@ -418,23 +420,25 @@ window.WEAVE_TEAM = {
           { path: "components/graph/GraphSkeleton.tsx", desc: "Loading skeleton matching the graph header, subject chips, and tree layout." },
           { path: "components/graph/layout.ts", desc: "Computes node coordinates and curved SVG paths for subjects, units, topics, and notes." },
           { path: "components/graph/types.ts", desc: "TypeScript types for graph subjects, units, topics, notes, and view data." },
-          { path: "components/home/Countdown.tsx", desc: "Live DD:HH:MM:SS countdown timer synced from server time for the Home screen." },
+          { path: "components/home/Countdown.tsx", desc: "Minute-precision calm countdown synced from server time for the Home Due Next card." },
           { path: "components/home/HomeError.tsx", desc: "Error alert card for the Home screen with a retry button." },
-          { path: "components/home/HomeScreen.tsx", desc: "Student Home screen showing greeting, next deadline countdown, this week, and last note." },
-          { path: "components/home/HomeSkeleton.tsx", desc: "Loading skeleton matching the Home greeting and three hairline sections." },
-          { path: "components/nav/AppShell.tsx", desc: "Wraps app screens with navigation context, full-screen panels, and floating bottom pill." },
-          { path: "components/nav/MenuPanel.tsx", desc: "Full-screen dark menu showing semester dots, expandable section links, and sign-out form." },
-          { path: "components/nav/NavPill.tsx", desc: "Floating bottom pill showing current screen title, search trigger, and menu toggle." },
+          { path: "components/home/HomeScreen.tsx", desc: "Card-based student Home screen: dark Due Next hero, Sem 5 progress, This Week, Keep Writing." },
+          { path: "components/home/HomeSkeleton.tsx", desc: "Loading skeleton matching the 4-card Home layout." },
+          { path: "components/nav/AppShell.tsx", desc: "Wraps app screens with navigation context, backdrop scrim, notifications, and expanding nav dock." },
+          { path: "components/nav/MenuPanel.tsx", desc: "Upward-expanding rectangle menu with numbered accordion rows following light/dark theme." },
+          { path: "components/nav/NavPill.tsx", desc: "Floating bottom bar showing current screen title, theme toggle, and Menu / Close button." },
           { path: "components/nav/NotificationsPanel.tsx", desc: "Full-screen bell panel listing unread and earlier announcements or marks with mark-all-read." },
+          { path: "components/nav/ThemeToggle.tsx", desc: "Round theme toggle button measuring origin for circle-reveal light/dark switching." },
           { path: "components/nav/sections.ts", desc: "Defines menu links, route-to-section matching, and bottom pill label formatting helpers." },
           { path: "components/nav/time.ts", desc: "India-timezone date, greeting, weekday, and relative timestamp formatting helpers." },
           { path: "components/nav/types.ts", desc: "TypeScript type describing the student summary shown in the navigation shell." },
           { path: "components/nav/useFocusTrap.ts", desc: "Hook trapping Tab focus inside open dialogs and closing on Escape." },
+          { path: "components/nav/useTheme.ts", desc: "Hook managing resolved light/dark theme, localStorage, OS sync, and View Transitions reveal." },
           { path: "components/notes/LinkChip.tsx", desc: "Renders colored topic or outlined note link pills with optional remove buttons." },
           { path: "components/notes/LinkPicker.tsx", desc: "Searchable picker panel for linking a syllabus topic or another note." },
-          { path: "components/notes/NoteEditorScreen.tsx", desc: "Note editor with 800 ms auto-save, link chips, Markdown preview, backlinks, and delete." },
+          { path: "components/notes/NoteEditorScreen.tsx", desc: "2-column desktop note studio with auto-save, top toolbar, Write/Split/Preview, and right TOC." },
           { path: "components/notes/NotesError.tsx", desc: "Error alert card for the notes list or editor with retry button." },
-          { path: "components/notes/NotesScreen.tsx", desc: "Notes list screen with search, All/Linked/Free filters, topic chip, and note cards." },
+          { path: "components/notes/NotesScreen.tsx", desc: "Full-width variable-size bento notes screen with search, status/subject filters, and topic chips." },
           { path: "components/notes/icons.tsx", desc: "Inline SVG icons for book, link, back arrow, more menu, and close." },
           { path: "components/notes/markdown.tsx", desc: "Safe React Markdown previewer supporting headings, bullets, code, and wiki-style note links." },
           { path: "components/notes/styles.ts", desc: "Class-joining helper and shared compact pill button styles for notes screens." },
@@ -592,6 +596,7 @@ window.WEAVE_TEAM = {
         defaultOpen: false,
         files: [
           { path: "public/deck/index.html", desc: "Standalone animated pitch deck presenting Weave with GSAP and keyboard slide controls." },
+          { path: "public/er/index.html", desc: "Interactive Chen-notation ER diagram page with GSAP intro, guided tour, and entity details." },
           { path: "public/sw.js", desc: "Service worker caching assets cache-first, pages network-first with /offline, and showing Web Push." }
         ]
       },

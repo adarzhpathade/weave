@@ -36,9 +36,15 @@ export const viewport: Viewport = {
   ],
 };
 
+// Runs before first paint so a saved theme never flashes light-then-dark (or dark-then-light).
+const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("weave-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}})();`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${urbanist.variable} ${jetbrainsMono.variable} h-full antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${urbanist.variable} ${jetbrainsMono.variable} h-full antialiased`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col">
         {children}
         <ServiceWorkerRegister />
