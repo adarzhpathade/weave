@@ -102,13 +102,13 @@ export function MarkdownPreview({ markdown, resolve }: { markdown: string; resol
         switch (block.type) {
           case "h1":
             return (
-              <h2 key={key} className="text-note-h1 font-black tracking-title">
+              <h2 key={key} id={`heading-${b}`} className="scroll-mt-8 text-note-h1 font-black tracking-title">
                 {renderInline(block.text, resolve, key)}
               </h2>
             );
           case "h2":
             return (
-              <h3 key={key} className="text-note-h2 font-extrabold tracking-snug">
+              <h3 key={key} id={`heading-${b}`} className="scroll-mt-8 text-note-h2 font-extrabold tracking-snug">
                 {renderInline(block.text, resolve, key)}
               </h3>
             );

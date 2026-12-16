@@ -73,7 +73,7 @@ export function AppShell({ student, notifications, markAllReadAction, signOutAct
   );
   const unreadCount = useMemo(() => notifications.filter(isUnread).length, [notifications, isUnread]);
 
-  // The circle grows from the centre of the pill's Menu button (kit: --mx / --my).
+  // The circle grows from the centre of the pill's Menu button (kit: --mx / --my) for notifications.
   const measureOrigin = useCallback(() => {
     const rect = menuButtonRef.current?.getBoundingClientRect();
     if (!rect) return;
@@ -82,7 +82,7 @@ export function AppShell({ student, notifications, markAllReadAction, signOutAct
 
   const open = useCallback(
     (next: Exclude<Mode, "closed">) => {
-      measureOrigin();
+      if (next === "notifications") measureOrigin();
       setNow(new Date());
       setMode(next);
     },
@@ -150,24 +150,25 @@ export function AppShell({ student, notifications, markAllReadAction, signOutAct
     [student, unreadCount, mode, openNotifications],
   );
 
-  const where = mode === "menu" ? "Menu" : mode === "notifications" ? "Notifications" : pillLabel(pathname, student);
+  const openAny = mode !== "closed";
+  const menuOpen = mode === "menu";
+  const where = menuOpen ? "Menu" : mode === "notifications" ? "Notifications" : pillLabel(pathname, student);
+  const dockTone = mode === "notifications" ? "border-night-line bg-night text-on-night" : "border-line bg-surface text-ink";
+  const dockWidth = menuOpen ? "max-w-pill md:max-w-sheet" : "max-w-pill";
 
   return (
     <ShellContext.Provider value={context}>
-      <div inert={mode !== "closed"} className="flex min-h-screen-safe flex-1 flex-col">
+      <div inert={openAny} className="flex min-h-screen-safe flex-1 flex-col">
         {children}
       </div>
 
       <div ref={layerRef}>
-        <MenuPanel
-          id={MENU_ID}
-          open={mode === "menu"}
-          here={sectionFromPath(pathname)}
-          student={student}
-          origin={origin}
-          panelRef={menuRef}
-          onNavigate={() => setMode("closed")}
-          signOutAction={signOutAction}
+        <div
+          aria-hidden="true"
+          onClick={menuOpen ? close : undefined}
+          className={`fixed inset-0 z-40 bg-scrim transition-opacity duration-base ease-out ${
+            menuOpen ? "opacity-100" : "pointer-events-none opacity-0"
+          }`}
         />
         <NotificationsPanel
           id={NOTIF_ID}
@@ -182,7 +183,19 @@ export function AppShell({ student, notifications, markAllReadAction, signOutAct
           error={markError}
           onMarkAllRead={onMarkAllRead}
         />
-        <nav aria-label="App" className="fixed inset-x-3 bottom-dock z-50 mx-auto max-w-pill">
+        <nav
+          aria-label="App"
+          className={`fixed inset-x-3 bottom-dock z-50 mx-auto rounded-lg border shadow-float transition-[max-width,background-color,border-color,color] duration-base ease-out ${dockWidth} ${dockTone}`}
+        >
+          <MenuPanel
+            id={MENU_ID}
+            open={menuOpen}
+            here={sectionFromPath(pathname)}
+            student={student}
+            panelRef={menuRef}
+            onNavigate={() => setMode("closed")}
+            signOutAction={signOutAction}
+          />
           <NavPill
             where={where}
             mode={mode}
