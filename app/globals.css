@@ -106,7 +106,7 @@
   --w-graph: 1080px; /* laptop graph page column */
   --w-graph-wide: 1600px; /* desktop full-width graph layout */
   --w-graph-panel: 20rem; /* desktop right-hand detail panel */
-  --w-graph-svg-max: 1120px; /* cap wide SVG width so labels stay readable */
+  --w-graph-svg-max: 820px; /* desktop graph drawn slightly below its natural 900px size */
   --cols-graph: minmax(0, 1fr) var(--w-graph-panel); /* desktop two-column graph + panel */
   --w-gcard: 16rem; /* desktop hover card max width */
   --w-graph-min: 760px; /* .graph-wrap.wide svg min-width */

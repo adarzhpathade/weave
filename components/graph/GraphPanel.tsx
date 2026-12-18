@@ -20,7 +20,7 @@ export function GraphPanel({ data, progress, selectedNode, onSelect }: GraphPane
   return (
     <aside
       aria-label="Graph details"
-      className="grid gap-4 rounded-lg border border-line bg-surface p-5 lg:sticky lg:top-6 lg:self-start"
+      className="grid gap-5 border-t border-line pt-5 lg:sticky lg:top-6 lg:self-start lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6"
     >
       {renderPanelBody({ data, progress, selectedNode, onSelect })}
     </aside>
@@ -142,13 +142,13 @@ function SubjectOverview({
       </div>
 
       {progress.units.length > 0 ? (
-        <ul className="grid gap-2">
+        <ul className="grid border-t border-line">
           {progress.units.map((u) => (
             <li key={u.unit.id}>
               <button
                 type="button"
                 onClick={() => onSelect(nodeKey.unit(u.unit.id))}
-                className="grid w-full gap-1.5 rounded-sm border border-line bg-app p-3 text-left transition-colors duration-fast hover:border-ink"
+                className="grid w-full gap-1.5 border-b border-line py-3 text-left transition-opacity duration-fast hover:opacity-70"
               >
                 <span className="truncate text-small font-bold text-ink">
                   {`Unit ${u.unit.order} · ${u.unit.title}`}
@@ -215,13 +215,13 @@ function UnitDetail({
       <div className="grid gap-2">
         <h3 className="font-mono text-label tracking-label text-muted uppercase">Topics</h3>
         {unit.topics.length > 0 ? (
-          <ul className="grid gap-1.5">
+          <ul className="grid border-t border-line">
             {unit.topics.map((topic) => (
               <li key={topic.id}>
                 <button
                   type="button"
                   onClick={() => onSelect(nodeKey.topic(topic.id))}
-                  className="flex w-full items-start gap-2.5 rounded-sm border border-line bg-app px-3 py-2 text-left transition-colors duration-fast hover:border-ink"
+                  className="flex w-full items-start gap-2.5 border-b border-line py-2.5 text-left transition-opacity duration-fast hover:opacity-70"
                 >
                   <TopicMark covered={topic.covered} />
                   <span className="sr-only">{topic.covered ? "Covered" : "Not yet"}</span>
@@ -311,13 +311,13 @@ function NoteDetail({
       <div className="grid gap-2">
         <h3 className="font-mono text-label tracking-label text-muted uppercase">Linked topics</h3>
         {linkedTopics.length > 0 ? (
-          <ul className="grid gap-1.5">
+          <ul className="grid border-t border-line">
             {linkedTopics.map(({ topic }) => (
               <li key={topic.id}>
                 <button
                   type="button"
                   onClick={() => onSelect(nodeKey.topic(topic.id))}
-                  className="flex w-full items-start gap-2.5 rounded-sm border border-line bg-app px-3 py-2 text-left transition-colors duration-fast hover:border-ink"
+                  className="flex w-full items-start gap-2.5 border-b border-line py-2.5 text-left transition-opacity duration-fast hover:opacity-70"
                 >
                   <TopicMark covered={topic.covered} />
                   <span className="sr-only">{topic.covered ? "Covered" : "Not yet"}</span>
@@ -348,12 +348,12 @@ function LinkedNotesList({ notes, emptyText }: { notes: GraphNote[]; emptyText: 
     <div className="grid gap-2">
       <h3 className="font-mono text-label tracking-label text-muted uppercase">Notes</h3>
       {notes.length > 0 ? (
-        <ul className="grid gap-1.5">
+        <ul className="grid border-t border-line">
           {notes.map((note) => (
             <li key={note.id}>
               <Link
                 href={`/notes/${encodeURIComponent(note.id)}`}
-                className="group flex items-center justify-between gap-2 rounded-sm border border-line bg-app px-3 py-2 text-small font-bold text-ink transition-colors duration-fast hover:border-ink"
+                className="group flex items-center justify-between gap-2 border-b border-line py-2.5 text-small font-bold text-ink transition-opacity duration-fast hover:opacity-70"
               >
                 <span className="truncate">{note.title}</span>
                 <ArrowIcon className="size-3.5 flex-none text-muted transition-transform duration-fast ease-out group-hover:translate-x-0.5" />

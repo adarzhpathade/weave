@@ -50,7 +50,7 @@ export function GraphSummaryStrip({
   return (
     <section
       aria-label={`${data.subject.name} progress`}
-      className="hidden gap-3 rounded-lg border border-line bg-surface p-5 md:grid"
+      className="hidden gap-3 border-y border-line py-4 md:grid"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">

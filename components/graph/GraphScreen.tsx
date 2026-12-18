@@ -167,7 +167,7 @@ export function GraphScreen({ data }: { data: GraphData }): JSX.Element {
         <div className="hidden gap-5 md:grid lg:grid-cols-graph lg:items-start">
           <section
             aria-label={`${data.subject.name} graph`}
-            className="grid min-w-0 gap-4 rounded-lg border border-line bg-surface p-5"
+            className="grid min-w-0 gap-4"
           >
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
@@ -193,7 +193,7 @@ export function GraphScreen({ data }: { data: GraphData }): JSX.Element {
 
             {hasUnits ? (
               <div ref={wrapRef} className="relative">
-                <div className="no-scrollbar g-on-surface overflow-x-auto">
+                <div className="no-scrollbar overflow-x-auto">
                   <GraphSvg
                     svgRef={wideSvgRef}
                     layout={wide}
