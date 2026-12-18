@@ -1,9 +1,10 @@
 "use client";
 
 import { useLayoutEffect, useRef, type JSX, type RefObject } from "react";
-import type { GraphLayout, LaidNode } from "./layout";
+import type { LaidNode } from "./layout";
 import type { GraphProgress } from "./progress";
 import type { GraphData } from "./types";
+import type { CanvasView } from "./useCanvasView";
 import { connectedNoteIds, plural } from "./utils";
 
 type HoverCardContent = {
@@ -17,9 +18,8 @@ type GraphHoverCardProps = {
   node: LaidNode | null;
   data: GraphData;
   progress: GraphProgress;
-  layout: GraphLayout;
+  view: CanvasView;
   wrapRef: RefObject<HTMLDivElement | null>;
-  svgRef: RefObject<SVGSVGElement | null>;
 };
 
 const CARD_PAD = 8;
@@ -72,29 +72,27 @@ export function GraphHoverCard({
   node,
   data,
   progress,
-  layout,
+  view,
   wrapRef,
-  svgRef,
 }: GraphHoverCardProps): JSX.Element | null {
   const cardRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     const wrapEl = wrapRef.current;
-    const svgEl = svgRef.current;
     const cardEl = cardRef.current;
-    if (!node || !wrapEl || !svgEl || !cardEl) return;
+    if (!node || !wrapEl || !cardEl) return;
 
     const activeNode = node;
     const card = cardEl;
 
     function updatePosition() {
-      if (!wrapEl || !svgEl) return;
-      const wrapRect = wrapEl.getBoundingClientRect();
-      const svgRect = svgEl.getBoundingClientRect();
-      if (svgRect.width <= 0 || svgRect.height <= 0 || wrapRect.width <= 0) return;
+      if (!wrapEl) return;
+      const wrapWidth = wrapEl.clientWidth;
+      const wrapHeight = wrapEl.clientHeight;
+      if (wrapWidth <= 0 || wrapHeight <= 0) return;
 
-      const px = svgRect.left - wrapRect.left + (activeNode.x / layout.width) * svgRect.width;
-      const py = svgRect.top - wrapRect.top + (activeNode.y / layout.height) * svgRect.height;
+      const px = view.tx + activeNode.x * view.k;
+      const py = view.ty + activeNode.y * view.k;
 
       const cardW = card.offsetWidth;
       const cardH = card.offsetHeight;
@@ -106,27 +104,24 @@ export function GraphHoverCard({
       if (top < CARD_PAD) {
         top = py - cardH / 2;
         left = px + CARD_GAP + 6;
-        if (left + cardW > wrapRect.width - CARD_PAD) {
+        if (left + cardW > wrapWidth - CARD_PAD) {
           left = px - cardW - CARD_GAP - 6;
         }
       }
 
-      const maxLeft = Math.max(CARD_PAD, wrapRect.width - cardW - CARD_PAD);
-      const maxTop = Math.max(CARD_PAD, wrapRect.height - cardH - CARD_PAD);
+      const maxLeft = Math.max(CARD_PAD, wrapWidth - cardW - CARD_PAD);
+      const maxTop = Math.max(CARD_PAD, wrapHeight - cardH - CARD_PAD);
       card.style.left = `${Math.min(Math.max(CARD_PAD, left), maxLeft)}px`;
       card.style.top = `${Math.min(Math.max(CARD_PAD, top), maxTop)}px`;
       card.style.visibility = "visible";
     }
 
     updatePosition();
-    const scroller = svgEl.parentElement;
-    scroller?.addEventListener("scroll", updatePosition, { passive: true });
     window.addEventListener("resize", updatePosition, { passive: true });
     return () => {
-      scroller?.removeEventListener("scroll", updatePosition);
       window.removeEventListener("resize", updatePosition);
     };
-  }, [node, layout.width, layout.height, wrapRef, svgRef]);
+  }, [node, view.tx, view.ty, view.k, wrapRef]);
 
   if (!node) return null;
   const content = buildContent(node, data, progress);

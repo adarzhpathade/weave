@@ -104,12 +104,12 @@
   --sh-knob: 0 1px 3px rgba(11, 11, 12, 0.25);
   /* graph (kit .graph, .g-node, .gsheet) */
   --w-graph: 1080px; /* laptop graph page column */
-  --w-graph-wide: 1600px; /* desktop full-width graph layout */
   --w-graph-panel: 20rem; /* desktop right-hand detail panel */
-  --w-graph-svg-max: 820px; /* desktop graph drawn slightly below its natural 900px size */
-  --cols-graph: minmax(0, 1fr) var(--w-graph-panel); /* desktop two-column graph + panel */
   --w-gcard: 16rem; /* desktop hover card max width */
-  --w-graph-min: 760px; /* .graph-wrap.wide svg min-width */
+  --w-gbar: 5rem; /* compact progress bar width in desktop graph header */
+  --w-gnext: 12rem; /* max width for next-up topic link in desktop graph header */
+  --w-gtitle: 15rem; /* max width for subject title in desktop graph header */
+  --w-gzoom-pct: 3.25rem; /* fixed width for tabular zoom readout in canvas pill */
   --s-gsheet-bottom: 5.25rem; /* .gsheet bottom: 84px, clears the pill */
   --s-graph-bottom: 11.875rem; /* .scroll padding-bottom: 190px with the sheet open */
   --o-dim: 0.28; /* .sel .g-node:not(.hl) */
@@ -292,10 +292,7 @@
   /* profile + graph */
   --shadow-knob: var(--sh-knob);
   --container-graph: var(--w-graph);
-  --container-graph-wide: var(--w-graph-wide);
-  --container-graph-svg-max: var(--w-graph-svg-max);
   --container-gcard: var(--w-gcard);
-  --container-graph-min: var(--w-graph-min);
   --radius-tick: 2px; /* .lg i.dia */
   --animate-gcard: gcard-in var(--d-fast) var(--e-out) backwards;
 
@@ -553,11 +550,20 @@
     display: none;
   }
 }
-@utility g-on-surface {
-  --g-bg: var(--c-surface); /* label halo matches the laptop card */
+@utility w-graph-panel {
+  width: var(--w-graph-panel);
 }
-@utility grid-cols-graph {
-  grid-template-columns: var(--cols-graph);
+@utility w-gbar {
+  width: var(--w-gbar);
+}
+@utility max-w-gnext {
+  max-width: var(--w-gnext);
+}
+@utility max-w-gtitle {
+  max-width: var(--w-gtitle);
+}
+@utility min-w-gzoom {
+  min-width: var(--w-gzoom-pct);
 }
 @layer components {
   .g-edge {

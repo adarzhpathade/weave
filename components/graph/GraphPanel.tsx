@@ -15,14 +15,15 @@ type GraphPanelProps = {
   onSelect: (key: string | null) => void;
 };
 
-/** Right-hand desktop detail panel (below the graph on tablet). */
-export function GraphPanel({ data, progress, selectedNode, onSelect }: GraphPanelProps): JSX.Element {
+/** Tablet/desktop detail panel — shown only when a node is selected. */
+export function GraphPanel({ data, progress, selectedNode, onSelect }: GraphPanelProps): JSX.Element | null {
+  if (!selectedNode) return null;
   return (
     <aside
       aria-label="Graph details"
-      className="grid gap-5 border-t border-line pt-5 lg:sticky lg:top-6 lg:self-start lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6"
+      className="no-scrollbar absolute inset-y-0 right-0 z-20 h-full w-graph-panel max-w-full overflow-y-auto border-l border-line bg-app px-5 pt-5 pb-screen lg:static lg:flex-none"
     >
-      {renderPanelBody({ data, progress, selectedNode, onSelect })}
+      <div className="grid gap-5">{renderPanelBody({ data, progress, selectedNode, onSelect })}</div>
     </aside>
   );
 }
