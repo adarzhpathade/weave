@@ -1,45 +1,28 @@
 import { FacultyPage } from "@/components/faculty/ui/FacultyPage";
 import { SkelBlock, SkelLine } from "@/components/faculty/ui/Skeleton";
 
-/** Loading skeleton for `/faculty/classes`, matching the 4-column folder grid and summary sidebar. */
+/** Loading skeleton for `/faculty/classes`, matching PageHead, hairline summary strip and 4-column card grid. */
 export function ClassesSkeleton() {
-  const sideSkeleton = (
-    <div className="grid min-w-0 gap-6">
-      <div className="grid gap-4">
-        <SkelLine className="h-4 w-32" />
-        <div className="flex items-baseline gap-3">
-          <SkelBlock className="h-14 w-16 rounded-sm" />
-          <SkelLine className="h-4 w-24" />
-        </div>
-        <div className="grid border-t border-line">
-          {[0, 1].map((row) => (
-            <div key={row} className="flex min-h-11 items-center justify-between gap-3 border-b border-line py-2">
-              <SkelBlock className="h-6.5 w-24 rounded-pill" />
-              <SkelLine className="h-4 w-8" />
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="grid gap-3 border-t border-line pt-6">
-        <SkelLine className="h-4 w-16" />
-        <div className="grid border-t border-line">
-          {[0, 1].map((row) => (
-            <div key={row} className="flex items-center justify-between gap-3 border-b border-line py-2.5">
-              <SkelLine className="h-3.5 w-28" />
-              <SkelLine className="h-4 w-8" />
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-
   return (
-    <FacultyPage busy label="Loading your classes" side={sideSkeleton} sideLabel="Classes summary">
+    <FacultyPage busy label="Loading your classes">
       <div className="grid gap-3">
         <SkelLine className="h-3 w-40" />
         <SkelLine className="h-12 w-64 max-w-full" />
+      </div>
+
+      <div className="grid grid-cols-2 gap-x-4 gap-y-4 border-y border-line py-4 sm:grid-cols-3 sm:gap-0">
+        <div className="grid gap-2 sm:pr-6">
+          <SkelLine className="h-3 w-24" />
+          <SkelBlock className="h-10 w-16 rounded-sm" />
+        </div>
+        <div className="grid gap-2 border-l border-line pl-4 sm:px-6">
+          <SkelLine className="h-3 w-16" />
+          <SkelBlock className="h-10 w-16 rounded-sm" />
+        </div>
+        <div className="col-span-2 grid gap-2 border-t border-line pt-3 sm:col-span-1 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6">
+          <SkelLine className="h-3 w-28" />
+          <SkelBlock className="h-10 w-16 rounded-sm" />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

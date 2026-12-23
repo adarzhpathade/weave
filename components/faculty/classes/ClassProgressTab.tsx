@@ -3,21 +3,31 @@
 import { useId, useState, type ComponentProps } from "react";
 import { cx } from "@/components/assignments/classes";
 import { step } from "@/components/faculty/format";
-import type { ClassUnitProgress } from "@/components/faculty/types";
+import type { ClassLowestTopic, ClassUnitProgress } from "@/components/faculty/types";
 import { EmptyState } from "@/components/faculty/ui/EmptyState";
 import { Section } from "@/components/faculty/ui/Section";
 import { clampPercent } from "@/components/subjects/format";
+import type { ProgressStatusBand } from "@/lib/progress";
+import { ClassBandBars } from "./ClassBandBars";
+import { LeastCoveredTopic } from "./LeastCoveredTopic";
 
 export type ClassProgressTabProps = {
+  bands: Record<ProgressStatusBand, number>;
+  lowestTopic: ClassLowestTopic | null;
   units: ClassUnitProgress[];
   studentCount: number;
 };
 
 /**
- * Progress tab on class detail: full-width hairline unit accordion with topic coverage bars
- * ("TEACH AGAIN?" under 30%).
+ * Progress tab on class detail: 4-column class status bands + least covered topic above
+ * the full-width hairline unit accordion with topic coverage bars ("TEACH AGAIN?" under 30%).
  */
-export function ClassProgressTab({ units, studentCount }: ClassProgressTabProps) {
+export function ClassProgressTab({
+  bands,
+  lowestTopic,
+  units,
+  studentCount,
+}: ClassProgressTabProps) {
   const [openUnits, setOpenUnits] = useState<Set<string>>(() => new Set(units[0] ? [units[0].id] : []));
 
   function toggleUnit(unitId: string) {
@@ -30,27 +40,43 @@ export function ClassProgressTab({ units, studentCount }: ClassProgressTabProps)
   }
 
   return (
-    <Section title="Units" count={units.length}>
-      {units.length === 0 ? (
-        <EmptyState
-          title="No syllabus units yet"
-          body="Units and topics appear here once the department adds the syllabus for this subject."
-        />
-      ) : (
-        <ul aria-label="Units" className="border-t border-line">
-          {units.map((unit, index) => (
-            <UnitAccordionRow
-              key={unit.id}
-              unit={unit}
-              index={index}
-              studentCount={studentCount}
-              open={openUnits.has(unit.id)}
-              onToggle={() => toggleUnit(unit.id)}
-            />
-          ))}
-        </ul>
-      )}
-    </Section>
+    <div className="grid gap-6">
+      <Section title="Where the class stands" className="border-t-0 pt-0">
+        <ClassBandBars bands={bands} studentCount={studentCount} layout="grid" />
+      </Section>
+
+      {lowestTopic !== null ? (
+        <Section title="Least covered">
+          <LeastCoveredTopic
+            lowestTopic={lowestTopic}
+            studentCount={studentCount}
+            layout="wide"
+          />
+        </Section>
+      ) : null}
+
+      <Section title="Units" count={units.length}>
+        {units.length === 0 ? (
+          <EmptyState
+            title="No syllabus units yet"
+            body="Units and topics appear here once the department adds the syllabus for this subject."
+          />
+        ) : (
+          <ul aria-label="Units" className="border-t border-line">
+            {units.map((unit, index) => (
+              <UnitAccordionRow
+                key={unit.id}
+                unit={unit}
+                index={index}
+                studentCount={studentCount}
+                open={openUnits.has(unit.id)}
+                onToggle={() => toggleUnit(unit.id)}
+              />
+            ))}
+          </ul>
+        )}
+      </Section>
+    </div>
   );
 }
 

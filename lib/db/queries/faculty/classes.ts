@@ -1,12 +1,15 @@
 import "server-only";
 import { and, asc, eq, inArray, isNotNull, lte, sql } from "drizzle-orm";
+import { findLowestTopic } from "@/components/faculty/classes/helpers";
 import type {
   ClassRosterRow,
+  ClassRosterWorkItem,
   ClassTopicProgress,
   ClassUnitProgress,
   FacultyAssignmentRow,
   FacultyClassCard,
   FacultyClassDetail,
+  MarkStatus,
 } from "@/components/faculty/types";
 import { canTeach, type SessionFaculty } from "@/lib/auth/faculty";
 import { db } from "@/lib/db";
@@ -71,6 +74,7 @@ export async function getFacultyClasses(f: SessionFaculty): Promise<FacultyClass
           subjectId: units.subjectId,
           unitId: units.id,
           topicId: topics.id,
+          topicTitle: topics.title,
         })
         .from(units)
         .leftJoin(topics, eq(topics.unitId, units.id))
@@ -164,6 +168,7 @@ export async function getFacultyClasses(f: SessionFaculty): Promise<FacultyClass
   }
 
   const unitsBySubject = new Map<string, Map<string, string[]>>();
+  const topicTitleById = new Map<string, string>();
   for (const row of unitTopicRows) {
     let unitMap = unitsBySubject.get(row.subjectId);
     if (!unitMap) {
@@ -177,6 +182,9 @@ export async function getFacultyClasses(f: SessionFaculty): Promise<FacultyClass
     }
     if (row.topicId !== null) {
       topicIds.push(row.topicId);
+      if (row.topicTitle !== null && row.topicTitle !== undefined) {
+        topicTitleById.set(row.topicId, row.topicTitle);
+      }
     }
   }
 
@@ -238,6 +246,16 @@ export async function getFacultyClasses(f: SessionFaculty): Promise<FacultyClass
       coveredPairs: classCoveredPairs,
     });
 
+    const lowestTopic = findLowestTopic(
+      progress.units.map((unit) => ({
+        topics: unit.topics.map((topic) => ({
+          title: topicTitleById.get(topic.topicId) ?? "",
+          coveredPercent: topic.coveredPercent,
+        })),
+      })),
+      studentCount,
+    );
+
     const classAssignments = assignmentsByClass.get(key) ?? [];
     let openAssignments = 0;
     let papersToMark = 0;
@@ -255,6 +273,8 @@ export async function getFacultyClasses(f: SessionFaculty): Promise<FacultyClass
       ...cls,
       studentCount,
       averagePercent: progress.averagePercent,
+      bands: progress.bands,
+      lowestTopic,
       openAssignments,
       papersToMark,
     };
@@ -482,68 +502,84 @@ export async function getFacultyClassDetail(
 
   let openAssignments = 0;
   let papersToMark = 0;
-  const pastDueAssignmentIds = new Set<string>();
+  const pastDueAssignments: FacultyAssignmentRow[] = [];
 
   for (const assignment of classAssignments) {
     if (new Date(assignment.dueAt).getTime() > nowMs) {
       openAssignments += 1;
     } else {
-      pastDueAssignmentIds.add(assignment.id);
+      pastDueAssignments.push(assignment);
       papersToMark += Math.max(0, studentCount - assignment.marked);
     }
   }
 
-  const pastDueCount = pastDueAssignmentIds.size;
-  const rosterCountsByStudent = new Map<
-    string,
-    { submitted: number; late: number; notSubmitted: number }
-  >();
+  pastDueAssignments.sort((a, b) => Date.parse(b.dueAt) - Date.parse(a.dueAt));
+
+  const pastDueAssignmentIds = new Set(pastDueAssignments.map((assignment) => assignment.id));
+  const markStatusByStudent = new Map<string, Map<string, MarkStatus>>();
 
   for (const row of markRows) {
     if (!pastDueAssignmentIds.has(row.assignmentId)) {
       continue;
     }
-    let counts = rosterCountsByStudent.get(row.studentId);
-    if (!counts) {
-      counts = { submitted: 0, late: 0, notSubmitted: 0 };
-      rosterCountsByStudent.set(row.studentId, counts);
+    let studentMarks = markStatusByStudent.get(row.studentId);
+    if (!studentMarks) {
+      studentMarks = new Map<string, MarkStatus>();
+      markStatusByStudent.set(row.studentId, studentMarks);
     }
-    if (row.status === "submitted") {
-      counts.submitted += 1;
-    } else if (row.status === "late") {
-      counts.late += 1;
-    } else {
-      counts.notSubmitted += 1;
-    }
+    studentMarks.set(row.assignmentId, row.status);
   }
 
   const roster: ClassRosterRow[] = classStudents.map((student) => {
-    const counts = rosterCountsByStudent.get(student.studentId) ?? {
-      submitted: 0,
-      late: 0,
-      notSubmitted: 0,
-    };
-    const marked = counts.submitted + counts.late + counts.notSubmitted;
+    const studentMarks = markStatusByStudent.get(student.studentId);
+    let submitted = 0;
+    let late = 0;
+    let notSubmitted = 0;
+    let unmarked = 0;
+
+    const work: ClassRosterWorkItem[] = pastDueAssignments.map((assignment) => {
+      const status = studentMarks?.get(assignment.id) ?? null;
+      if (status === "submitted") {
+        submitted += 1;
+      } else if (status === "late") {
+        late += 1;
+      } else if (status === "not_submitted") {
+        notSubmitted += 1;
+      } else {
+        unmarked += 1;
+      }
+
+      return {
+        assignmentId: assignment.id,
+        title: assignment.title,
+        dueAt: assignment.dueAt,
+        status,
+      };
+    });
 
     return {
       studentId: student.studentId,
       fullName: student.fullName,
       enrollmentNo: student.enrollmentNo,
-      submitted: counts.submitted,
-      late: counts.late,
-      notSubmitted: counts.notSubmitted,
-      unmarked: Math.max(0, pastDueCount - marked),
+      submitted,
+      late,
+      notSubmitted,
+      unmarked,
+      work,
     };
   });
+
+  const lowestTopic = findLowestTopic(unitProgressList, studentCount);
 
   return {
     ...classRef,
     studentCount,
     averagePercent: progress.averagePercent,
+    bands: progress.bands,
+    lowestTopic,
     openAssignments,
     papersToMark,
     now: assignmentsResult.now,
-    bands: progress.bands,
     units: unitProgressList,
     assignments: classAssignments,
     roster,

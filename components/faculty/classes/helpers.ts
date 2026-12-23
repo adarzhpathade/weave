@@ -1,7 +1,7 @@
 import type {
   AssignmentState,
+  ClassLowestTopic,
   ClassRosterRow,
-  ClassUnitProgress,
   FacultyClassCard,
 } from "@/components/faculty/types";
 import type { ProgressStatusBand } from "@/lib/progress";
@@ -35,30 +35,25 @@ export function classesHeaderLabel(classes: readonly FacultyClassCard[]): string
   return `Semesters ${semesters.join(", ")} · ${countWord}`;
 }
 
-export type LowestTopic = {
-  id: string;
-  title: string;
-  coveredPercent: number;
-};
+export type LowestTopic = ClassLowestTopic;
 
 /**
  * Returns the least covered topic across all units when there is at least one student
  * and at least one topic below 60% coverage; returns null otherwise.
  */
 export function findLowestTopic(
-  units: readonly ClassUnitProgress[],
+  units: readonly { topics: readonly ClassLowestTopic[] }[],
   studentCount: number,
-): LowestTopic | null {
+): ClassLowestTopic | null {
   if (studentCount <= 0) {
     return null;
   }
 
-  let lowest: LowestTopic | null = null;
+  let lowest: ClassLowestTopic | null = null;
   for (const unit of units) {
     for (const topic of unit.topics) {
       if (lowest === null || topic.coveredPercent < lowest.coveredPercent) {
         lowest = {
-          id: topic.id,
           title: topic.title,
           coveredPercent: topic.coveredPercent,
         };

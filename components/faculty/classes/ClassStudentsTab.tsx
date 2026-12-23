@@ -8,18 +8,30 @@ import { DataHead, DataRow } from "@/components/faculty/ui/DataRow";
 import { EmptyState } from "@/components/faculty/ui/EmptyState";
 import { Section } from "@/components/faculty/ui/Section";
 import { Button } from "@/components/ui/button";
-import { SearchIcon } from "@/components/ui/icons";
+import { ArrowIcon, SearchIcon } from "@/components/ui/icons";
 import { filterRoster } from "./helpers";
 
 export type ClassStudentsTabProps = {
   roster: ClassRosterRow[];
+  openStudentId: string | null;
+  panelId: string;
+  onSelectStudent: (studentId: string | null) => void;
 };
+
+export function classStudentRowButtonId(studentId: string): string {
+  return `class-student-row-${studentId}`;
+}
 
 /**
  * Students tab on class detail: assignment-only roster (never syllabus progress),
- * with name/enrollment search, "Missing work" toggle and non-clickable hairline rows.
+ * with name/enrollment search, "Missing work" toggle and rows opening `StudentWorkPanel`.
  */
-export function ClassStudentsTab({ roster }: ClassStudentsTabProps) {
+export function ClassStudentsTab({
+  roster,
+  openStudentId,
+  panelId,
+  onSelectStudent,
+}: ClassStudentsTabProps) {
   const searchId = useId();
   const [query, setQuery] = useState("");
   const [missingOnly, setMissingOnly] = useState(false);
@@ -36,6 +48,30 @@ export function ClassStudentsTab({ roster }: ClassStudentsTabProps) {
 
   const trimmed = query.trim();
   const isFiltered = trimmed.length > 0 || missingOnly;
+
+  function syncOpenWithFilter(nextQuery: string, nextMissing: boolean) {
+    if (openStudentId === null) return;
+    const nextVisible = filterRoster(roster, nextQuery, nextMissing);
+    if (!nextVisible.some((student) => student.studentId === openStudentId)) {
+      onSelectStudent(null);
+    }
+  }
+
+  function handleQueryChange(nextQuery: string) {
+    setQuery(nextQuery);
+    syncOpenWithFilter(nextQuery, missingOnly);
+  }
+
+  function handleToggleMissingOnly() {
+    const nextMissing = !missingOnly;
+    setMissingOnly(nextMissing);
+    syncOpenWithFilter(query, nextMissing);
+  }
+
+  function handleClearFilters() {
+    setQuery("");
+    setMissingOnly(false);
+  }
 
   return (
     <Section title="Students">
@@ -55,7 +91,7 @@ export function ClassStudentsTab({ roster }: ClassStudentsTabProps) {
                   id={searchId}
                   type="search"
                   value={query}
-                  onChange={(event) => setQuery(event.target.value)}
+                  onChange={(event) => handleQueryChange(event.target.value)}
                   placeholder="Search by name or enrollment no."
                   autoComplete="off"
                   enterKeyHint="search"
@@ -66,7 +102,7 @@ export function ClassStudentsTab({ roster }: ClassStudentsTabProps) {
               <button
                 type="button"
                 aria-pressed={missingOnly}
-                onClick={() => setMissingOnly((prev) => !prev)}
+                onClick={handleToggleMissingOnly}
                 className={cx(
                   "inline-flex h-10 flex-none items-center gap-2 rounded-pill border pr-2.5 pl-3.5 text-small font-semibold whitespace-nowrap transition-colors duration-fast active:scale-96",
                   missingOnly
@@ -103,13 +139,7 @@ export function ClassStudentsTab({ roster }: ClassStudentsTabProps) {
                     : `No students match “${trimmed}”.`
               }
               action={
-                <Button
-                  variant="ghost"
-                  onClick={() => {
-                    setQuery("");
-                    setMissingOnly(false);
-                  }}
-                >
+                <Button variant="ghost" onClick={handleClearFilters}>
                   Clear filters
                 </Button>
               }
@@ -119,7 +149,7 @@ export function ClassStudentsTab({ roster }: ClassStudentsTabProps) {
               <DataHead columns="lg:grid-cols-12" className="hidden lg:flex">
                 <span className="lg:col-span-2">Enrollment no.</span>
                 <span className="lg:col-span-4">Name</span>
-                <div className="grid grid-cols-4 gap-x-3 text-right lg:col-span-6">
+                <div className="grid grid-cols-4 gap-x-3 text-right lg:col-span-6 lg:pr-7">
                   <span>Submitted</span>
                   <span>Late</span>
                   <span>Not submitted</span>
@@ -128,22 +158,47 @@ export function ClassStudentsTab({ roster }: ClassStudentsTabProps) {
               </DataHead>
 
               <div className="border-t border-line lg:border-t-0">
-                {visible.map((student) => (
-                  <DataRow key={student.studentId} columns="grid-cols-1 lg:grid-cols-12">
-                    <span className="font-mono text-small font-medium text-muted tabular-nums lg:col-span-2">
-                      {student.enrollmentNo}
-                    </span>
-                    <span className="min-w-0 text-row font-bold text-ink break-words lg:col-span-4">
-                      {student.fullName}
-                    </span>
-                    <div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4 lg:col-span-6 lg:gap-x-3">
-                      <RosterCountCell label="Submitted" value={student.submitted} />
-                      <RosterCountCell label="Late" value={student.late} />
-                      <RosterCountCell label="Not submitted" value={student.notSubmitted} />
-                      <RosterCountCell label="Not marked" value={student.unmarked} />
-                    </div>
-                  </DataRow>
-                ))}
+                {visible.map((student) => {
+                  const open = student.studentId === openStudentId;
+                  return (
+                    <DataRow
+                      key={student.studentId}
+                      columns="grid-cols-1 lg:grid-cols-12"
+                      className={cx(
+                        "group relative scroll-my-28 focus-within:bg-surface",
+                        open && "bg-surface",
+                      )}
+                    >
+                      <span className="font-mono text-small font-medium text-muted tabular-nums lg:col-span-2">
+                        {student.enrollmentNo}
+                      </span>
+
+                      <div className="min-w-0 lg:col-span-4">
+                        <button
+                          type="button"
+                          id={classStudentRowButtonId(student.studentId)}
+                          data-panel-trigger
+                          aria-expanded={open}
+                          aria-controls={panelId}
+                          onClick={() => onSelectStudent(open ? null : student.studentId)}
+                          className="max-w-full scroll-my-28 rounded-xs text-left text-row font-bold break-words text-ink after:absolute after:inset-0 after:z-1 after:rounded-sm"
+                        >
+                          {student.fullName}
+                        </button>
+                      </div>
+
+                      <div className="flex items-center gap-3 lg:col-span-6">
+                        <div className="grid flex-1 grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4 lg:gap-x-3">
+                          <RosterCountCell label="Submitted" value={student.submitted} />
+                          <RosterCountCell label="Late" value={student.late} />
+                          <RosterCountCell label="Not submitted" value={student.notSubmitted} />
+                          <RosterCountCell label="Not marked" value={student.unmarked} />
+                        </div>
+                        <ArrowIcon className="hidden size-4 flex-none text-muted opacity-40 transition duration-fast ease-out group-focus-within:translate-x-1 group-focus-within:text-ink group-focus-within:opacity-100 group-hover:translate-x-1 group-hover:text-ink group-hover:opacity-100 lg:block" />
+                      </div>
+                    </DataRow>
+                  );
+                })}
               </div>
             </div>
           )}
