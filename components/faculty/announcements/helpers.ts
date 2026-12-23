@@ -1,6 +1,6 @@
 import type { AnnouncementKind, FacultyAnnouncement, FacultyClassRef } from "@/components/faculty/types";
 import type { ChoiceOption } from "@/components/faculty/ui/ChoiceChips";
-import { calendarDaysBetween, toDate } from "@/components/nav/time";
+import { APP_TIME_ZONE, calendarDaysBetween, toDate } from "@/components/nav/time";
 
 export type ComposerKind = "class" | "exam" | "material";
 export type AnnouncementFilterKind = "all" | ComposerKind;
@@ -207,4 +207,74 @@ export function formatFileSize(bytes: number): string {
   }
   const mb = kb / 1024;
   return `${mb.toFixed(1).replace(/\.0$/, "")} MB`;
+}
+
+const MINUTE_MS = 60_000;
+const HOUR_MS = 60 * MINUTE_MS;
+const DAY_MS = 24 * HOUR_MS;
+
+const postedDateFormatter = new Intl.DateTimeFormat("en-GB", {
+  timeZone: APP_TIME_ZONE,
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+});
+
+const postedTimeFormatter = new Intl.DateTimeFormat("en-US", {
+  timeZone: APP_TIME_ZONE,
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
+});
+
+/** DOM id for an announcement row's panel trigger button (`returnFocusId` target). */
+export function rowButtonId(announcementId: string): string {
+  return `announcement-row-${announcementId}`;
+}
+
+/**
+ * Formats an announcement's timestamp for `AnnouncementPanel`:
+ * - `relative`: "Posted just now", "Posted 20m ago", "Posted 2h ago", "Posted yesterday", "Posted 3d ago", "Posted 12 Nov"
+ * - `full`: "Tue, 23 Dec 2026, 7:50 pm IST"
+ */
+export function formatPostedTime(
+  createdIso: string,
+  nowIso: string,
+): { relative: string; full: string } {
+  const created = toDate(createdIso);
+  const now = toDate(nowIso);
+  const diff = Math.max(0, now.getTime() - created.getTime());
+  const daysAgo = calendarDaysBetween(created, now);
+
+  const dateParts = postedDateFormatter.formatToParts(created);
+  const weekday = dateParts.find((p) => p.type === "weekday")?.value ?? "";
+  const day = dateParts.find((p) => p.type === "day")?.value ?? "";
+  const month = dateParts.find((p) => p.type === "month")?.value ?? "";
+  const year = dateParts.find((p) => p.type === "year")?.value ?? "";
+
+  const timeParts = postedTimeFormatter.formatToParts(created);
+  const hour = timeParts.find((p) => p.type === "hour")?.value ?? "";
+  const minute = timeParts.find((p) => p.type === "minute")?.value ?? "";
+  const period = (timeParts.find((p) => p.type === "dayPeriod")?.value ?? "").toLowerCase();
+
+  let relative: string;
+  if (diff < MINUTE_MS) {
+    relative = "Posted just now";
+  } else if (diff < HOUR_MS) {
+    relative = `Posted ${Math.floor(diff / MINUTE_MS)}m ago`;
+  } else if (diff < DAY_MS) {
+    relative = `Posted ${Math.floor(diff / HOUR_MS)}h ago`;
+  } else if (daysAgo === 1) {
+    relative = "Posted yesterday";
+  } else if (daysAgo < 7) {
+    relative = `Posted ${daysAgo}d ago`;
+  } else {
+    relative = `Posted ${day} ${month}`;
+  }
+
+  return {
+    relative,
+    full: `${weekday}, ${day} ${month} ${year}, ${hour}:${minute} ${period} IST`,
+  };
 }
