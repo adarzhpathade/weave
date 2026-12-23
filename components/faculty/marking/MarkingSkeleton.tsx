@@ -1,0 +1,74 @@
+import { FacultyPage } from "@/components/faculty/ui/FacultyPage";
+import { SkelBlock, SkelLine } from "@/components/faculty/ui/Skeleton";
+
+/** Loading skeleton for `/faculty/assignments/[assignmentId]`, matching the marking layout. */
+export function MarkingSkeleton() {
+  return (
+    <FacultyPage saveBar busy label="Loading assignment marking">
+      <div className="grid gap-3">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <SkelBlock className="size-10 rounded-full" />
+            <SkelLine className="h-3 w-56 max-w-full" />
+          </div>
+          <SkelBlock className="h-10 w-20 rounded-pill" />
+        </div>
+        <SkelLine className="h-8 w-96 max-w-full" />
+      </div>
+
+      <div className="grid gap-8 xl:grid-cols-faculty xl:items-start xl:gap-10 @7xl:gap-14">
+        <div className="order-2 grid min-w-0 gap-4 xl:order-1">
+          <SkelBlock className="h-14 w-full rounded-pill" />
+
+          <div className="flex flex-wrap items-center gap-2">
+            {[0, 1, 2, 3, 4].map((chip) => (
+              <SkelBlock key={chip} className="h-8.5 w-24 rounded-pill" />
+            ))}
+          </div>
+
+          <div className="border-t border-line">
+            {[0, 1, 2, 3, 4, 5, 6, 7].map((row) => (
+              <div
+                key={row}
+                className="flex min-h-15 flex-wrap items-center justify-between gap-4 border-b border-line px-3 py-2.5"
+              >
+                <div className="grid gap-1.5">
+                  <SkelLine className="h-4 w-40" />
+                  <SkelLine className="h-3 w-28" />
+                </div>
+                <div className="flex items-center gap-4">
+                  <SkelBlock className="h-9 w-status-picker-compact rounded-pill sm:w-status-picker" />
+                  <SkelBlock className="hidden h-9 w-16 rounded-xs sm:block" />
+                  <SkelLine className="hidden h-4 w-32 lg:block" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="order-1 grid gap-6 xl:order-2 xl:border-l xl:border-line xl:pl-10">
+          <div className="grid gap-4">
+            <div className="flex items-baseline gap-3">
+              <SkelLine className="h-14 w-20" />
+              <SkelLine className="h-4 w-24" />
+            </div>
+            <div className="grid gap-2">
+              <SkelBlock className="h-2 w-full rounded-pill" />
+              <SkelLine className="h-3 w-52 max-w-full" />
+            </div>
+            <SkelBlock className="h-button w-full rounded-pill" />
+          </div>
+
+          <div className="hidden gap-3 border-t border-line pt-4 lg:grid">
+            <SkelLine className="h-4 w-16" />
+            <div className="grid grid-cols-2 gap-3">
+              {[0, 1, 2, 3, 4, 5].map((item) => (
+                <SkelLine key={item} className="h-5 w-28" />
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </FacultyPage>
+  );
+}
