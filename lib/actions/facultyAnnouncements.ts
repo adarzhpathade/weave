@@ -17,6 +17,11 @@ const BAD_FILE_ERROR = {
   message: "That file isn't a PDF we can use. Choose another one.",
 } as const;
 
+const FILE_CHECK_FAILED_ERROR = {
+  code: "FILE_CHECK_FAILED",
+  message: "Couldn't check the file right now. Please try again.",
+} as const;
+
 const uuidSchema = z.string().uuid("Invalid identifier.");
 
 const createAnnouncementSchema = z.object({
@@ -91,6 +96,9 @@ export async function createAnnouncement(input: {
         if (!deleted) {
           console.error("Failed to remove rejected announcement upload.");
         }
+      }
+      if (verification.reason === "error") {
+        return { ok: false, error: { ...FILE_CHECK_FAILED_ERROR } };
       }
       return { ok: false, error: { ...BAD_FILE_ERROR } };
     }

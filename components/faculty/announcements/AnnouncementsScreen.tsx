@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import {
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -23,7 +24,11 @@ import { subjectBg } from "@/components/subjects/format";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/ui/icons";
 import { createAnnouncement, deleteAnnouncement } from "@/lib/actions/facultyAnnouncements";
-import { AnnouncementComposer, type ComposerErrors } from "./AnnouncementComposer";
+import {
+  AnnouncementComposer,
+  AnnouncementComposerSubmit,
+  type ComposerErrors,
+} from "./AnnouncementComposer";
 import { AnnouncementComposerSheet } from "./AnnouncementComposerSheet";
 import { AnnouncementRow } from "./AnnouncementRow";
 import { PdfAttachmentRow } from "./PdfAttachmentRow";
@@ -33,6 +38,7 @@ import {
   TITLE_MAX,
   TITLE_MIN,
   buildSubjectFilters,
+  getComposerSubmitLabel,
   groupAnnouncementsByDate,
   groupTeachingBySubject,
   type AnnouncementFilterKind,
@@ -53,7 +59,7 @@ type LiveAnnouncement = {
   text: string;
 };
 
-const DESKTOP_QUERY = "(min-width: 1024px)";
+const DESKTOP_QUERY = "(min-width: 1280px)";
 
 function subscribeDesktop(onStoreChange: () => void): () => void {
   const media = window.matchMedia(DESKTOP_QUERY);
@@ -71,8 +77,8 @@ function getDesktopServerSnapshot(): boolean {
 
 /**
  * Faculty Announcements screen (`/faculty/announcements`):
- * - Main column: filter chips + posted announcements grouped by IST date ("Today", "This week", "Earlier")
- * - Sticky side column on desktop (bottom sheet on phones): composer with live student bell preview.
+ * - Main column: full-width filter chips + posted announcements grouped by IST date ("Today", "This week", "Earlier")
+ * - Sidebar at `xl` (bottom sheet below `xl`): composer with live student bell preview and pinned Post footer.
  */
 export function AnnouncementsScreen({
   items,
@@ -143,6 +149,7 @@ export function AnnouncementsScreen({
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [liveStatus, setLiveStatus] = useState<LiveAnnouncement | null>(null);
 
+  const composerFormId = useId();
   const desktopTitleRef = useRef<HTMLInputElement>(null);
   const sheetTitleRef = useRef<HTMLInputElement>(null);
   const liveSeqRef = useRef(0);
@@ -152,7 +159,7 @@ export function AnnouncementsScreen({
     setLiveStatus({ seq: liveSeqRef.current, text });
   }
 
-  // On desktop, landing with `?new=1` moves focus straight into the sticky composer's title field.
+  // At `xl`, landing with `?new=1` moves focus straight into the sidebar composer's title field.
   useEffect(() => {
     if (!openNew || !isDesktop) return;
     desktopTitleRef.current?.focus();
@@ -358,6 +365,15 @@ export function AnnouncementsScreen({
     />
   );
 
+  const submitBusy = posting || attachment.status === "uploading";
+  const submitLabel = getComposerSubmitLabel(
+    subjects,
+    activeSubjectId,
+    divisionIds,
+    posting,
+    attachment.status === "uploading",
+  );
+
   const composerSharedProps = {
     subjects,
     subjectId: activeSubjectId,
@@ -387,8 +403,33 @@ export function AnnouncementsScreen({
     [groups]
   );
 
+  const side = !mobileSheetOpen ? (
+    <AnnouncementComposer
+      {...composerSharedProps}
+      formId={composerFormId}
+      hideSubmit
+      titleInputRef={desktopTitleRef}
+    />
+  ) : null;
+
+  const sideFooter =
+    subjects.length > 0 ? (
+      <AnnouncementComposerSubmit
+        formId={composerFormId}
+        label={submitLabel}
+        busy={submitBusy}
+        submitError={errors.submit}
+        className="hidden xl:grid"
+      />
+    ) : undefined;
+
   return (
-    <FacultyPage>
+    <FacultyPage
+      side={side}
+      sideLabel="New announcement"
+      sideFooter={sideFooter}
+      sideBelow="hidden"
+    >
       <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
         {liveStatus ? <span key={liveStatus.seq}>{liveStatus.text}</span> : null}
       </div>
@@ -401,7 +442,7 @@ export function AnnouncementsScreen({
             <Button
               variant="lime"
               onClick={() => setMobileSheetRequested(true)}
-              className="lg:hidden"
+              className="xl:hidden"
             >
               <PlusIcon className="size-4" />
               <span>New</span>
@@ -410,130 +451,121 @@ export function AnnouncementsScreen({
         }
       />
 
-      <div className="grid gap-10 lg:grid-cols-faculty lg:items-start lg:gap-14">
-        <div className="grid min-w-0 gap-5">
-          {items.length > 0 ? (
-            <div
-              style={step(1)}
-              className="stagger flex animate-fade-up flex-col gap-2.5 border-y border-line py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
-            >
-              <FilterChips
-                label="Filter announcements by kind"
-                options={kindOptions}
-                value={kindFilter}
-                onChange={setKindFilter}
-              />
-
-              {subjectFilters.length > 0 ? (
-                <div
-                  role="group"
-                  aria-label="Filter announcements by subject"
-                  className="no-scrollbar flex max-w-full flex-nowrap items-center gap-1.5 overflow-x-auto sm:flex-wrap"
-                >
-                  {subjectFilters.map((subject) => {
-                    const pressed = subjectFilter === subject.subjectId;
-                    return (
-                      <button
-                        key={subject.subjectId}
-                        type="button"
-                        aria-pressed={pressed}
-                        onClick={() =>
-                          setSubjectFilter((current) =>
-                            current === subject.subjectId ? null : subject.subjectId,
-                          )
-                        }
-                        className={cx(
-                          "inline-flex h-8.5 flex-none items-center gap-1.5 rounded-pill border px-3 text-hint font-bold whitespace-nowrap transition-colors duration-fast active:scale-96",
-                          pressed
-                            ? `border-transparent text-on-sub ${subjectBg(subject.colorIndex)}`
-                            : "border-line bg-surface text-muted hover:border-ink hover:text-ink",
-                        )}
-                      >
-                        {!pressed ? <SubjectDot colorIndex={subject.colorIndex} className="size-2" /> : null}
-                        <span>{subject.subjectShort}</span>
-                        <span className="font-mono text-mono-2xs tabular-nums opacity-65">
-                          {subject.count}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              ) : null}
-            </div>
-          ) : null}
-
-          {items.length === 0 ? (
-            <EmptyState
-              title="Nothing posted yet."
-              body="Your first announcement goes straight to your students' bell."
-              action={
-                subjects.length > 0 ? (
-                  <Button
-                    variant="lime"
-                    onClick={() => setMobileSheetRequested(true)}
-                    className="lg:hidden"
-                  >
-                    <PlusIcon className="size-4" />
-                    <span>New announcement</span>
-                  </Button>
-                ) : undefined
-              }
+      <div className="grid min-w-0 gap-5">
+        {items.length > 0 ? (
+          <div
+            style={step(1)}
+            className="stagger flex animate-fade-up flex-col gap-2.5 border-y border-line py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
+          >
+            <FilterChips
+              label="Filter announcements by kind"
+              options={kindOptions}
+              value={kindFilter}
+              onChange={setKindFilter}
             />
-          ) : groups.length === 0 ? (
-            <EmptyState
-              title="No announcements match"
-              body="Try another filter or show everything you've posted."
-              action={
-                hasFiltersActive ? (
-                  <Button variant="ghost" onClick={resetFilters}>
-                    Show all
-                  </Button>
-                ) : undefined
-              }
-            />
-          ) : (
-            <div className="grid gap-7">
-              {groupEntries.map(({ group, startIndex }) => (
-                <section key={group.id} aria-labelledby={`announcements-group-${group.id}`} className="grid">
-                  <div className="flex items-baseline justify-between gap-3 border-b border-line pb-2">
-                    <h2
-                      id={`announcements-group-${group.id}`}
-                      className="font-mono text-label tracking-label text-muted uppercase"
+
+            {subjectFilters.length > 0 ? (
+              <div
+                role="group"
+                aria-label="Filter announcements by subject"
+                className="no-scrollbar flex max-w-full flex-nowrap items-center gap-1.5 overflow-x-auto sm:flex-wrap"
+              >
+                {subjectFilters.map((subject) => {
+                  const pressed = subjectFilter === subject.subjectId;
+                  return (
+                    <button
+                      key={subject.subjectId}
+                      type="button"
+                      aria-pressed={pressed}
+                      onClick={() =>
+                        setSubjectFilter((current) =>
+                          current === subject.subjectId ? null : subject.subjectId,
+                        )
+                      }
+                      className={cx(
+                        "inline-flex h-8.5 flex-none items-center gap-1.5 rounded-pill border px-3 text-hint font-bold whitespace-nowrap transition-colors duration-fast active:scale-96",
+                        pressed
+                          ? `border-transparent text-on-sub ${subjectBg(subject.colorIndex)}`
+                          : "border-line bg-surface text-muted hover:border-ink hover:text-ink",
+                      )}
                     >
-                      {group.label}
-                    </h2>
-                    <span className="font-mono text-mono-xs text-muted tabular-nums">
-                      {group.items.length}
-                    </span>
-                  </div>
+                      {!pressed ? <SubjectDot colorIndex={subject.colorIndex} className="size-2" /> : null}
+                      <span>{subject.subjectShort}</span>
+                      <span className="font-mono text-mono-2xs tabular-nums opacity-65">
+                        {subject.count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
 
-                  <ul className="grid">
-                    {group.items.map((item, idx) => (
-                      <AnnouncementRow
-                        key={item.id}
-                        item={item}
-                        now={nowDate}
-                        index={startIndex + idx}
-                        isFresh={freshIds.has(item.id)}
-                        onDeleteRequest={(target) => {
-                          setDeleteError(null);
-                          setDeleteTarget(target);
-                        }}
-                      />
-                    ))}
-                  </ul>
-                </section>
-              ))}
-            </div>
-          )}
-        </div>
+        {items.length === 0 ? (
+          <EmptyState
+            title="Nothing posted yet."
+            body="Your first announcement goes straight to your students' bell."
+            action={
+              subjects.length > 0 ? (
+                <Button
+                  variant="lime"
+                  onClick={() => setMobileSheetRequested(true)}
+                  className="xl:hidden"
+                >
+                  <PlusIcon className="size-4" />
+                  <span>New announcement</span>
+                </Button>
+              ) : undefined
+            }
+          />
+        ) : groups.length === 0 ? (
+          <EmptyState
+            title="No announcements match"
+            body="Try another filter or show everything you've posted."
+            action={
+              hasFiltersActive ? (
+                <Button variant="ghost" onClick={resetFilters}>
+                  Show all
+                </Button>
+              ) : undefined
+            }
+          />
+        ) : (
+          <div className="grid gap-7">
+            {groupEntries.map(({ group, startIndex }) => (
+              <section key={group.id} aria-labelledby={`announcements-group-${group.id}`} className="grid">
+                <div className="flex items-baseline justify-between gap-3 border-b border-line pb-2">
+                  <h2
+                    id={`announcements-group-${group.id}`}
+                    className="font-mono text-label tracking-label text-muted uppercase"
+                  >
+                    {group.label}
+                  </h2>
+                  <span className="font-mono text-mono-xs text-muted tabular-nums">
+                    {group.items.length}
+                  </span>
+                </div>
 
-        <aside
-          aria-label="Compose announcement"
-          className="hidden lg:sticky lg:top-6 lg:block lg:border-l lg:border-line lg:pl-10"
-        >
-          <AnnouncementComposer {...composerSharedProps} titleInputRef={desktopTitleRef} />
-        </aside>
+                <ul className="grid">
+                  {group.items.map((item, idx) => (
+                    <AnnouncementRow
+                      key={item.id}
+                      item={item}
+                      now={nowDate}
+                      index={startIndex + idx}
+                      isFresh={freshIds.has(item.id)}
+                      onDeleteRequest={(target) => {
+                        setDeleteError(null);
+                        setDeleteTarget(target);
+                      }}
+                    />
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        )}
       </div>
 
       <AnnouncementComposerSheet

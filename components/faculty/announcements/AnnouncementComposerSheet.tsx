@@ -16,8 +16,8 @@ function prefersReducedMotion(): boolean {
 }
 
 /**
- * Mobile-only bottom sheet hosting `AnnouncementComposer` when the teacher taps "New"
- * or lands on `/faculty/announcements?new=1` on a phone.
+ * Bottom sheet hosting `AnnouncementComposer` below `xl` when the teacher taps "New"
+ * or lands on `/faculty/announcements?new=1`.
  */
 export function AnnouncementComposerSheet({
   open,
@@ -60,7 +60,7 @@ export function AnnouncementComposerSheet({
   if (!open) return null;
 
   return (
-    <div ref={rootRef} className="lg:hidden">
+    <div ref={rootRef} className="xl:hidden">
       <div
         aria-hidden="true"
         onClick={requestClose}

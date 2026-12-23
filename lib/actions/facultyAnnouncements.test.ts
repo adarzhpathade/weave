@@ -428,6 +428,71 @@ describe("facultyAnnouncements actions", () => {
       expect(mockInsert).not.toHaveBeenCalled();
     });
 
+    it("keeps the uploaded file and returns FILE_CHECK_FAILED when ranged GET fails or throws", async () => {
+      for (const secondCall of [
+        () => Promise.resolve(new Response(null, { status: 503 })),
+        () => Promise.reject(new Error("socket hang up")),
+      ]) {
+        const fetchMock = vi
+          .fn()
+          .mockResolvedValueOnce(
+            new Response(null, { status: 200, headers: { "content-length": "4096" } }),
+          )
+          .mockImplementationOnce(secondCall);
+        vi.stubGlobal("fetch", fetchMock);
+        mockGetSessionFaculty.mockResolvedValueOnce(FACULTY);
+
+        const res = await createAnnouncement({
+          subjectId: SUBJECT_CN,
+          divisionIds: [DIV_CSIT_1],
+          kind: "material",
+          title: "Unit 3 slides",
+          body: "See attached.",
+          fileKey: VALID_FILE_KEY,
+        });
+
+        expect(res).toEqual({
+          ok: false,
+          error: {
+            code: "FILE_CHECK_FAILED",
+            message: "Couldn't check the file right now. Please try again.",
+          },
+        });
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+        expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({ method: "HEAD" });
+        expect(fetchMock.mock.calls[1]?.[1]).toMatchObject({
+          method: "GET",
+          headers: { Range: "bytes=0-4" },
+        });
+        expect(mockInsert).not.toHaveBeenCalled();
+      }
+    });
+
+    it("keeps the uploaded file and returns FILE_CHECK_FAILED when HEAD fails", async () => {
+      const fetchMock = vi.fn().mockResolvedValueOnce(new Response(null, { status: 500 }));
+      vi.stubGlobal("fetch", fetchMock);
+      mockGetSessionFaculty.mockResolvedValueOnce(FACULTY);
+
+      const res = await createAnnouncement({
+        subjectId: SUBJECT_CN,
+        divisionIds: [DIV_CSIT_1],
+        kind: "material",
+        title: "Unit 3 slides",
+        body: "See attached.",
+        fileKey: VALID_FILE_KEY,
+      });
+
+      expect(res).toEqual({
+        ok: false,
+        error: {
+          code: "FILE_CHECK_FAILED",
+          message: "Couldn't check the file right now. Please try again.",
+        },
+      });
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(mockInsert).not.toHaveBeenCalled();
+    });
+
     it("verifies a real PDF and shares fileKey across all division rows", async () => {
       const fetchMock = vi
         .fn()

@@ -16,7 +16,7 @@ import {
   KIND_OPTIONS,
   TITLE_MAX,
   TITLE_PLACEHOLDER,
-  formatPostButtonLabel,
+  getComposerSubmitLabel,
   type ComposerKind,
   type SubjectGroup,
 } from "./helpers";
@@ -49,9 +49,56 @@ export type AnnouncementComposerProps = {
   onSubmit: () => void;
   /** Extension slot between the message textarea and the preview/post button for a later file attachment feature. */
   attachmentSlot?: ReactNode;
+  /** Optional HTML form id so an external `sideFooter` submit button can submit this form. */
+  formId?: string;
+  /** Omits the inline submit button/hint when `sideFooter` renders them outside the scroll area. */
+  hideSubmit?: boolean;
   /** Hides the top section divider/heading when rendered inside the mobile bottom sheet. */
   embedded?: boolean;
 };
+
+export type AnnouncementComposerSubmitProps = {
+  formId?: string;
+  label: string;
+  busy: boolean;
+  submitError?: string | null;
+  hintClassName?: string;
+  className?: string;
+};
+
+/**
+ * Submit error banner, lime Post button and keyboard shortcut hint.
+ * Rendered inline inside the mobile sheet or pinned in `FacultyPage`'s `sideFooter` on `xl`.
+ */
+export function AnnouncementComposerSubmit({
+  formId,
+  label,
+  busy,
+  submitError,
+  hintClassName,
+  className,
+}: AnnouncementComposerSubmitProps) {
+  return (
+    <div className={cx("gap-2", className ?? "grid")}>
+      {submitError ? (
+        <p
+          role="alert"
+          className="flex items-center gap-2 text-hint font-semibold text-ink before:size-2 before:flex-none before:rounded-full before:bg-missing"
+        >
+          {submitError}
+        </p>
+      ) : null}
+
+      <Button type="submit" form={formId} variant="lime" size="wide" disabled={busy} aria-busy={busy}>
+        {busy ? <SpinnerIcon className="size-4 flex-none animate-spin" /> : null}
+        <span className="truncate">{label}</span>
+      </Button>
+      <p className={cx("text-center font-mono text-mono-xs text-muted", hintClassName)}>
+        Ctrl + Enter to post
+      </p>
+    </div>
+  );
+}
 
 /**
  * Sticky desktop / sheet mobile announcement composer with pastel subject chips,
@@ -76,6 +123,8 @@ export function AnnouncementComposer({
   onBodyChange,
   onSubmit,
   attachmentSlot,
+  formId,
+  hideSubmit = false,
   embedded = false,
 }: AnnouncementComposerProps) {
   const baseId = useId();
@@ -86,7 +135,7 @@ export function AnnouncementComposer({
 
   if (subjects.length === 0) {
     return (
-      <div className={cx(!embedded && "border-t border-line pt-4")}>
+      <div className={cx(!embedded && "border-t border-line pt-6")}>
         <EmptyState
           title="No classes assigned yet"
           body="You don't teach any classes yet. Ask the department to add you."
@@ -112,11 +161,7 @@ export function AnnouncementComposer({
     ...option,
     disabled: pending,
   }));
-  const selectedDivisionNames = selectedSubject.divisions
-    .filter((division) => divisionIds.includes(division.id))
-    .map((division) => division.name);
 
-  const buttonLabel = formatPostButtonLabel(selectedDivisionNames);
   const trimmedTitle = title.trim();
   const trimmedBody = body.trim();
   const previewMeta = [KIND_LABEL[kind], selectedSubject.subjectShort].filter(Boolean).join(" · ");
@@ -139,15 +184,16 @@ export function AnnouncementComposer({
   }
 
   const submitBusy = pending || uploading;
-  const submitLabel = pending ? "Posting…" : uploading ? "Uploading…" : buttonLabel;
+  const submitLabel = getComposerSubmitLabel(subjects, subjectId, divisionIds, pending, uploading);
 
   return (
     <form
+      id={formId}
       noValidate
       onSubmit={handleFormSubmit}
       onKeyDown={handleFormKeyDown}
       aria-label="New announcement"
-      className={cx("grid gap-4", !embedded && "border-t border-line pt-4")}
+      className={cx("grid gap-4", !embedded && "border-t border-line pt-6")}
     >
       {!embedded ? (
         <div className="flex items-baseline justify-between gap-2">
@@ -289,24 +335,14 @@ export function AnnouncementComposer({
         </div>
       </div>
 
-      {errors.submit ? (
-        <p
-          role="alert"
-          className="flex items-center gap-2 text-hint font-semibold text-ink before:size-2 before:flex-none before:rounded-full before:bg-missing"
-        >
-          {errors.submit}
-        </p>
+      {!hideSubmit ? (
+        <AnnouncementComposerSubmit
+          label={submitLabel}
+          busy={submitBusy}
+          submitError={errors.submit}
+          hintClassName="hidden lg:block"
+        />
       ) : null}
-
-      <div className="grid gap-2">
-        <Button type="submit" variant="lime" size="wide" disabled={submitBusy} aria-busy={submitBusy}>
-          {submitBusy ? <SpinnerIcon className="size-4 flex-none animate-spin" /> : null}
-          <span className="truncate">{submitLabel}</span>
-        </Button>
-        <p className="hidden text-center font-mono text-mono-xs text-muted lg:block">
-          Ctrl + Enter to post
-        </p>
-      </div>
     </form>
   );
 }
