@@ -8,7 +8,14 @@ import { canTeach, getSessionFaculty } from "@/lib/auth/faculty";
 import { db } from "@/lib/db";
 import { announcements } from "@/lib/db/schema";
 import { notifyAnnouncement } from "@/lib/push/announcements";
+import { deleteStoredObject, verifyStoredPdf } from "@/lib/storage/objects";
+import { isValidAnnouncementFileKey, MAX_PDF_BYTES } from "@/lib/storage/validation";
 import type { ActionResult } from "./types";
+
+const BAD_FILE_ERROR = {
+  code: "BAD_FILE",
+  message: "That file isn't a PDF we can use. Choose another one.",
+} as const;
 
 const uuidSchema = z.string().uuid("Invalid identifier.");
 
@@ -30,6 +37,7 @@ const createAnnouncementSchema = z.object({
     .string()
     .trim()
     .max(2000, "Message must be 2000 characters or fewer."),
+  fileKey: z.string().nullable().optional(),
 });
 
 export async function createAnnouncement(input: {
@@ -38,6 +46,7 @@ export async function createAnnouncement(input: {
   kind: "exam" | "class" | "material";
   title: string;
   body: string;
+  fileKey?: string | null;
 }): Promise<ActionResult<{ count: number }>> {
   const faculty = await getSessionFaculty();
   if (!faculty) {
@@ -59,6 +68,7 @@ export async function createAnnouncement(input: {
   }
 
   const { subjectId, divisionIds, kind, title, body } = parsed.data;
+  const fileKey = parsed.data.fileKey ?? null;
 
   for (const divisionId of divisionIds) {
     if (!canTeach(faculty, subjectId, divisionId)) {
@@ -66,6 +76,23 @@ export async function createAnnouncement(input: {
         ok: false,
         error: { code: "NOT_YOUR_CLASS", message: "You don't teach this class." },
       };
+    }
+  }
+
+  if (fileKey !== null) {
+    if (!isValidAnnouncementFileKey(fileKey, faculty.userId)) {
+      return { ok: false, error: { ...BAD_FILE_ERROR } };
+    }
+
+    const verification = await verifyStoredPdf(fileKey, MAX_PDF_BYTES);
+    if (!verification.ok) {
+      if (verification.shouldDelete) {
+        const deleted = await deleteStoredObject(fileKey);
+        if (!deleted) {
+          console.error("Failed to remove rejected announcement upload.");
+        }
+      }
+      return { ok: false, error: { ...BAD_FILE_ERROR } };
     }
   }
 
@@ -80,6 +107,7 @@ export async function createAnnouncement(input: {
           kind,
           title,
           body,
+          ...(fileKey !== null ? { fileKey } : {}),
         })),
       )
       .returning({ id: announcements.id });
@@ -140,7 +168,7 @@ export async function deleteAnnouncement(id: string): Promise<ActionResult<null>
     const [deleted] = await db
       .delete(announcements)
       .where(and(eq(announcements.id, parsed.data), eq(announcements.authorUserId, faculty.userId)))
-      .returning({ id: announcements.id });
+      .returning({ id: announcements.id, fileKey: announcements.fileKey });
 
     if (!deleted) {
       return {
@@ -151,6 +179,25 @@ export async function deleteAnnouncement(id: string): Promise<ActionResult<null>
 
     revalidatePath("/home");
     revalidatePath("/faculty", "layout");
+
+    if (deleted.fileKey && isValidAnnouncementFileKey(deleted.fileKey, faculty.userId)) {
+      try {
+        const [other] = await db
+          .select({ id: announcements.id })
+          .from(announcements)
+          .where(eq(announcements.fileKey, deleted.fileKey))
+          .limit(1);
+
+        if (!other) {
+          const removed = await deleteStoredObject(deleted.fileKey);
+          if (!removed) {
+            console.error("Failed to delete unused announcement file from storage.");
+          }
+        }
+      } catch (cleanupError) {
+        console.error("Failed to clean up deleted announcement file:", cleanupError);
+      }
+    }
 
     return { ok: true, data: null };
   } catch (error) {

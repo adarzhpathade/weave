@@ -1,5 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SessionFaculty } from "@/lib/auth/faculty";
+import { MAX_PDF_BYTES } from "@/lib/storage/validation";
 import { createAnnouncement, deleteAnnouncement } from "./facultyAnnouncements";
 
 vi.mock("server-only", () => ({}));
@@ -29,6 +30,13 @@ vi.mock("@/lib/push/announcements", () => ({
   notifyAnnouncement: (...args: unknown[]) => mockNotifyAnnouncement(...args),
 }));
 
+const mockPresignUrl = vi.fn(({ method, key }: { method: string; key: string }) => {
+  return `https://storage.test/${method.toLowerCase()}/${key}`;
+});
+vi.mock("@/lib/storage/presign", () => ({
+  presignUrl: (input: { method: string; key: string }) => mockPresignUrl(input),
+}));
+
 const mockInsertValues = vi.fn();
 const mockInsertReturning = vi.fn();
 const mockInsert = vi.fn(() => ({
@@ -51,14 +59,27 @@ const mockDelete = vi.fn(() => ({
   },
 }));
 
+const mockSelectLimit = vi.fn();
+const mockSelect = vi.fn(() => ({
+  from: () => ({
+    where: () => ({
+      limit: () => mockSelectLimit(),
+    }),
+  }),
+}));
+
 vi.mock("@/lib/db", () => ({
   db: {
     insert: () => mockInsert(),
     delete: () => mockDelete(),
+    select: () => mockSelect(),
   },
 }));
 
 const USER_ID = "11111111-1111-4111-8111-111111111111";
+const OTHER_USER_ID = "99999999-9999-4999-8999-999999999999";
+const FILE_UUID = "55555555-5555-4555-8555-555555555555";
+const VALID_FILE_KEY = `announcements/${USER_ID}/${FILE_UUID}/Unit-3-Slides.pdf`;
 const SUBJECT_CN = "22222222-2222-4222-8222-222222222222";
 const SUBJECT_OS = "22222222-2222-4222-8222-222222222223";
 const DIV_CSIT_1 = "33333333-3333-4333-8333-333333333331";
@@ -101,6 +122,10 @@ describe("facultyAnnouncements actions", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     scheduledAfterCallbacks.length = 0;
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   describe("createAnnouncement", () => {
@@ -275,6 +300,176 @@ describe("facultyAnnouncements actions", () => {
       expect(errorSpy).toHaveBeenCalled();
       errorSpy.mockRestore();
     });
+
+    it("refuses a fileKey with another teacher's prefix without calling storage", async () => {
+      const fetchMock = vi.fn();
+      vi.stubGlobal("fetch", fetchMock);
+      mockGetSessionFaculty.mockResolvedValueOnce(FACULTY);
+
+      const res = await createAnnouncement({
+        subjectId: SUBJECT_CN,
+        divisionIds: [DIV_CSIT_1],
+        kind: "material",
+        title: "Unit 3 slides",
+        body: "Review before class.",
+        fileKey: `announcements/${OTHER_USER_ID}/${FILE_UUID}/Unit-3-Slides.pdf`,
+      });
+
+      expect(res).toEqual({
+        ok: false,
+        error: {
+          code: "BAD_FILE",
+          message: "That file isn't a PDF we can use. Choose another one.",
+        },
+      });
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(mockInsert).not.toHaveBeenCalled();
+    });
+
+    it("refuses a fileKey with .. traversal or non-.pdf suffix", async () => {
+      const fetchMock = vi.fn();
+      vi.stubGlobal("fetch", fetchMock);
+      mockGetSessionFaculty.mockResolvedValue(FACULTY);
+
+      for (const badKey of [
+        `announcements/${USER_ID}/../${OTHER_USER_ID}/slides.pdf`,
+        `announcements/${USER_ID}/${FILE_UUID}/slides..pdf`,
+        `announcements/${USER_ID}/${FILE_UUID}/slides.txt`,
+      ]) {
+        const res = await createAnnouncement({
+          subjectId: SUBJECT_CN,
+          divisionIds: [DIV_CSIT_1],
+          kind: "material",
+          title: "Unit 3 slides",
+          body: "",
+          fileKey: badKey,
+        });
+        expect(res).toEqual({
+          ok: false,
+          error: {
+            code: "BAD_FILE",
+            message: "That file isn't a PDF we can use. Choose another one.",
+          },
+        });
+      }
+
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(mockInsert).not.toHaveBeenCalled();
+    });
+
+    it("deletes and refuses a fake PDF whose first 5 bytes are not %PDF-", async () => {
+      const fetchMock = vi
+        .fn()
+        .mockResolvedValueOnce(
+          new Response(null, { status: 200, headers: { "content-length": "1024" } }),
+        )
+        .mockResolvedValueOnce(new Response("<html>fake</html>", { status: 206 }))
+        .mockResolvedValueOnce(new Response(null, { status: 204 }));
+      vi.stubGlobal("fetch", fetchMock);
+      mockGetSessionFaculty.mockResolvedValueOnce(FACULTY);
+
+      const res = await createAnnouncement({
+        subjectId: SUBJECT_CN,
+        divisionIds: [DIV_CSIT_1],
+        kind: "material",
+        title: "Unit 3 slides",
+        body: "See attached.",
+        fileKey: VALID_FILE_KEY,
+      });
+
+      expect(res).toEqual({
+        ok: false,
+        error: {
+          code: "BAD_FILE",
+          message: "That file isn't a PDF we can use. Choose another one.",
+        },
+      });
+      expect(fetchMock).toHaveBeenCalledTimes(3);
+      expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({ method: "HEAD" });
+      expect(fetchMock.mock.calls[1]?.[1]).toMatchObject({
+        method: "GET",
+        headers: { Range: "bytes=0-4" },
+      });
+      expect(fetchMock.mock.calls[2]?.[1]).toMatchObject({ method: "DELETE" });
+      expect(mockInsert).not.toHaveBeenCalled();
+    });
+
+    it("deletes and refuses an uploaded object exceeding 20 MB", async () => {
+      const fetchMock = vi
+        .fn()
+        .mockResolvedValueOnce(
+          new Response(null, {
+            status: 200,
+            headers: { "content-length": String(MAX_PDF_BYTES + 1) },
+          }),
+        )
+        .mockResolvedValueOnce(new Response(null, { status: 204 }));
+      vi.stubGlobal("fetch", fetchMock);
+      mockGetSessionFaculty.mockResolvedValueOnce(FACULTY);
+
+      const res = await createAnnouncement({
+        subjectId: SUBJECT_CN,
+        divisionIds: [DIV_CSIT_1],
+        kind: "material",
+        title: "Too large PDF",
+        body: "",
+        fileKey: VALID_FILE_KEY,
+      });
+
+      expect(res).toEqual({
+        ok: false,
+        error: {
+          code: "BAD_FILE",
+          message: "That file isn't a PDF we can use. Choose another one.",
+        },
+      });
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect(fetchMock.mock.calls[1]?.[1]).toMatchObject({ method: "DELETE" });
+      expect(mockInsert).not.toHaveBeenCalled();
+    });
+
+    it("verifies a real PDF and shares fileKey across all division rows", async () => {
+      const fetchMock = vi
+        .fn()
+        .mockResolvedValueOnce(
+          new Response(null, { status: 200, headers: { "content-length": "4096" } }),
+        )
+        .mockResolvedValueOnce(new Response("%PDF-", { status: 206 }));
+      vi.stubGlobal("fetch", fetchMock);
+      mockGetSessionFaculty.mockResolvedValueOnce(FACULTY);
+      mockInsertReturning.mockResolvedValueOnce([{ id: ANN_1 }, { id: ANN_2 }]);
+
+      const res = await createAnnouncement({
+        subjectId: SUBJECT_CN,
+        divisionIds: [DIV_CSIT_1, DIV_CSIT_2],
+        kind: "material",
+        title: "Unit 3 slides",
+        body: "Read before Monday.",
+        fileKey: VALID_FILE_KEY,
+      });
+
+      expect(res).toEqual({ ok: true, data: { count: 2 } });
+      expect(mockInsertValues).toHaveBeenCalledWith([
+        {
+          authorUserId: USER_ID,
+          divisionId: DIV_CSIT_1,
+          subjectId: SUBJECT_CN,
+          kind: "material",
+          title: "Unit 3 slides",
+          body: "Read before Monday.",
+          fileKey: VALID_FILE_KEY,
+        },
+        {
+          authorUserId: USER_ID,
+          divisionId: DIV_CSIT_2,
+          subjectId: SUBJECT_CN,
+          kind: "material",
+          title: "Unit 3 slides",
+          body: "Read before Monday.",
+          fileKey: VALID_FILE_KEY,
+        },
+      ]);
+    });
   });
 
   describe("deleteAnnouncement", () => {
@@ -307,7 +502,7 @@ describe("facultyAnnouncements actions", () => {
 
     it("deletes own announcement and revalidates paths", async () => {
       mockGetSessionFaculty.mockResolvedValueOnce(FACULTY);
-      mockDeleteReturning.mockResolvedValueOnce([{ id: ANN_1 }]);
+      mockDeleteReturning.mockResolvedValueOnce([{ id: ANN_1, fileKey: null }]);
 
       const res = await deleteAnnouncement(ANN_1);
 
@@ -315,6 +510,58 @@ describe("facultyAnnouncements actions", () => {
       expect(mockDelete).toHaveBeenCalledTimes(1);
       expect(mockRevalidatePath).toHaveBeenCalledWith("/home");
       expect(mockRevalidatePath).toHaveBeenCalledWith("/faculty", "layout");
+    });
+
+    it("deletes the stored object when no other row references the teacher's fileKey", async () => {
+      const fetchMock = vi.fn().mockResolvedValueOnce(new Response(null, { status: 204 }));
+      vi.stubGlobal("fetch", fetchMock);
+      mockGetSessionFaculty.mockResolvedValueOnce(FACULTY);
+      mockDeleteReturning.mockResolvedValueOnce([{ id: ANN_1, fileKey: VALID_FILE_KEY }]);
+      mockSelectLimit.mockResolvedValueOnce([]);
+
+      const res = await deleteAnnouncement(ANN_1);
+
+      expect(res).toEqual({ ok: true, data: null });
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({ method: "DELETE" });
+    });
+
+    it("keeps the stored object when another division row still uses the same fileKey", async () => {
+      const fetchMock = vi.fn();
+      vi.stubGlobal("fetch", fetchMock);
+      mockGetSessionFaculty.mockResolvedValueOnce(FACULTY);
+      mockDeleteReturning.mockResolvedValueOnce([{ id: ANN_1, fileKey: VALID_FILE_KEY }]);
+      mockSelectLimit.mockResolvedValueOnce([{ id: ANN_2 }]);
+
+      const res = await deleteAnnouncement(ANN_1);
+
+      expect(res).toEqual({ ok: true, data: null });
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it("does not delete demo or non-owned keys and hides storage cleanup errors", async () => {
+      const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+      const fetchMock = vi.fn().mockResolvedValueOnce(new Response(null, { status: 500 }));
+      vi.stubGlobal("fetch", fetchMock);
+
+      // Demo key does not match teacher's pattern -> skipped
+      mockGetSessionFaculty.mockResolvedValueOnce(FACULTY);
+      mockDeleteReturning.mockResolvedValueOnce([
+        { id: ANN_1, fileKey: "materials/csit-502/unit-4-virtual-memory-sheet.pdf" },
+      ]);
+      const demoRes = await deleteAnnouncement(ANN_1);
+      expect(demoRes).toEqual({ ok: true, data: null });
+      expect(fetchMock).not.toHaveBeenCalled();
+
+      // Own key where DELETE fails -> logged, still returns ok
+      mockGetSessionFaculty.mockResolvedValueOnce(FACULTY);
+      mockDeleteReturning.mockResolvedValueOnce([{ id: ANN_2, fileKey: VALID_FILE_KEY }]);
+      mockSelectLimit.mockResolvedValueOnce([]);
+      const ownRes = await deleteAnnouncement(ANN_2);
+      expect(ownRes).toEqual({ ok: true, data: null });
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(errorSpy).toHaveBeenCalled();
+      errorSpy.mockRestore();
     });
   });
 });

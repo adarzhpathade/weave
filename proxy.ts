@@ -88,6 +88,16 @@ export function proxy(request: NextRequest) {
   const isFaculty = hasValidFacultyCookie(request);
   const isStudent = hasValidStudentCookie(request);
 
+  if (pathname.startsWith("/api/files/")) {
+    if (isStudent || isFaculty) {
+      return NextResponse.next();
+    }
+    return new NextResponse(null, {
+      status: 401,
+      headers: { "Cache-Control": "private, no-store" },
+    });
+  }
+
   if (pathname === "/login" || pathname.startsWith("/login/")) {
     // Layouts redirect to /login?expired=1 when a signed cookie no longer resolves in the DB.
     // Show the login page and clear both cookies instead of bouncing back in a loop.

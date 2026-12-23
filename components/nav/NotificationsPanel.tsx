@@ -1,6 +1,7 @@
 "use client";
 
 import type { CSSProperties, Ref } from "react";
+import { ArrowIcon } from "@/components/ui/icons";
 import type { NotificationItem } from "@/lib/db/queries";
 import { formatRelativeShort, toDate } from "./time";
 
@@ -174,6 +175,17 @@ function AnnouncementBody({ item, unread }: { item: Extract<NotificationItem, { 
       <b className={`block text-lead font-extrabold tracking-row ${unread ? "dot-before" : ""}`}>{item.title}</b>
       {item.body ? <p className="line-clamp-2 text-meta opacity-60">{item.body}</p> : null}
       <span className="text-meta opacity-60">{meta}</span>
+      {item.fileKey ? (
+        <a
+          href={`/api/files/${item.id}`}
+          target="_blank"
+          rel="noopener"
+          className="mt-1.5 inline-flex h-7 items-center gap-1.5 justify-self-start rounded-pill border border-night-line px-3 text-hint font-bold text-on-night transition-colors duration-fast hover:border-on-night focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime"
+        >
+          <span>Open PDF</span>
+          <ArrowIcon className="size-3.5 flex-none -rotate-45" />
+        </a>
+      ) : null}
     </div>
   );
 }

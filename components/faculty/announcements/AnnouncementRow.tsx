@@ -6,6 +6,7 @@ import { step } from "@/components/faculty/format";
 import type { FacultyAnnouncement } from "@/components/faculty/types";
 import { ClassTag } from "@/components/faculty/ui/ClassTag";
 import { formatRelativeShort, toDate } from "@/components/nav/time";
+import { ArrowIcon } from "@/components/ui/icons";
 import { KIND_LABEL, readPercent } from "./helpers";
 import { PaperclipIcon } from "./icons";
 
@@ -107,10 +108,16 @@ export function AnnouncementRow({ item, now, index, isFresh, onDeleteRequest }: 
             ) : null}
 
             {item.fileName ? (
-              <div className="mt-0.5 inline-flex max-w-full items-center gap-1.5 justify-self-start rounded-pill border border-line bg-app px-2.5 py-1 font-mono text-mono text-ink">
+              <a
+                href={`/api/files/${item.id}`}
+                target="_blank"
+                rel="noopener"
+                className="mt-0.5 inline-flex max-w-full items-center gap-1.5 justify-self-start rounded-pill border border-line bg-app px-2.5 py-1 font-mono text-mono text-ink transition-colors duration-fast hover:border-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              >
                 <PaperclipIcon className="size-3.5 flex-none text-muted" />
                 <span className="truncate">{item.fileName}</span>
-              </div>
+                <ArrowIcon className="size-3 flex-none -rotate-45 text-muted" />
+              </a>
             ) : null}
           </div>
         </div>
