@@ -5,10 +5,8 @@ import { EmptyState } from "@/components/faculty/ui/EmptyState";
 import { FacultyPage } from "@/components/faculty/ui/FacultyPage";
 import { formatToday, greetingWord, toDate } from "@/components/nav/time";
 import { PlusIcon } from "@/components/ui/icons";
-import { ClassTiles } from "./ClassTiles";
-import { LastAnnouncement } from "./LastAnnouncement";
 import { TodayHero } from "./TodayHero";
-import { UpcomingList } from "./UpcomingList";
+import { TodayWorkspace } from "./TodayWorkspace";
 
 export type FacultyTodayScreenProps = {
   facultyName: string;
@@ -23,24 +21,17 @@ function semesterLabel(data: FacultyTodayData): string {
 }
 
 /**
- * Faculty Today dashboard (`/faculty`): full-width main content (compact header with
- * quick-create actions, greeting, dark marking hero, "Due this week" list) paired with
- * `ClassTiles` and `LastAnnouncement` in the `FacultyPage` sidebar.
+ * Faculty Today dashboard (`/faculty`): full-width layout with header + quick-create links,
+ * greeting, dark marking hero, "Your classes" tiles, and a 2/3 + 1/3 row of
+ * "Due this week" and "Last announcement" whose rows open side panels from the right.
  */
 export function FacultyTodayScreen({ facultyName, data }: FacultyTodayScreenProps) {
   const nowDate = toDate(data.now);
   const displayName = greetingName(facultyName) || facultyName;
   const hasClasses = data.classes.length > 0;
 
-  const sideContent = hasClasses ? (
-    <div className="grid min-w-0 gap-6">
-      <ClassTiles classes={data.classes} />
-      <LastAnnouncement announcement={data.lastAnnouncement} now={data.now} />
-    </div>
-  ) : undefined;
-
-  return (
-    <FacultyPage side={sideContent} sideLabel="Classes and announcements">
+  const headerAndGreeting = (
+    <>
       <header
         style={step(0)}
         className="stagger flex animate-fade-up flex-wrap items-center justify-between gap-3"
@@ -68,36 +59,45 @@ export function FacultyTodayScreen({ facultyName, data }: FacultyTodayScreenProp
         ) : null}
       </header>
 
-      <div className="grid min-w-0 gap-6">
-        <h1
-          style={step(1)}
-          className="stagger animate-fade-up font-display text-greet font-extrabold tracking-display break-words text-ink"
-        >
-          <span className="text-muted">{greetingWord(nowDate)},</span>
-          <br />
-          <span>{displayName}</span>
-        </h1>
+      <h1
+        style={step(1)}
+        className="stagger animate-fade-up font-display text-greet font-extrabold tracking-display break-words text-ink"
+      >
+        <span className="text-muted">{greetingWord(nowDate)},</span>
+        <br />
+        <span>{displayName}</span>
+      </h1>
+    </>
+  );
 
-        {!hasClasses ? (
-          <div style={step(2)} className="stagger animate-fade-up">
-            <EmptyState
-              title="No classes assigned yet"
-              body="You don't teach any classes yet. Ask the department to add you."
-            />
-          </div>
-        ) : (
-          <>
-            <TodayHero
-              toMark={data.toMark}
-              assignmentsToMark={data.assignmentsToMark}
-              nextDue={data.upcoming[0] ?? null}
-              now={data.now}
-            />
+  if (!hasClasses) {
+    return (
+      <FacultyPage>
+        {headerAndGreeting}
+        <div style={step(2)} className="stagger animate-fade-up">
+          <EmptyState
+            title="No classes assigned yet"
+            body="You don't teach any classes yet. Ask the department to add you."
+          />
+        </div>
+      </FacultyPage>
+    );
+  }
 
-            <UpcomingList items={data.upcoming} />
-          </>
-        )}
-      </div>
-    </FacultyPage>
+  return (
+    <TodayWorkspace
+      now={data.now}
+      classes={data.classes}
+      upcoming={data.upcoming}
+      lastAnnouncement={data.lastAnnouncement}
+    >
+      {headerAndGreeting}
+      <TodayHero
+        toMark={data.toMark}
+        assignmentsToMark={data.assignmentsToMark}
+        nextDue={data.upcoming[0] ?? null}
+        now={data.now}
+      />
+    </TodayWorkspace>
   );
 }
