@@ -4,14 +4,19 @@ import Link from "next/link";
 import { useState, type CSSProperties, type ReactNode, type Ref } from "react";
 import { useFormStatus } from "react-dom";
 import { ArrowIcon } from "@/components/ui/icons";
-import { MENU, type MenuItem, type MenuSub, type SectionId } from "./sections";
+import { MENU, type MenuPanelItem, type MenuSub } from "./sections";
 import type { ShellStudent } from "./types";
 
 type MenuPanelProps = {
   id: string;
   open: boolean;
-  here: SectionId | null;
-  student: ShellStudent;
+  here: string | null;
+  /** Student data used when `items` is omitted (defaults to the student menu). */
+  student?: ShellStudent;
+  /** Custom menu list; defaults to the student menu when omitted. */
+  items?: readonly MenuPanelItem[];
+  /** Optional map of item id → right-hand meta text (overrides `item.meta`). */
+  meta?: Readonly<Record<string, string>>;
   panelRef: Ref<HTMLDivElement>;
   onNavigate: () => void;
   signOutAction: () => Promise<void>;
@@ -21,9 +26,29 @@ function step(n: number): CSSProperties {
   return { "--n": n } as CSSProperties;
 }
 
+function defaultItems(student?: ShellStudent): MenuPanelItem[] {
+  return MENU.map((item) => ({
+    id: item.id,
+    word: item.word,
+    meta: student ? item.meta(student) : "",
+    href: item.href,
+    subs: item.subs,
+  }));
+}
+
 // Expanding rectangle docked above NavPill, preserving the original numbered rows + accordion sub-rows.
-export function MenuPanel({ id, open, here, student, panelRef, onNavigate, signOutAction }: MenuPanelProps) {
-  const [expanded, setExpanded] = useState<SectionId | null>(null);
+export function MenuPanel({
+  id,
+  open,
+  here,
+  student,
+  items,
+  meta,
+  panelRef,
+  onNavigate,
+  signOutAction,
+}: MenuPanelProps) {
+  const [expanded, setExpanded] = useState<string | null>(null);
   const [wasOpen, setWasOpen] = useState(open);
 
   // Each time the menu opens it starts collapsed (reset while still hidden).
@@ -31,6 +56,8 @@ export function MenuPanel({ id, open, here, student, panelRef, onNavigate, signO
     setWasOpen(open);
     if (open) setExpanded(null);
   }
+
+  const resolvedItems = items ?? defaultItems(student);
 
   return (
     <div
@@ -46,16 +73,16 @@ export function MenuPanel({ id, open, here, student, panelRef, onNavigate, signO
       <div className="min-h-0 overflow-hidden">
         <div className="max-h-menu-body overflow-y-auto overscroll-contain border-b border-line px-4.5 pt-4 pb-3 text-ink">
           <ul className="grid">
-            {MENU.map((item, index) => (
+            {resolvedItems.map((item, index) => (
               <MenuRow
                 key={item.id}
                 item={item}
+                metaText={meta?.[item.id] ?? item.meta ?? ""}
                 index={index}
                 open={open}
                 here={here === item.id}
                 expanded={expanded === item.id}
                 dimmed={expanded !== null && expanded !== item.id}
-                student={student}
                 onToggle={() => setExpanded((cur) => (cur === item.id ? null : item.id))}
                 onNavigate={onNavigate}
                 signOutAction={signOutAction}
@@ -69,19 +96,19 @@ export function MenuPanel({ id, open, here, student, panelRef, onNavigate, signO
 }
 
 type MenuRowProps = {
-  item: MenuItem;
+  item: MenuPanelItem;
+  metaText: string;
   index: number;
   open: boolean;
   here: boolean;
   expanded: boolean;
   dimmed: boolean;
-  student: ShellStudent;
   onToggle: () => void;
   onNavigate: () => void;
   signOutAction: () => Promise<void>;
 };
 
-function MenuRow({ item, index, open, here, expanded, dimmed, student, onToggle, onNavigate, signOutAction }: MenuRowProps) {
+function MenuRow({ item, metaText, index, open, here, expanded, dimmed, onToggle, onNavigate, signOutAction }: MenuRowProps) {
   const subId = `menu-sub-${item.id}`;
   const headClass = `grid w-full grid-cols-menu-head items-center gap-2 py-1.75 text-left transition-opacity duration-base ${
     dimmed ? "opacity-35" : ""
@@ -90,7 +117,7 @@ function MenuRow({ item, index, open, here, expanded, dimmed, student, onToggle,
     <>
       <span className="font-mono text-mono opacity-50">{`0${index + 1}`}</span>
       <span className={`font-display text-menu font-black tracking-display ${here ? "dot-after" : ""}`}>{item.word}</span>
-      <span className="text-right font-mono text-mono opacity-60">{item.meta(student)}</span>
+      <span className="text-right font-mono text-mono opacity-60">{metaText}</span>
     </>
   );
 
