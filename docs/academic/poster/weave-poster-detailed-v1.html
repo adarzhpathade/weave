@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Weave: detailed poster</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+  :root {
+    --ink: #0B0B0C; --cream: #F4F4F1; --white: #FFFFFF; --violet: #6D6AF4; --lime: #62E04E; --soft: #C9C9C4; --line: #D8D8D3; --night2: #1C1C20;
+    --lilac: #D7C6F7; --citron: #E9F49A; --peri: #C8CDF7; --peach: #F8CBAA; --mint: #BDE9D3;
+    --mono: "JetBrains Mono", Consolas, monospace;
+  }
+  @page { size: 841mm 594mm; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { width: 841mm; height: 594mm; overflow: hidden; font-family: Urbanist, "Segoe UI", sans-serif; color: var(--ink); background: var(--cream); font-size: 30pt; line-height: 1.25; }
+  .poster { width: 841mm; height: 594mm; display: grid; grid-template-columns: 200mm 215mm 215mm 211mm; }
+  .col { display: flex; flex-direction: column; justify-content: space-between; padding: 20mm 16mm 20mm; position: relative; overflow: hidden; }
+  h2 { font-size: 54pt; font-weight: 900; letter-spacing: -0.025em; line-height: 1; margin-bottom: 6mm; }
+  h2 small { font-size: 34pt; font-weight: 700; opacity: 0.55; letter-spacing: 0; margin-left: 2mm; }
+  b { font-weight: 800; }
+  code { font-family: var(--mono); font-size: 0.92em; font-weight: 700; }
+
+  /* ---------- hero ---------- */
+  .hero { background: var(--violet); color: var(--white); padding-left: 18mm; padding-right: 18mm; }
+  .hero::after { content: ""; position: absolute; right: -80mm; bottom: -80mm; width: 190mm; height: 190mm; border-radius: 50%; background: rgba(255,255,255,0.09); }
+  .hero > * { position: relative; z-index: 1; }
+  .school .chip { display: inline-block; background: var(--white); border-radius: 5mm; padding: 2.5mm 5mm; }
+  .school img { height: 15mm; display: block; }
+  .school p { font-size: 28pt; font-weight: 700; line-height: 1.2; margin-top: 4mm; }
+  .word { font-size: 152pt; font-weight: 900; letter-spacing: -0.05em; line-height: 0.82; margin-left: -3mm; }
+  .tag { font-size: 50pt; font-weight: 800; line-height: 1.06; letter-spacing: -0.02em; margin-top: 8mm; }
+  .tag em { font-style: normal; color: var(--lime); white-space: nowrap; }
+  .team .t { font-size: 42pt; font-weight: 900; }
+  .team .n { font-size: 32pt; font-weight: 600; line-height: 1.25; margin-top: 1mm; }
+  .team .staff { font-size: 28pt; font-weight: 600; line-height: 1.25; margin-top: 3mm; opacity: 0.7; }
+  .team .staff b { font-weight: 900; opacity: 1; }
+  .qrs { display: grid; gap: 6mm; }
+  .qrrow { display: grid; grid-template-columns: 38mm 1fr; gap: 6mm; align-items: center; }
+  .qr { width: 38mm; height: 38mm; background: var(--white); border-radius: 4mm; padding: 2.4mm; }
+  .qr svg { width: 100%; height: 100%; display: block; }
+  .qrrow b { display: block; font-size: 36pt; line-height: 1.05; }
+  .qrrow span { display: block; font-family: var(--mono); font-size: 26pt; font-weight: 700; line-height: 1.2; margin-top: 1.5mm; }
+
+  /* ---------- light columns ---------- */
+  .light { background: var(--cream); }
+  .light + .light { background: var(--white); }
+  ul.plain { list-style: none; display: grid; gap: 5mm; }
+  ul.plain li { padding-left: 9mm; position: relative; }
+  ul.plain li::before { content: ""; position: absolute; left: 0; top: 3.2mm; width: 4mm; height: 4mm; border-radius: 50%; background: var(--violet); }
+  .feat { display: grid; gap: 4.5mm; }
+  .feat div { display: grid; grid-template-columns: 10mm 1fr; gap: 0 4mm; align-items: start; }
+  .feat i { width: 10mm; height: 10mm; border-radius: 3mm; margin-top: 1.4mm; }
+  .feat b { font-size: 36pt; display: block; line-height: 1.1; }
+  .feat span { display: block; font-size: 30pt; line-height: 1.2; color: #3A3A3E; }
+  .rows { display: grid; }
+  .rows div { display: grid; grid-template-columns: 52mm 1fr; gap: 4mm; padding: 2.4mm 0; border-bottom: 0.4mm solid var(--line); }
+  .rows b { font-size: 32pt; }
+  .why { margin-top: 5mm; }
+  .bands { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; margin-top: 5mm; }
+  .bands div { border-radius: 3mm; padding: 2.5mm 4mm; line-height: 1.1; border: 0.4mm solid var(--ink); }
+  .bands b { display: block; font-size: 34pt; }
+  .bands span { font-size: 30pt; }
+
+  .phones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+  .phones figure { text-align: center; }
+  .phone { background: var(--ink); border-radius: 6mm; padding: 1.4mm; }
+  .phone img { width: 100%; display: block; border-radius: 4.8mm; }
+  .phones figcaption { font-size: 28pt; font-weight: 800; margin-top: 2mm; }
+
+  .arch { display: grid; gap: 2mm; }
+  .box { border-radius: 4mm; padding: 3mm 5mm; }
+  .box b { font-size: 34pt; display: block; line-height: 1.1; }
+  .box span { font-size: 30pt; line-height: 1.15; display: block; }
+  .b1 { background: var(--cream); border: 0.5mm solid var(--ink); }
+  .b2 { background: var(--ink); color: var(--white); }
+  .b2 span { color: var(--soft); }
+  .b3 { background: var(--lilac); }
+  .arrow { text-align: center; font-size: 30pt; font-weight: 800; line-height: 1; color: #3A3A3E; }
+  .steps { display: grid; gap: 3mm; counter-reset: s; }
+  .steps div { display: grid; grid-template-columns: 11mm 1fr; gap: 4mm; align-items: start; line-height: 1.18; }
+  .steps div::before { counter-increment: s; content: counter(s); width: 11mm; height: 11mm; border-radius: 50%; background: var(--lime); font-weight: 900; font-size: 28pt; display: grid; place-items: center; line-height: 1; margin-top: 0.5mm; }
+
+  /* ---------- dark column ---------- */
+  .dark { background: var(--ink); color: var(--white); }
+  .tables { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+  .tables div { border-radius: 3mm; padding: 2.5mm 4mm; font-family: var(--mono); font-size: 28pt; font-weight: 700; color: var(--ink); line-height: 1.15; }
+  .t-a { background: var(--peri); } .t-b { background: var(--mint); } .t-c { background: var(--lilac); } .t-d { background: var(--citron); } .t-e { background: var(--lime); } .t-f { background: var(--peach); }
+  .cap { font-size: 30pt; color: var(--soft); line-height: 1.22; margin-top: 4mm; }
+  .stack div { display: grid; grid-template-columns: 32mm 1fr; gap: 4mm; padding: 2.4mm 0; border-bottom: 0.4mm solid #2C2C30; line-height: 1.15; }
+  .stack b { color: var(--lime); font-size: 30pt; }
+  .stack span { font-size: 30pt; }
+  .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm 3mm; }
+  .nums b { display: block; font-size: 56pt; font-weight: 900; letter-spacing: -0.03em; line-height: 1; color: var(--lime); }
+  .nums span { display: block; font-size: 30pt; color: var(--soft); line-height: 1.1; margin-top: 0.5mm; }
+  .cap2 { font-size: 28pt; line-height: 1.2; color: #3A3A3E; margin-top: 5mm; }
+  .state { display: grid; gap: 2.5mm; margin-top: 6mm; font-size: 30pt; line-height: 1.2; }
+  .state div { padding-left: 11mm; position: relative; }
+  .state div::before { position: absolute; left: 0; top: 0; font-weight: 900; color: var(--lime); }
+  .ok::before { content: "\2713"; }
+  .wip::before { content: "\25D0"; color: var(--peach) !important; }
+</style>
+</head>
+<body>
+<div class="poster">
+
+  <!-- 1 hero -->
+  <section class="col hero">
+    <div class="school">
+      <div class="chip"><img src="acropolis-logo.png" alt="Acropolis Institute of Technology and Research"></div>
+      <p>Dept. of CSIT<br>Minor Project 2026&ndash;27</p>
+    </div>
+    <div>
+      <div class="word">Weave</div>
+      <div class="tag">Your syllabus, notes and deadlines. <em>One app.</em></div>
+    </div>
+    <div class="team">
+      <div class="t">Team DevZ</div>
+      <div class="n">Adarsh Pathade<br>Aashi Sajjan<br>Aashi Bindal<br>Farhin Khan</div>
+      <div class="staff"><b>Guide</b> Prof. Shweta Gupta<br><b>Coordinators</b> Prof. Chanchal Bansal<br>Prof. Nidhi Nigam</div>
+    </div>
+    <div class="qrs">
+      <div class="qrrow"><div class="qr" data-qr="https://weave-sigma-sepia.vercel.app"></div><div><b>Try it</b><span>weave-sigma-<br>sepia.vercel.app</span><span style="margin-top:3mm">Demo login:<br>demo.student<br>@weave.test</span></div></div>
+      <div class="qrrow"><div class="qr" data-qr="https://github.com/adarzhpathade/weave"></div><div><b>Source</b><span>github.com/<br>adarzhpathade/weave</span></div></div>
+    </div>
+  </section>
+
+  <!-- 2 problem, features, progress -->
+  <section class="col light">
+    <div>
+      <h2>Problem</h2>
+      <ul class="plain">
+        <li><b>Deadlines</b> are announced in class, with no reminders.</li>
+        <li><b>Notes</b> are not linked to the syllabus, so gaps stay hidden until the exam.</li>
+        <li><b>Material</b> is scattered across WhatsApp, Drive and email.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>What Weave does</h2>
+      <div class="feat">
+        <div><i style="background:var(--peri)"></i><p><b>Syllabus tree</b><span>Semester, subject, unit, topic. Defined once for the department.</span></p></div>
+        <div><i style="background:var(--citron)"></i><p><b>Linked notes</b><span>Private notes that link to topics and to other notes.</span></p></div>
+        <div><i style="background:var(--lime)"></i><p><b>Coverage</b><span>Each topic with a note counts toward your progress.</span></p></div>
+        <div><i style="background:var(--lilac)"></i><p><b>Deadlines</b><span>Live countdown, status and a phone reminder.</span></p></div>
+      </div>
+    </div>
+    <div>
+      <h2>Progress model</h2>
+      <div class="rows">
+        <div><b>Topic</b><span>has a linked note</span></div>
+        <div><b>Unit</b><span>covered &divide; all topics</span></div>
+        <div><b>Subject</b><span>average of units</span></div>
+        <div><b>Semester</b><span>average of subjects</span></div>
+      </div>
+      <div class="bands">
+        <div style="background:var(--white)"><b>0%</b><span>Not started</span></div>
+        <div style="background:var(--peach)"><b>1&ndash;39%</b><span>Low</span></div>
+        <div style="background:var(--citron)"><b>40&ndash;75%</b><span>In progress</span></div>
+        <div style="background:var(--lime)"><b>Over 75%</b><span>Mastered</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 screens, architecture, reminders -->
+  <section class="col light">
+    <div>
+      <h2>Interface <small>mobile first</small></h2>
+      <div class="phones">
+        <figure><div class="phone"><img src="../../../public/deck/img/home.png" alt="Home"></div><figcaption>Home</figcaption></figure>
+        <figure><div class="phone"><img src="../../../public/deck/img/subjects.png" alt="Subjects"></div><figcaption>Subjects</figcaption></figure>
+        <figure><div class="phone"><img src="../../../public/deck/img/notes.png" alt="Notes"></div><figcaption>Notes</figcaption></figure>
+      </div>
+    </div>
+    <div>
+      <h2>How it works</h2>
+      <div class="arch">
+        <div class="box b1"><b>Student phone</b><span>Installed app that also works offline</span></div>
+        <div class="arrow">&darr; HTTPS &uarr;</div>
+        <div class="box b2"><b>Next.js on Vercel</b><span>Checks sign-in, validates every save</span></div>
+        <div class="arrow">&darr; SQL &uarr;</div>
+        <div class="box b3"><b>Neon Postgres</b><span>Syllabus, notes, assignments, sign-in</span></div>
+      </div>
+    </div>
+    <div>
+      <h2>Deadline reminders</h2>
+      <div class="steps">
+        <div>A job finds work due in 2 days or today</div>
+        <div>A log skips reminders already sent</div>
+        <div>The server signs and sends the push</div>
+        <div>The phone shows it, even when the app is closed</div>
+      </div>
+      <p class="cap2">Asked only after a tap. On iPhone it works once the app is added to the Home Screen.</p>
+    </div>
+  </section>
+
+  <!-- 4 data, stack, status -->
+  <section class="col dark">
+    <div>
+      <h2>Data model <small>19 tables</small></h2>
+      <div class="tables">
+        <div class="t-a">subjects</div><div class="t-a">units</div>
+        <div class="t-a">topics</div><div class="t-c">students</div>
+        <div class="t-d">notes</div><div class="t-e">note_links</div>
+        <div class="t-f">assignments</div><div class="t-b">program_subjects</div>
+      </div>
+      <p class="cap">A subject is defined once. <code>program_subjects</code> places it in each program's semester.</p>
+    </div>
+    <div>
+      <h2>Built with</h2>
+      <div class="stack">
+        <div><b>App</b><span>Next.js 16, React 19, TypeScript</span></div>
+        <div><b>UI</b><span>Tailwind CSS 4</span></div>
+        <div><b>Data</b><span>Neon Postgres, Drizzle, Zod</span></div>
+        <div><b>Auth</b><span>Neon Auth, email code</span></div>
+        <div><b>PWA</b><span>Service worker, Web Push</span></div>
+        <div><b>Host</b><span>Vercel</span></div>
+      </div>
+    </div>
+    <div>
+      <h2>Where it stands <small>Semester 5</small></h2>
+      <div class="nums">
+        <div><b>8</b><span>subjects</span></div>
+        <div><b>40</b><span>units</span></div>
+        <div><b>203</b><span>topics</span></div>
+        <div><b>270</b><span>sample students</span></div>
+        <div><b>19</b><span>tables</span></div>
+        <div><b>70</b><span>tests pass</span></div>
+      </div>
+      <div class="state">
+        <div class="ok">Sign-in, syllabus, notes, assignments, graph</div>
+        <div class="ok">Installable app, push, reminder job</div>
+        <div class="wip">Reminder schedule and faculty tools</div>
+      </div>
+    </div>
+  </section>
+
+</div>
+<script>
+  document.querySelectorAll('[data-qr]').forEach(function (el) {
+    var qr = qrcode(0, 'M');
+    qr.addData(el.getAttribute('data-qr'));
+    qr.make();
+    var n = qr.getModuleCount(), d = '';
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (qr.isDark(r, c)) d += 'M' + c + ',' + r + 'h1v1h-1z';
+    el.innerHTML = '<svg viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges"><path d="' + d + '" fill="#0B0B0C"/></svg>';
+  });
+</script>
+</body>
+</html>

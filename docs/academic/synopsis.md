@@ -3,7 +3,7 @@
 > Draft. Adapt headings to the college's synopsis format when it is provided.
 
 **Project type:** Minor project · **Branch:** Computer Science & Engineering
-**Team:** _(names, roll numbers)_ · **Guide:** _(name)_ · **Session:** 2026–27
+**Team:** _(names, roll numbers)_ · **Guide:** Prof. Shweta Gupta · **Coordinators:** Prof. Chanchal Bansal, Prof. Nidhi Nigam · **Session:** 2026–27
 
 ## 1. Introduction
 College students receive course material through many channels, learn about assignments verbally in class,

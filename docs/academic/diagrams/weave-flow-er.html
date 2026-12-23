@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weave: workflow and ER diagram</title>
+<meta name="claude:search" content="A one-page explainer for the Weave student app. It shows the student workflow from sign-in to notes, progress and deadline reminders, how a request travels through the server to the database, an entity relationship diagram in Chen notation with entities, relationships, attributes and cardinality, plus a tables diagram and every column. Light grey and white with lime and periwinkle accents, like a project report figure sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root,:root[data-theme]{color-scheme:light;
+  --bg:#ECECE8;--app:#F4F4F1;--surface:#FFFFFF;--ink:#0B0B0C;--muted:#6E6E73;--line:#D8D8D3;
+  --night:#0B0B0C;--on-night:#F4F4F1;--lime:#62E04E;--accent:#6D6AF4;--missing:#FF4F3A;--late:#FFB21E;
+  --s1:#D7C6F7;--s2:#E9F49A;--s3:#A58CF2;--s4:#C8CDF7;--s5:#BDE9D3;--s6:#F8CBAA;--on-sub:#0B0B0C}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Urbanist,system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:24px}
+main{max-width:none;margin:0;padding:0 32px 64px}
+header{background:var(--surface);color:var(--ink);border-bottom:1px solid var(--line)}
+header .in{max-width:none;margin:0;padding:44px 32px 36px;display:grid;gap:18px}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
+header p{margin:0;max-width:62ch;color:var(--muted);font-size:17px}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav a{color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-weight:600;font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--lime);color:#0B0B0C;border-color:var(--lime);outline:none}
+section{padding-top:48px}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0 0 8px;font-weight:800;letter-spacing:-.01em}
+.lead{margin:0 0 20px;color:var(--muted);max-width:70ch}
+figure{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:20px}
+figure .scroll{overflow-x:auto}
+svg{display:block;width:100%;height:auto;min-width:760px;color:var(--ink);font-family:Urbanist,system-ui,sans-serif}
+.hint{display:none;font-size:13px;color:var(--muted);margin:0 0 8px}@media(max-width:800px){.hint{display:block}}
+figcaption{margin-top:14px;color:var(--muted);font-size:15px;max-width:80ch}
+.keys{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px;padding:0;list-style:none}
+.keys li{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}
+.keys i{width:18px;height:18px;border-radius:6px;display:inline-block;border:1px solid rgba(11,11,12,.15)}
+.formula{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.formula div{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:16px 18px}
+.formula b{display:block;font-size:17px;margin-bottom:4px}
+.formula span{color:var(--muted);font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.card h3{margin:0;padding:12px 16px;font:600 15px/1.3 "JetBrains Mono",monospace;color:var(--on-sub)}
+.card ul{list-style:none;margin:0;padding:10px 16px 14px;font:13px/1.5 "JetBrains Mono",monospace}
+.card li{display:flex;gap:8px;justify-content:space-between;padding:3px 0;border-bottom:1px dashed var(--line)}
+.card li:last-child{border-bottom:0}
+.card em{font-style:normal;color:var(--muted);text-align:right}
+.tag{font-weight:600;border-radius:6px;padding:0 5px;margin-right:6px;font-size:11px}
+.pk{background:var(--lime);color:#0B0B0C}.fk{background:var(--accent);color:#fff}
+.note{color:var(--muted);font-size:15px;margin:0 0 16px}
+svg.big{min-width:1100px}svg.full{min-width:1500px}
+.legend{padding:14px 20px}.legend svg{min-width:0}
+h3.sub{font-size:21px;margin:28px 0 12px;font-weight:700}
+footer{max-width:none;margin:0;padding:0 32px 40px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>How Weave works</h1>
+  <p>Weave connects the syllabus, a student's notes and their deadlines. This page shows the student workflow, what happens behind each screen, and the database (ER diagram).</p>
+  <nav><a href="#workflow">Student workflow</a><a href="#system">Behind the screens</a><a href="#er">ER diagram</a><a href="#schema">Tables diagram</a><a href="#tables">All tables</a></nav>
+</div></header>
+
+<main>
+<section id="workflow">
+  <h2>Student workflow</h2>
+  <p class="lead">From opening the app to seeing progress and getting a deadline reminder.</p>
+  <figure><p class="hint">Scroll sideways to see the whole diagram.</p><div class="scroll"><svg id="wf" viewBox="0 0 1200 600" role="img" aria-label="Student workflow: sign in with a college email that must be on the student list, then from Home use Subjects, Notes, Assignments and the rest. Writing a note linked to a topic marks it covered, which updates progress shown on Home. Assignments show a countdown and send push reminders."></svg></div>
+  <figcaption>Only emails on the department's student list can sign in. A topic counts as covered once a note is linked to it. Assignments are submitted on paper; the app only shows the deadline and the status the teacher marks.</figcaption></figure>
+</section>
+
+<section id="system">
+  <h2>Behind the screens</h2>
+  <p class="lead">Reading a screen and saving a change take two different paths to the database.</p>
+  <figure><p class="hint">Scroll sideways to see the whole diagram.</p><div class="scroll"><svg id="sys" viewBox="0 0 1200 480" role="img" aria-label="System flow: the phone signs in through Neon Auth, opens pages that read through lib/db/queries, saves changes through server actions that check login, role and input, and a daily cron sends push reminders back to the phone. Everything is stored in Neon Postgres."></svg></div>
+  <figcaption>Hosted on Vercel (Next.js). Every query is limited to the signed-in student. The service worker keeps the last-seen Home, notes and assignments readable offline.</figcaption></figure>
+  <div class="formula">
+    <div><b>Topic covered</b><span>At least 1 note is linked to the topic.</span></div>
+    <div><b>Unit %</b><span>Covered topics ÷ total topics in the unit.</span></div>
+    <div><b>Subject % and semester %</b><span>Average of its units, then average of its subjects.</span></div>
+    <div><b>Status</b><span>Not started 0% · Low 1–39% · In progress 40–75% · Mastered above 75%.</span></div>
+  </div>
+</section>
+
+<section id="er">
+  <h2>ER diagram</h2>
+  <p class="lead">12 entities and 23 relationships in Chen notation: first the whole diagram, then the same diagram in three larger parts. In the parts, an entity in a dashed box is described in full in another part.</p>
+  <figure class="legend"><svg id="lg" viewBox="0 0 1200 120" role="img" aria-label="Notation key: rectangle is an entity, dashed rectangle is an entity drawn in another part, diamond is a relationship, oval is an attribute, underlined is the key attribute, dashed oval is a derived attribute, an oval with smaller ovals is a composite attribute, a double line means every row must take part, and 1, N, M give the cardinality."></svg></figure>
+  <h3 class="sub">Simple ER diagram (to draw in your notebook)</h3>
+  <figure><p class="hint">Scroll sideways to see the whole diagram.</p><div class="scroll"><svg class="big" id="ersimple" viewBox="0 0 1340 880" role="img" aria-label="Simple ER diagram: Program has Divisions and studies Subjects; Division has Students; Subject has Units and Assignments; Unit has Topics; Student writes Notes, is marked for Assignments; Notes are linked to Topics."></svg></div>
+  <figcaption>8 entities, 9 relationships and only the main attributes. Draw rectangles for entities, diamonds for relationships, ovals for attributes, underline the key, and write 1, N or M on each line.</figcaption></figure>
+  <h3 class="sub">Full ER diagram</h3>
+  <figure><p class="hint">Scroll sideways to see the whole diagram.</p><div class="scroll"><svg class="full" id="erall" viewBox="0 0 2650 2260" role="img" aria-label="Full ER diagram of Weave: 12 entities, 23 relationships and all attributes in one picture."></svg></div>
+  <figcaption>All 12 entities, 23 relationships and every attribute in one picture. The three parts below show the same diagram larger.</figcaption></figure>
+  <h3 class="sub">Part 1: college and syllabus</h3>
+  <figure><p class="hint">Scroll sideways to see the whole diagram.</p><div class="scroll"><svg class="big" id="er1" viewBox="0 0 1400 1030" role="img" aria-label="ER part 1: a Department has Programs and offers Subjects; a Program has Divisions and plans Subjects into semesters; a Subject has Units and a Unit has Topics."></svg></div>
+  <figcaption>"Plans" is many-to-many: one subject can sit in a different semester for CSIT and for CY, so semester, order and kind belong to the relationship, not to the subject.</figcaption></figure>
+  <h3 class="sub">Part 2: students, users and notes</h3>
+  <figure><p class="hint">Scroll sideways to see the whole diagram.</p><div class="scroll"><svg class="big" id="er2" viewBox="0 0 1450 1060" role="img" aria-label="ER part 2: a Division enrols Students; a Student logs in as one User; Students choose elective Subjects; a User writes Notes and has Push subscriptions; Notes link to Topics and to other Notes."></svg></div>
+  <figcaption>A student row exists before the first sign-in (from the department list), so its link to a User is partial. Notes belong to one user only and are never shown to anyone else.</figcaption></figure>
+  <h3 class="sub">Part 3: assignments and notifications</h3>
+  <figure><p class="hint">Scroll sideways to see the whole diagram.</p><div class="scroll"><svg class="big" id="er3" viewBox="0 0 1450 1180" role="img" aria-label="ER part 3: a Subject has Assignments, optionally for a Unit; a User creates them; an Assignment is given to Divisions; each Student is marked for it and gets reminders; Users post and read Announcements for a Division and a Subject."></svg></div>
+  <figcaption>"Marked" holds the teacher's status for each student (submitted, late or not submitted). "Reminded" records which push was sent so a reminder is never sent twice.</figcaption></figure>
+</section>
+
+<section id="schema">
+  <h2>How the tables connect</h2>
+  <p class="lead">The same design as 19 tables in Neon Postgres. Many-to-many relationships become their own table (for example "marked" becomes assignment_marks). <b>N</b> rows on one side belong to <b>1</b> row on the other.</p>
+  <ul class="keys" id="keys"></ul>
+  <figure><p class="hint">Scroll sideways to see the whole diagram.</p><div class="scroll"><svg id="erd" viewBox="0 0 1220 830" role="img" aria-label="Entity relationship diagram of the 19 Weave tables grouped into college, people, syllabus, notes, assignments and notifications."></svg></div>
+  <figcaption>Not drawn, to keep it readable: assignments.created_by, assignment_marks.marked_by and announcements.author_user_id also point to users (who made or marked it), and note_links.target_note_id points to a second note.</figcaption></figure>
+</section>
+
+<section id="tables">
+  <h2>All tables</h2>
+  <p class="note">Every table also has <b>id</b> (UUID primary key), <b>created_at</b> and <b>updated_at</b>. <span class="tag pk">PK</span>primary key <span class="tag fk">FK</span>points to another table.</p>
+  <div class="cards" id="cards"></div>
+</section>
+</main>
+<footer>Weave · Team DevZ · CSIT department. Drawn from the Drizzle schema in lib/db/schema.<br>Guide: Prof. Shweta Gupta · Coordinators: Prof. Chanchal Bansal, Prof. Nidhi Nigam</footer>
+
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const G={college:['College','var(--s4)'],people:['People','var(--s1)'],syllabus:['Syllabus','var(--s5)'],notes:['Notes','var(--s2)'],work:['Assignments','var(--s6)'],notify:['Notifications','var(--s3)']};
+
+/* shared drawing: nodes are boxes (or a diamond), edges are clipped to the box edges */
+function draw(svg,nodes,edges,opt){
+  const byId=Object.fromEntries(nodes.map(n=>[n.id,n]));
+  const clip=(n,tx,ty)=>{const dx=tx-n.x,dy=ty-n.y;if(!dx&&!dy)return[n.x,n.y];
+    const hw=n.w/2,hh=n.h/2;let t=Math.min(dx?hw/Math.abs(dx):1e9,dy?hh/Math.abs(dy):1e9);
+    if(n.shape==='diamond')t=1/(Math.abs(dx)/hw+Math.abs(dy)/hh);
+    return[n.x+dx*t,n.y+dy*t]};
+  let out=`<defs><marker id="${svg.id}-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>`;
+  let labels='';
+  for(const e of edges){
+    const a=byId[e.from],b=byId[e.to],via=e.via||[];
+    const first=via[0]||[b.x,b.y],last=via[via.length-1]||[a.x,a.y];
+    const pts=[clip(a,first[0],first[1]),...via,clip(b,last[0],last[1])];
+    out+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="currentColor" stroke-width="1.5" opacity="${opt.er?.55:.8}" ${e.dash?'stroke-dasharray="5 5"':''} ${opt.er?'':`marker-end="url(#${svg.id}-a)"`}/>`;
+    if(e.label){let best=0,bi=0;for(let i=0;i<pts.length-1;i++){const d=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);if(d>best){best=d;bi=i}}
+      const mx=(pts[bi][0]+pts[bi+1][0])/2,my=(pts[bi][1]+pts[bi+1][1])/2,w=e.label.length*6.6+14;
+      labels+=`<rect x="${mx-w/2}" y="${my-11}" width="${w}" height="22" rx="11" fill="var(--surface)" stroke="var(--line)"/><text x="${mx}" y="${my+4}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--muted)">${esc(e.label)}</text>`}
+    if(opt.er){const end=(p,q,t)=>{const dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy)||1;return[p[0]+dx/L*16-dy/L*9,p[1]+dy/L*16+dx/L*9+4]};
+      const c=end(pts[0],pts[1]),p=end(pts[pts.length-1],pts[pts.length-2]);
+      labels+=`<text x="${c[0]}" y="${c[1]}" text-anchor="middle" font-size="12" font-weight="800">${e.one?'1':'N'}</text><text x="${p[0]}" y="${p[1]}" text-anchor="middle" font-size="12" font-weight="800">1</text>`}
+  }
+  for(const n of nodes){
+    const x=n.x-n.w/2,y=n.y-n.h/2,fill=n.fill||'var(--app)',ink=n.ink||'currentColor';
+    out+=n.shape==='diamond'
+      ?`<polygon points="${n.x},${y} ${n.x+n.w/2},${n.y} ${n.x},${y+n.h} ${x},${n.y}" fill="${fill}" stroke="var(--line)" stroke-width="1.5"/>`
+      :`<rect x="${x}" y="${y}" width="${n.w}" height="${n.h}" rx="${n.r??14}" fill="${fill}" stroke="${n.stroke||'var(--line)'}" stroke-width="1.5"/>`;
+    const ty=n.sub?n.y-3:n.y+5;
+    out+=`<text x="${n.x}" y="${ty}" text-anchor="middle" font-size="${n.fs||15}" font-weight="700" fill="${ink}" ${opt.er?'font-family="JetBrains Mono,monospace"':''}>${esc(n.t)}</text>`;
+    if(n.sub)out+=`<text x="${n.x}" y="${n.y+15}" text-anchor="middle" font-size="12.5" fill="${ink}" opacity=".72">${esc(n.sub)}</text>`;
+  }
+  svg.innerHTML=out+labels;
+}
+
+/* 1. student workflow */
+const B=(id,x,y,t,sub,o={})=>({id,x,y,t,sub,w:200,h:56,...o});
+const dark={fill:'var(--night)',ink:'var(--on-night)',stroke:'var(--night)'};
+draw(document.getElementById('wf'),[
+  B('open',115,60,'Open Weave','installed PWA',{...dark,r:28}),
+  B('email',345,60,'Enter college email'),
+  B('check',575,60,'On student list?',null,{shape:'diamond',w:180,h:84,fs:14}),
+  B('deny',575,185,'Not allowed','only listed students',{fill:'var(--missing)',ink:'#0B0B0C',stroke:'var(--missing)'}),
+  B('code',805,60,'Enter code from email','Neon Auth'),
+  B('home',1060,60,'Home','today · due soon · progress',{fill:'var(--lime)',ink:'#0B0B0C',stroke:'var(--lime)'}),
+  B('subj',160,310,'Subjects','unit → topic',{fill:'var(--s5)',ink:'#0B0B0C'}),
+  B('notes',440,310,'Notes','editor · links · search',{fill:'var(--s2)',ink:'#0B0B0C'}),
+  B('asg',720,310,'Assignments','list · calendar',{fill:'var(--s6)',ink:'#0B0B0C'}),
+  B('more',1000,310,'Graph · Bell · Profile','tree view · alerts · settings',{fill:'var(--s4)',ink:'#0B0B0C'}),
+  B('topic',160,425,'Open a topic'),
+  B('write',440,425,'Write a note','link [[topic]] · auto-save'),
+  B('count',720,425,'Live countdown','status from teacher'),
+  B('push',1000,425,'Push reminder','2 days before · same day'),
+  B('covered',300,540,'Topic covered'),
+  B('prog',640,540,'Progress %','unit → subject → semester',{fill:'var(--accent)',ink:'#fff',stroke:'var(--accent)'}),
+],[
+  {from:'open',to:'email'},{from:'email',to:'check'},
+  {from:'check',to:'code',label:'yes'},{from:'check',to:'deny',label:'no'},{from:'code',to:'home'},
+  {from:'home',to:'subj',via:[[1060,240],[160,240]],label:'menu pill'},
+  {from:'home',to:'notes',via:[[1060,240],[440,240]]},
+  {from:'home',to:'asg',via:[[1060,240],[720,240]]},
+  {from:'home',to:'more',via:[[1060,240],[1000,240]]},
+  {from:'subj',to:'topic'},{from:'notes',to:'write'},{from:'topic',to:'write',label:'add note'},
+  {from:'asg',to:'count'},{from:'count',to:'push',label:'Remind me'},
+  {from:'write',to:'covered',label:'linked'},{from:'covered',to:'prog'},
+  {from:'prog',to:'home',via:[[1170,540],[1170,60]],label:'on Home',dash:true},
+],{});
+
+/* 2. behind the screens */
+const S=(id,x,y,t,sub,o={})=>({id,x,y,t,sub,w:220,h:62,...o});
+draw(document.getElementById('sys'),[
+  S('phone',120,235,"Student's phone",'PWA · offline cache',{...dark,w:190,h:380,r:30}),
+  S('auth',470,60,'Neon Auth','email code sign-in'),
+  S('pages',470,175,'Pages','Server Components'),
+  S('actions',470,290,'Server actions','login + role check · Zod'),
+  S('cron',470,405,'Daily cron','/api/cron/push-reminders'),
+  S('q',790,175,'lib/db/queries','reads for this student'),
+  S('lib',790,290,'lib/ logic','progress · note links'),
+  S('wp',790,405,'web-push','VAPID keys'),
+  S('db',1080,235,'Neon Postgres','19 tables · Drizzle ORM',{fill:'var(--accent)',ink:'#fff',stroke:'var(--accent)',w:190,h:380,r:30}),
+],[
+  {from:'phone',to:'auth',via:[[300,60]],label:'sign in'},
+  {from:'auth',to:'db',via:[[1080,60]],label:'is email on student list?'},
+  {from:'phone',to:'pages',via:[[300,175]],label:'open screen'},
+  {from:'pages',to:'q'},{from:'q',to:'db',label:'read'},
+  {from:'phone',to:'actions',via:[[300,290]],label:'save note'},
+  {from:'actions',to:'lib'},{from:'lib',to:'db',label:'write'},
+  {from:'cron',to:'wp',label:'due soon'},
+  {from:'wp',to:'phone',via:[[790,462],[120,462]],label:'notification'},
+],{});
+
+/* 3. ER diagram */
+const T={
+departments:{g:'college',x:600,y:40,c:[['code','text'],['name','text']]},
+programs:{g:'college',x:330,y:130,c:[['department_id','FK'],['code','CSIT / CY'],['name','text']]},
+divisions:{g:'college',x:110,y:240,c:[['program_id','FK'],['name','CSIT-1…'],['admission_year','int'],['current_semester','3–8']]},
+users:{g:'people',x:110,y:620,c:[['email','unique'],['name','text'],['role','student/faculty/admin'],['image_url','text']]},
+students:{g:'people',x:110,y:420,c:[['user_id','FK'],['division_id','FK'],['email','unique'],['full_name','text'],['enrollment_no','unique'],['phone','text'],['status','active/inactive'],['notify_*','3 booleans']]},
+student_electives:{g:'people',x:600,y:130,c:[['student_id','FK'],['program_id','FK'],['subject_id','FK'],['elective_group','text']]},
+subjects:{g:'syllabus',x:870,y:130,c:[['department_id','FK'],['code','text'],['name','text'],['short_name','text'],['color_token','text']]},
+program_subjects:{g:'syllabus',x:600,y:220,c:[['program_id','FK'],['subject_id','FK'],['semester','3–8'],['order','int'],['kind','core/elective'],['elective_group','text']]},
+units:{g:'syllabus',x:1090,y:240,c:[['subject_id','FK'],['title','text'],['order','int']]},
+topics:{g:'syllabus',x:1090,y:400,c:[['unit_id','FK'],['title','text'],['order','int']]},
+notes:{g:'notes',x:400,y:620,c:[['owner_id','FK'],['title','text'],['content_md','markdown'],['search_vector','tsvector'],['word_count','int']]},
+note_links:{g:'notes',x:700,y:620,c:[['note_id','FK'],['topic_id','FK'],['target_note_id','FK']]},
+assignments:{g:'work',x:860,y:330,c:[['subject_id','FK'],['unit_id','FK'],['created_by','FK'],['title','text'],['description','text'],['due_at','timestamp'],['max_marks','int']]},
+assignment_divisions:{g:'work',x:560,y:330,c:[['assignment_id','FK'],['division_id','FK']]},
+assignment_marks:{g:'work',x:860,y:450,c:[['assignment_id','FK'],['student_id','FK'],['marked_by','FK'],['status','submitted/late/not'],['marks','int'],['remark','text'],['marked_at','timestamp']]},
+announcements:{g:'notify',x:760,y:740,c:[['author_user_id','FK'],['division_id','FK'],['subject_id','FK'],['kind','exam/material/…'],['title','text'],['body','text'],['file_key','text']]},
+announcement_reads:{g:'notify',x:400,y:740,c:[['user_id','FK'],['announcement_id','FK'],['read_at','timestamp']]},
+push_subscriptions:{g:'notify',x:110,y:740,c:[['user_id','FK'],['endpoint','unique'],['p256dh','text'],['auth','text'],['user_agent','text'],['last_success_at','timestamp']]},
+push_log:{g:'notify',x:560,y:520,c:[['assignment_id','FK'],['student_id','FK'],['kind','due_2d/due_today/…'],['sent_at','timestamp']]},
+};
+const R=[['programs','departments'],['subjects','departments'],['divisions','programs'],
+['student_electives','programs'],['student_electives','subjects'],['student_electives','students'],
+['program_subjects','programs'],['program_subjects','subjects'],['units','subjects'],['topics','units'],
+['students','divisions'],['students','users',{one:true}],
+['assignments','subjects'],['assignments','units'],['assignment_divisions','assignments'],['assignment_divisions','divisions'],
+['assignment_marks','assignments'],['assignment_marks','students'],['push_log','assignments'],['push_log','students'],
+['notes','users'],['note_links','notes'],['note_links','topics'],['push_subscriptions','users'],
+['announcement_reads','users'],['announcement_reads','announcements'],
+['announcements','subjects',{via:[[1205,740],[1205,130]]}],
+['announcements','divisions',{via:[[760,812],[12,812],[12,240]]}]];
+draw(document.getElementById('erd'),
+  Object.entries(T).map(([id,t])=>({id,x:t.x,y:t.y,t:id,w:186,h:40,r:10,fs:13,fill:G[t.g][1],ink:'#0B0B0C',stroke:'rgba(11,11,12,.25)'})),
+  R.map(([from,to,o])=>({from,to,...(o||{})})),{er:true});
+
+/* 4. Chen ER diagrams: entity = rectangle, relationship = diamond, attribute = oval */
+const tw=(s,f)=>s.length*f*0.56;
+function chen(svg,d){
+  const E={};let lines='',shapes='',labels='';
+  for(const e of d.ents){e.w=Math.max(150,tw(e.t,15)+40);e.h=46;E[e.id]=e}
+  for(const r of d.rels){r.w=Math.max(124,tw(r.t,13)+56);r.h=64;E[r.id]=r}
+  const rectPt=(n,tx,ty)=>{const dx=tx-n.x,dy=ty-n.y,t=Math.min(dx?n.w/2/Math.abs(dx):1e9,dy?n.h/2/Math.abs(dy):1e9);return[n.x+dx*t,n.y+dy*t]};
+  const line=(x1,y1,x2,y2,total,dash)=>total
+    ?`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-width="5"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--surface)" stroke-width="1.6"/>`
+    :`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-width="1.4" ${dash?'stroke-dasharray="4 4"':''}/>`;
+  /* relationship lines with cardinality next to the entity */
+  for(const [eid,rid,card,total,ax=0,ay=0] of d.links){
+    const e=E[eid],r=E[rid],sx=e.x+ax,sy=e.y+ay;
+    lines+=line(sx,sy,r.x,r.y,total);
+    const [px,py]=ax||ay?[sx+(ax?Math.sign(ax)*0:0),sy+(ay?0:0)]:rectPt(e,r.x,r.y);
+    const dx=r.x-sx,dy=r.y-sy,L=Math.hypot(dx,dy);
+    let cx=px+dx/L*(ax||ay?30:24)-dy/L*12,cy=py+dy/L*(ax||ay?30:24)+dx/L*12;
+    labels+=`<text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="15" font-weight="800" stroke="var(--surface)" stroke-width="5" paint-order="stroke">${card}</text>`;
+  }
+  /* attributes */
+  for(const [own,name,x,y,kind,parent] of d.attrs){
+    const o=parent?{x:parent[0],y:parent[1]}:E[own];
+    lines+=line(o.x,o.y,x,y,false);
+    const rx=Math.max(34,tw(name,12.5)/2+16);
+    shapes+=`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="17" fill="var(--app)" stroke="currentColor" stroke-width="1.2" ${kind==='derived'?'stroke-dasharray="4 3"':''}/>`;
+    shapes+=`<text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="12.5" ${kind==='key'?'text-decoration="underline" font-weight="700"':''}>${esc(name)}</text>`;
+  }
+  for(const r of d.rels)shapes+=`<polygon points="${r.x},${r.y-r.h/2} ${r.x+r.w/2},${r.y} ${r.x},${r.y+r.h/2} ${r.x-r.w/2},${r.y}" fill="var(--surface)" stroke="currentColor" stroke-width="1.5"/><text x="${r.x}" y="${r.y+4.5}" text-anchor="middle" font-size="13" font-weight="700">${esc(r.t)}</text>`;
+  for(const e of d.ents){const ref=e.ref;
+    shapes+=`<rect x="${e.x-e.w/2}" y="${e.y-e.h/2}" width="${e.w}" height="${e.h}" rx="6" fill="${ref?'var(--app)':G[e.g][1]}" stroke="currentColor" stroke-width="${ref?1.2:1.6}" ${ref?'stroke-dasharray="6 4"':''}/><text x="${e.x}" y="${e.y+5}" text-anchor="middle" font-size="15" font-weight="800" fill="${ref?'var(--muted)':'#0B0B0C'}">${esc(e.t)}</text>`}
+  svg.innerHTML=lines+shapes+labels;
+}
+
+/* notation key */
+{
+  const s=document.getElementById('lg');let o='';
+  const items=[
+    [70,`<rect x="10" y="22" width="120" height="40" rx="6" fill="var(--s5)" stroke="currentColor" stroke-width="1.6"/>`,'Entity'],
+    [210,`<rect x="150" y="22" width="120" height="40" rx="6" fill="var(--app)" stroke="currentColor" stroke-dasharray="6 4"/>`,'Entity (other part)'],
+    [350,`<polygon points="350,14 410,42 350,70 290,42" fill="var(--surface)" stroke="currentColor" stroke-width="1.5"/>`,'Relationship'],
+    [480,`<ellipse cx="480" cy="42" rx="50" ry="17" fill="var(--app)" stroke="currentColor"/>`,'Attribute'],
+    [600,`<ellipse cx="600" cy="42" rx="50" ry="17" fill="var(--app)" stroke="currentColor"/><text x="600" y="47" text-anchor="middle" font-size="13" font-weight="700" text-decoration="underline">id</text>`,'Key attribute'],
+    [720,`<ellipse cx="720" cy="42" rx="50" ry="17" fill="var(--app)" stroke="currentColor" stroke-dasharray="4 3"/>`,'Derived attribute'],
+    [850,`<line x1="800" y1="42" x2="900" y2="42" stroke="currentColor" stroke-width="5"/><line x1="800" y1="42" x2="900" y2="42" stroke="var(--surface)" stroke-width="1.6"/>`,'Total (every row)'],
+    [980,`<line x1="930" y1="42" x2="1030" y2="42" stroke="currentColor" stroke-width="1.4"/>`,'Partial (some rows)'],
+    [1120,`<text x="1120" y="50" text-anchor="middle" font-size="22" font-weight="800">1 · N · M</text>`,'Cardinality'],
+  ];
+  for(const [x,g,t] of items)o+=g+`<text x="${x}" y="104" text-anchor="middle" font-size="13" fill="var(--muted)" font-weight="600">${esc(t)}</text>`;
+  s.innerHTML=o;
+}
+
+/* simple diagram for drawing by hand */
+chen(document.getElementById("ersimple"),{
+  ents:[{id:"pro",t:"Program",g:"college",x:200,y:140},{id:"div",t:"Division",g:"college",x:200,y:330},{id:"stu",t:"Student",g:"people",x:200,y:520},
+    {id:"sub",t:"Subject",g:"syllabus",x:720,y:140},{id:"uni",t:"Unit",g:"syllabus",x:1160,y:140},{id:"top",t:"Topic",g:"syllabus",x:1160,y:520},
+    {id:"asg",t:"Assignment",g:"work",x:720,y:520},{id:"note",t:"Note",g:"notes",x:1160,y:790}],
+  rels:[{id:"r1",t:"has",x:200,y:235},{id:"r2",t:"has",x:200,y:425},{id:"r3",t:"studies",x:460,y:140},{id:"r4",t:"has",x:940,y:140},
+    {id:"r5",t:"has",x:1160,y:330},{id:"r6",t:"has",x:720,y:330},{id:"r7",t:"marked",x:460,y:520},{id:"r8",t:"writes",x:460,y:790},{id:"r9",t:"linked to",x:1160,y:655}],
+  links:[["pro","r1","1"],["div","r1","N",true],["div","r2","1"],["stu","r2","N",true],["pro","r3","M"],["sub","r3","N"],
+    ["sub","r4","1"],["uni","r4","N",true],["uni","r5","1"],["top","r5","N",true],["sub","r6","1"],["asg","r6","N",true],
+    ["stu","r7","M"],["asg","r7","N"],["stu","r8","1"],["note","r8","N",true],["note","r9","M"],["top","r9","N"]],
+  attrs:[["pro","id",50,90,"key"],["pro","name",50,190],
+    ["div","id",40,290,"key"],["div","name",40,345],["div","current_semester",100,395],
+    ["stu","id",40,480,"key"],["stu","name",40,535],["stu","enrollment_no",80,600],
+    ["sub","id",620,45,"key"],["sub","code",720,35],["sub","name",820,45],
+    ["uni","id",1290,95,"key"],["uni","title",1290,185],
+    ["top","id",1290,475,"key"],["top","title",1290,565],
+    ["asg","id",620,615,"key"],["asg","title",720,635],["asg","due_at",830,615],
+    ["note","id",1050,860,"key"],["note","title",1270,860],
+    ["r3","semester",460,55],["r7","status",460,610]],
+});
+
+/* full diagram: attribute positions are relative to their owner */
+{
+  const ents=[["dep","Department","college",1300,140],["pro","Program","college",700,360],["div","Division","college",400,720],
+    ["sub","Subject","syllabus",1800,420],["uni","Unit","syllabus",2400,420],["top","Topic","syllabus",2400,900],
+    ["stu","Student","people",400,1250],["usr","User","people",400,1800],["ps","PushSubscription","notify",400,2120],
+    ["asg","Assignment","work",1300,1000],["ann","Announcement","notify",1800,1250],["note","Note","notes",1750,1800]]
+    .map(([id,t,g,x,y])=>({id,t,g,x,y}));
+  const rels=[["r1","has",1000,250],["r2","offers",1550,250],["r3","plans",1250,390],["r4","has",550,540],
+    ["r5","has",2130,420],["r6","has",2400,660],["r7","enrols",400,985],["r8","chooses",1000,1160],["r9","logs in as",400,1525],
+    ["r10","has",400,1960],["r11","writes",1050,1780],["r12","links to",2400,1300],["r13","links to",1750,2075],
+    ["r14","has",1550,710],["r15","covers",2100,700],["r16","creates",1150,1450],["r17","given to",850,860],
+    ["r18","marked",850,1060],["r19","reminded",850,1380],["r20","posts",1450,1450],["r21","reads",1450,1600],
+    ["r22","for",1100,700],["r23","about",1800,1000]].map(([id,t,x,y])=>({id,t,x,y}));
+  const P=Object.fromEntries([...ents,...rels].map(n=>[n.id,n]));
+  const A=(own,list)=>list.map(([n,dx,dy,k])=>[own,n,P[own].x+dx,P[own].y+dy,k]);
+  const C=(px,py,list)=>list.map(([n,x,y])=>[null,n,x,y,null,[px,py]]);
+  chen(document.getElementById("erall"),{ents,rels,
+    links:[["dep","r1","1"],["pro","r1","N",true],["dep","r2","1"],["sub","r2","N",true],["pro","r3","M"],["sub","r3","N"],
+      ["pro","r4","1"],["div","r4","N",true],["sub","r5","1"],["uni","r5","N",true],["uni","r6","1"],["top","r6","N",true],
+      ["div","r7","1"],["stu","r7","N",true],["stu","r8","M"],["sub","r8","N",false,-65,23],["stu","r9","1"],["usr","r9","1"],
+      ["usr","r10","1"],["ps","r10","N",true],["usr","r11","1",false,75,18],["note","r11","N",true],["note","r12","M"],["top","r12","N"],
+      ["note","r13","M",false,-40,23],["note","r13","N",false,40,23],
+      ["sub","r14","1",false,-25,23],["asg","r14","N",true],["uni","r15","1"],["asg","r15","N"],["usr","r16","1",false,75,-18],["asg","r16","N"],
+      ["asg","r17","M",true],["div","r17","N"],["asg","r18","M"],["stu","r18","N"],["asg","r19","M"],["stu","r19","N"],
+      ["usr","r20","1",false,75,-6],["ann","r20","N",false,-75,8],["usr","r21","M",false,75,6],["ann","r21","N",false,-35,23],["ann","r22","N"],["div","r22","1"],["ann","r23","N"],["sub","r23","1"]],
+    attrs:[
+      ...A("dep",[["id",-130,-75,"key"],["code",0,-100],["name",130,-75]]),
+      ...A("pro",[["id",-180,-60,"key"],["code",-200,0],["name",-180,60]]),
+      ...A("div",[["id",-190,-60,"key"],["name",-210,0],["admission_year",-200,60],["current_semester",-140,115]]),
+      ...A("sub",[["color_token",-150,-40],["id",-10,-105,"key"],["code",100,-115],["name",210,-95],["short_name",250,-45]]),
+      ...A("uni",[["id",170,-60,"key"],["title",200,0],["order",170,60]]),
+      ...A("top",[["id",170,-60,"key"],["title",200,0],["order",170,60]]),
+      ...A("r3",[["semester",-150,95],["order",-55,115],["kind",45,115],["elective_group",150,95]]),
+      ...A("stu",[["id",-200,-90,"key"],["email",-230,-30],["full_name",-225,30],["enrollment_no",-185,95],["phone",-110,-130],["status",-130,150],["notify",170,110]]),
+      ...C(570,1360,[["notify_deadline",480,1450],["notify_status",560,1530],["notify_new_assignment",690,1580]]),
+      ...A("r8",[["elective_group",150,55]]),
+      ...A("usr",[["id",-190,-60,"key"],["email",-210,0],["name",-190,60],["role",-110,115],["image_url",150,110]]),
+      ...A("ps",[["id",-220,-40,"key"],["endpoint",-230,25],["p256dh",-130,80],["auth",0,95],["user_agent",200,70],["last_success_at",230,0]]),
+      ...A("asg",[["id",120,95,"key"],["title",230,75],["description",330,30],["due_at",250,135],["max_marks",120,165]]),
+      ...A("r18",[["status",-170,-75],["marks",-80,-100],["remark",20,-105],["marked_at",130,-85],["marked_by",-210,20]]),
+      ...A("r19",[["kind",-90,85],["sent_at",60,90]]),
+      ...A("r21",[["read_at",0,85]]),
+      ...A("ann",[["file_key",170,-115],["id",180,-60,"key"],["kind",210,0],["title",200,60],["body",150,110]]),
+      ...A("note",[["id",200,-40,"key"],["title",230,20],["content_md",220,85],["word_count",170,150],["search_vector",-200,100,"derived"]]),
+    ]});
+}
+
+/* part 1: college and syllabus */
+chen(document.getElementById('er1'),{
+  ents:[{id:'dep',t:'Department',g:'college',x:700,y:150},{id:'pro',t:'Program',g:'college',x:330,y:360},
+    {id:'div',t:'Division',g:'college',x:330,y:690},{id:'sub',t:'Subject',g:'syllabus',x:1070,y:360},
+    {id:'uni',t:'Unit',g:'syllabus',x:1070,y:690},{id:'top',t:'Topic',g:'syllabus',x:1070,y:930}],
+  rels:[{id:'r1',t:'has',x:515,y:255},{id:'r2',t:'offers',x:885,y:255},{id:'r3',t:'plans',x:700,y:360},
+    {id:'r4',t:'has',x:330,y:525},{id:'r5',t:'has',x:1070,y:525},{id:'r6',t:'has',x:1070,y:810}],
+  links:[['dep','r1','1'],['pro','r1','N',true],['dep','r2','1'],['sub','r2','N',true],
+    ['pro','r3','M'],['sub','r3','N'],['pro','r4','1'],['div','r4','N',true],
+    ['sub','r5','1'],['uni','r5','N',true],['uni','r6','1'],['top','r6','N',true]],
+  attrs:[['dep','id',590,60,'key'],['dep','code',700,45],['dep','name',810,60],
+    ['pro','id',150,300,'key'],['pro','code',135,365],['pro','name',150,430],
+    ['div','id',150,600,'key'],['div','name',130,665],['div','admission_year',140,735],['div','current_semester',200,810],
+    ['sub','id',1250,250,'key'],['sub','code',1290,310],['sub','name',1300,370],['sub','short_name',1290,430],['sub','color_token',1250,490],
+    ['r3','semester',580,470],['r3','order',660,500],['r3','kind',745,500],['r3','elective_group',840,470],
+    ['uni','id',1260,630,'key'],['uni','title',1290,690],['uni','order',1260,750],
+    ['top','id',1260,870,'key'],['top','title',1290,930],['top','order',1260,990]],
+});
+
+/* part 2: students, users and notes */
+chen(document.getElementById('er2'),{
+  ents:[{id:'div',t:'Division',ref:1,x:140,y:330},{id:'stu',t:'Student',g:'people',x:560,y:330},
+    {id:'sub',t:'Subject',ref:1,x:1120,y:330},{id:'usr',t:'User',g:'people',x:560,y:640},
+    {id:'note',t:'Note',g:'notes',x:1060,y:640},{id:'top',t:'Topic',ref:1,x:1060,y:960},
+    {id:'ps',t:'PushSubscription',g:'notify',x:560,y:940}],
+  rels:[{id:'r1',t:'enrols',x:330,y:330},{id:'r2',t:'chooses',x:860,y:330},{id:'r3',t:'logs in as',x:560,y:490},
+    {id:'r4',t:'writes',x:820,y:640},{id:'r5',t:'links to',x:1060,y:810},{id:'r6',t:'links to',x:1060,y:470},
+    {id:'r7',t:'has',x:560,y:795}],
+  links:[['div','r1','1'],['stu','r1','N',true],['stu','r2','M'],['sub','r2','N'],
+    ['stu','r3','1'],['usr','r3','1'],['usr','r4','1'],['note','r4','N',true],
+    ['note','r5','M'],['top','r5','N'],['note','r6','M',false,-40,-23],['note','r6','N',false,40,-23],
+    ['usr','r7','1'],['ps','r7','N',true]],
+  attrs:[['stu','id',440,235,'key'],['stu','email',470,165],['stu','full_name',590,140],['stu','enrollment_no',715,175],['stu','phone',745,250],
+    ['stu','status',400,420],['stu','notify',730,420],
+    [null,'notify_deadline',700,528,null,[730,420]],[null,'notify_new_assignment',880,505,null,[730,420]],[null,'notify_status',940,430,null,[730,420]],
+    ['r2','elective_group',860,235],
+    ['usr','id',380,570,'key'],['usr','email',355,640],['usr','name',380,710],['usr','role',450,745],['usr','image_url',700,725],
+    ['note','id',1230,560,'key'],['note','title',1270,620],['note','content_md',1260,685],['note','word_count',1220,750],['note','search_vector',890,740,'derived'],
+    ['ps','id',390,880,'key'],['ps','endpoint',380,950],['ps','p256dh',450,1020],['ps','auth',600,1030],['ps','user_agent',740,1000],['ps','last_success_at',760,880]],
+});
+
+/* part 3: assignments and notifications */
+chen(document.getElementById('er3'),{
+  ents:[{id:'asg',t:'Assignment',g:'work',x:760,y:300},{id:'uni',t:'Unit',ref:1,x:190,y:140},{id:'sub',t:'Subject',ref:1,x:190,y:300},
+    {id:'usr',t:'User',ref:1,x:190,y:520},{id:'div',t:'Division',ref:1,x:1310,y:300},{id:'stu',t:'Student',ref:1,x:760,y:730},
+    {id:'ann',t:'Announcement',g:'notify',x:760,y:985},{id:'usr2',t:'User',ref:1,x:190,y:985},{id:'div2',t:'Division',ref:1,x:1310,y:900},{id:'sub2',t:'Subject',ref:1,x:1310,y:1065}],
+  rels:[{id:'r1',t:'covers',x:440,y:180},{id:'r2',t:'has',x:440,y:300},{id:'r3',t:'creates',x:440,y:420},
+    {id:'r4',t:'given to',x:1060,y:300},{id:'r5',t:'marked',x:620,y:520},{id:'r6',t:'reminded',x:900,y:520},
+    {id:'r7',t:'posts',x:440,y:905},{id:'r8',t:'reads',x:440,y:1070},{id:'r9',t:'for',x:1060,y:900},{id:'r10',t:'about',x:1060,y:1065}],
+  links:[['uni','r1','1'],['asg','r1','N'],['sub','r2','1'],['asg','r2','N',true],['usr','r3','1'],['asg','r3','N'],
+    ['asg','r4','M',true],['div','r4','N'],['asg','r5','M'],['stu','r5','N'],['asg','r6','M'],['stu','r6','N'],
+    ['usr2','r7','1'],['ann','r7','N'],['usr2','r8','M'],['ann','r8','N'],['ann','r9','N'],['div2','r9','1'],['ann','r10','N'],['sub2','r10','1']],
+  attrs:[['asg','id',650,200,'key'],['asg','title',740,170],['asg','description',860,165],['asg','due_at',960,210],['asg','max_marks',1090,215],
+    ['r5','status',480,560],['r5','marks',450,620],['r5','remark',445,680],['r5','marked_at',480,745],['r5','marked_by',590,800],
+    ['r6','kind',1040,560],['r6','sent_at',1060,625],
+    ['r8','read_at',440,1150],
+    ['ann','id',590,1085,'key'],['ann','kind',690,1115],['ann','title',800,1115],['ann','body',910,1100],['ann','file_key',620,900]],
+});
+
+document.getElementById('keys').innerHTML=Object.values(G).map(([n,c])=>`<li><i style="background:${c}"></i>${esc(n)}</li>`).join('');
+document.getElementById('cards').innerHTML=Object.entries(T).map(([id,t])=>`<div class="card"><h3 style="background:${G[t.g][1]}">${esc(id)}</h3><ul><li><span><span class="tag pk">PK</span>id</span><em>uuid</em></li>${t.c.map(([k,v])=>`<li><span>${v==='FK'?'<span class="tag fk">FK</span>':''}${esc(k)}</span><em>${v==='FK'?'→ '+esc(fkTarget(k,id)):esc(v)}</em></li>`).join('')}</ul></div>`).join('');
+function fkTarget(k,id){
+  const m={department_id:'departments',program_id:'programs',division_id:'divisions',user_id:'users',student_id:'students',subject_id:'subjects',unit_id:'units',
+    owner_id:'users',note_id:'notes',topic_id:'topics',target_note_id:'notes',created_by:'users',marked_by:'users',author_user_id:'users',assignment_id:'assignments',announcement_id:'announcements'};
+  return m[k]||'';
+}
+}
+</script>
+</body>
+</html>

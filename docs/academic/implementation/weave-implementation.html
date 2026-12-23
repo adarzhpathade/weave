@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Weave - Implementation Document</title>
+<style>
+@page { size: A4; margin: 18mm 16mm 20mm 16mm; }
+:root { --ink: #1c1c1e; --muted: #5a5a5f; --rule: #a6a6ab; --soft: #d9d9dd; --accent: #2f5d62; --tint: #f2f5f5; }
+* { box-sizing: border-box; }
+html { font-size: 10pt; }
+body { margin: 0; font-family: Georgia, "Times New Roman", serif; color: var(--ink); line-height: 1.36; }
+h1, h2, h3, .sans { font-family: Arial, Helvetica, sans-serif; color: var(--ink); }
+h1 { font-size: 18pt; margin: 0 0 10pt; padding-bottom: 4pt; border-bottom: 1.2pt solid var(--accent); break-before: page; break-after: avoid; }
+h1.first { break-before: auto; }
+h2 { font-size: 11.5pt; margin: 11pt 0 4pt; break-after: avoid; }
+h3 { font-size: 10.5pt; margin: 10pt 0 3pt; break-after: avoid; }
+p { margin: 0 0 6pt; }
+ul, ol { margin: 0 0 6pt 16pt; padding: 0; }
+li { margin-bottom: 2pt; }
+code, .path { font-family: Consolas, "Courier New", monospace; font-size: 8.8pt; }
+.small { font-size: 9pt; color: var(--muted); }
+.label { font-family: Arial, sans-serif; font-size: 8.5pt; font-weight: bold; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); }
+table { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin: 3pt 0 7pt; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th, td { text-align: left; vertical-align: top; padding: 3pt 5pt; border-bottom: 0.5pt solid var(--rule); }
+th { font-family: Arial, Helvetica, sans-serif; font-size: 8.5pt; border-bottom: 0.9pt solid var(--ink); }
+td code { white-space: nowrap; }
+.status { font-family: Arial, sans-serif; font-size: 8.5pt; font-weight: bold; white-space: nowrap; }
+figure { margin: 8pt 0 10pt; break-inside: avoid; }
+figcaption { font-family: Arial, Helvetica, sans-serif; font-size: 8.5pt; color: var(--muted); margin-top: 3pt; }
+svg { display: block; width: 100%; height: auto; }
+svg text { font-family: Arial, Helvetica, sans-serif; fill: var(--ink); }
+.box { break-inside: avoid; border-left: 2pt solid var(--accent); background: var(--tint); padding: 5pt 9pt; margin: 8pt 0; }
+.box p:last-child { margin-bottom: 0; }
+.not-yet { font-family: Arial, sans-serif; font-size: 9pt; border-top: 0.5pt solid var(--soft); padding-top: 4pt; margin-top: 6pt; }
+.cover { min-height: 225mm; display: flex; flex-direction: column; justify-content: center; break-after: page; }
+.cover .title { font-family: Arial, Helvetica, sans-serif; font-size: 34pt; font-weight: bold; margin: 4pt 0 6pt; }
+.cover .subtitle { font-size: 13pt; color: var(--muted); margin: 0 0 26pt; }
+.cover table { width: 100%; font-size: 10pt; }
+.cover th { width: 24%; font-weight: bold; }
+.toc ol { margin-left: 18pt; }
+.toc li { margin-bottom: 4pt; font-family: Arial, Helvetica, sans-serif; font-size: 10pt; }
+.num { font-family: Arial, Helvetica, sans-serif; color: var(--accent); font-weight: bold; margin-right: 4pt; }
+dl.kv { display: grid; grid-template-columns: 24mm 1fr; gap: 1pt 8pt; margin: 3pt 0 6pt; font-size: 9pt; }
+dl.kv dt { font-family: Arial, sans-serif; font-weight: bold; font-size: 8.5pt; color: var(--muted); padding-top: 1pt; }
+dl.kv dd { margin: 0; }
+</style>
+</head>
+<body>
+
+<!-- ============ TITLE PAGE ============ -->
+<section class="cover">
+  <p class="label">Weave</p>
+  <p class="title">Implementation Document</p>
+  <p class="subtitle">How the system is built and how the remaining parts will be built</p>
+  <table>
+    <tr><th>Team</th><td>Team DevZ</td></tr>
+    <tr><th>Members</th><td>Adarsh Pathade (lead), Aashi Sajjan, Aashi Bindal, Farhin Khan</td></tr>
+    <tr><th>Guide</th><td>Prof. Shweta Gupta</td></tr>
+    <tr><th>Project Coordinators</th><td>Prof. Chanchal Bansal, Prof. Nidhi Nigam</td></tr>
+    <tr><th>Date</th><td>18 December 2026</td></tr>
+    <tr><th>Version</th><td>1.0</td></tr>
+    <tr><th>Live app</th><td class="path">https://weave-sigma-sepia.vercel.app</td></tr>
+    <tr><th>Repository</th><td class="path">https://github.com/adarzhpathade/weave</td></tr>
+  </table>
+</section>
+
+<!-- ============ CONTENTS ============ -->
+<section class="toc">
+  <h1 class="first">Contents</h1>
+  <ol>
+    <li>Overview</li>
+    <li>Technology stack and why each choice was made</li>
+    <li>Architecture</li>
+    <li>Data model</li>
+    <li>Implemented modules</li>
+    <li>Work in progress</li>
+    <li>Future implementation plan</li>
+    <li>Development process</li>
+    <li>Testing and quality</li>
+    <li>Security and privacy</li>
+    <li>Conclusion and next steps</li>
+    <li>Appendix A: Key file map</li>
+    <li>Appendix B: Glossary</li>
+  </ol>
+  <p class="small" style="margin-top:12pt">How this document was checked. Every statement about the system was checked against the code on the <code>main</code> branch on 18 December 2026, against the tests and against the seed data. Where the planning documents and the code disagree, this document describes the code and lists the difference in the relevant section. Status labels used throughout: <b>Built</b> (on <code>main</code> and live after deployment), <b>In progress</b> (an open pull request, an unmerged branch or uncommitted work), <b>Planned</b> (designed in the documents but not started in the code).</p>
+</section>
+
+<!-- ============ 1 OVERVIEW ============ -->
+<h1><span class="num">1</span>Overview</h1>
+
+<h2><span class="num">1.1</span>What Weave is</h2>
+<p>Weave is an installable web app (a Progressive Web App, PWA) for students of the Computer Science and Information Technology (CSIT) department. It does four things for a student:</p>
+<ul>
+  <li>It shows the syllabus as Semester, Subject, Unit and Topic, with progress for each level.</li>
+  <li>It keeps private notes. Each note can link to syllabus topics and to other notes.</li>
+  <li>It keeps assignments and deadlines in front of the student, with live countdowns.</li>
+  <li>It sends push reminders for deadlines and for new or marked assignments.</li>
+</ul>
+<p>Faculty tools (assignments, marking, class progress) and AI features (a tutor and quizzes) are planned for later phases. They are described in Sections 6 and 7.</p>
+
+<h2><span class="num">1.2</span>Scope of this version</h2>
+<ul>
+  <li><b>Syllabus.</b> The official RGPV Grading System B.Tech V-Semester CSIT scheme is loaded for all eight Semester 5 subjects (CSIT-501, CSIT-502, CSIT-503A/B/C and CSIT-504A/B/C). Those subjects carry 40 units and 203 topics, each flagged as verified against the official source. The other 36 theory subjects in the seed data (semesters 3, 4, 6, 7 and 8) carry drafted units and topics that are not yet checked against the RGPV PDFs.</li>
+  <li><b>Mock data.</b> The seed script creates one department, two programs, nine divisions and 270 students. The student list is generated. No real student list has been imported. CSV import is planned (Section 7.4).</li>
+  <li><b>Sign-in.</b> Only students on the department list can sign in. A demo account (<code>demo.student@weave.test</code>) skips the email code so the app can be shown without email access.</li>
+  <li><b>Scale.</b> The target is one department pilot of 100 to 300 students. No load test has run yet (Section 9).</li>
+</ul>
+
+<h2><span class="num">1.3</span>The codebase in numbers</h2>
+<p>Measured on the <code>main</code> branch on 18 December 2026:</p>
+<table>
+  <thead><tr><th>Item</th><th>Count</th><th>Source</th></tr></thead>
+  <tbody>
+    <tr><td>TypeScript and TSX files under <code>app/</code>, <code>components/</code>, <code>lib/</code> and <code>e2e/</code></td><td>133 files, 15,922 lines</td><td>git ls-files and wc</td></tr>
+    <tr><td>Page routes (<code>page.tsx</code>)</td><td>13</td><td>app/</td></tr>
+    <tr><td>Route handlers (<code>route.ts</code>)</td><td>1 (the push reminder cron route)</td><td>app/api/</td></tr>
+    <tr><td>Server action files</td><td>6</td><td>lib/actions/</td></tr>
+    <tr><td>Database tables in the schema</td><td>19</td><td>lib/db/schema/</td></tr>
+    <tr><td>Migration files on <code>main</code></td><td>1</td><td>lib/db/migrations/</td></tr>
+    <tr><td>Unit tests (Vitest)</td><td>70 in 7 files; all pass</td><td>Run for this document</td></tr>
+    <tr><td>End-to-end tests (Playwright)</td><td>1 smoke test, run on a 390 px and a 1440 px viewport</td><td>e2e/smoke.spec.ts</td></tr>
+    <tr><td>Commits on <code>main</code></td><td>30 (squash merges)</td><td>git log</td></tr>
+    <tr><td>Change notes in <code>docs/changes/</code></td><td>26</td><td>docs/changes/</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="num">1.4</span>Status summary</h2>
+<table>
+  <thead><tr><th>Module</th><th>Status</th><th>What is missing</th></tr></thead>
+  <tbody>
+    <tr><td>Email-code sign-in with student-list gate</td><td class="status">Built</td><td>Onboarding confirmation screen</td></tr>
+    <tr><td>Session and route protection</td><td class="status">Built</td><td>Our own rate limiting</td></tr>
+    <tr><td>Home (due next, this week, progress, keep writing)</td><td class="status">Built</td><td>Offline reading of the last Home view</td></tr>
+    <tr><td>Menu pill and notifications panel</td><td class="status">Built</td><td>Semester switcher</td></tr>
+    <tr><td>Light and dark theme switch</td><td class="status">Built</td><td>Warm Charcoal dark palette is uncommitted</td></tr>
+    <tr><td>Subjects, units and topics (Semester 5 official syllabus)</td><td class="status">Built</td><td>PYQ view (in PR #27); electives picker</td></tr>
+    <tr><td>Progress engine (<code>lib/progress</code>)</td><td class="status">Built</td><td>Quiz term of the formula (Phase 4)</td></tr>
+    <tr><td>Notes: editor, <code>[[links]]</code>, backlinks, autosave</td><td class="status">Built</td><td>Rich text, undo on delete, full-text search</td></tr>
+    <tr><td>Assignments: list, calendar, detail sheet, countdown</td><td class="status">Built</td><td>Faculty marking (f2)</td></tr>
+    <tr><td>Web Push subscriptions, "Remind me", deadline reminders</td><td class="status">Built</td><td>Cron schedule; teacher-triggered pushes</td></tr>
+    <tr><td>PWA: manifest, icons, service worker, offline page</td><td class="status">Built</td><td>Install button, offline editing, update prompt</td></tr>
+    <tr><td>Profile: details, notification switches, sign out</td><td class="status">Built</td><td>Edit phone and photo, change electives, install</td></tr>
+    <tr><td>Graph (SVG syllabus tree)</td><td class="status">Built</td><td>Desktop layout and progress overlays are In progress</td></tr>
+    <tr><td>Static team, deck and ER pages under <code>public/</code></td><td class="status">Built</td><td>Team page updated after each merge</td></tr>
+    <tr><td>Sem 5 PYQs (PR #27)</td><td class="status">In progress</td><td>Review, merge, re-seed, screen</td></tr>
+    <tr><td>Graph desktop layout and progress (g1)</td><td class="status">In progress</td><td>Commit, checks, screenshots, PR</td></tr>
+    <tr><td>Notes Wall and By subject views</td><td class="status">In progress</td><td>Commit and review</td></tr>
+    <tr><td>Faculty sign-in and teaching map (f1)</td><td class="status">Planned</td><td>Whole task</td></tr>
+    <tr><td>Faculty assignments, marking, class progress (f2)</td><td class="status">Planned</td><td>Whole task</td></tr>
+    <tr><td>Teacher announcements (composer)</td><td class="status">Planned</td><td>Composer; the bell already shows stored announcements</td></tr>
+    <tr><td>Admin CSV import, move to next semester</td><td class="status">Planned</td><td>Whole task</td></tr>
+    <tr><td>Materials upload to object storage</td><td class="status">Planned</td><td>Whole task</td></tr>
+    <tr><td>Hardening, load test, accessibility pass, pilot</td><td class="status">Planned</td><td>Whole task</td></tr>
+    <tr><td>Phase 4: material ingestion, AI tutor, quizzes, offline notes, React Flow graph</td><td class="status">Planned</td><td>Whole phase</td></tr>
+  </tbody>
+</table>
+
+<!-- ============ 2 STACK ============ -->
+<h1><span class="num">2</span>Technology stack and why each choice was made</h1>
+<p>The stack follows <code>AGENTS.md</code> section 2. The Status column shows what the code uses today. A library listed in <code>AGENTS.md</code> but not installed is marked Planned. Any new major library needs the user's approval, so a library that is not in <code>package.json</code> is not used.</p>
+<table>
+  <thead><tr><th>Area</th><th>Choice in the code</th><th>Status</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td>Framework</td><td>Next.js 16.4.6 (App Router), React 19.3.0</td><td class="status">In use</td><td>Server Components read data on the server. Server actions handle writes. One codebase serves the PWA. Latest stable version at scaffold time (NOTES, 23 Nov 2026).</td></tr>
+    <tr><td>Language</td><td>TypeScript, <code>strict</code> set in tsconfig</td><td class="status">In use</td><td>Type errors are caught before deployment. Runtime input is checked with Zod.</td></tr>
+    <tr><td>Styling</td><td>Tailwind CSS 4.3.3 with <code>@tailwindcss/turbopack</code>; all tokens are CSS variables in <code>app/globals.css</code></td><td class="status">In use</td><td>One place for colour, type, spacing and motion. There is no tailwind config file.</td></tr>
+    <tr><td>UI primitives</td><td><code>@base-ui/react</code> installed; <code>components/ui/</code> holds Button, Input and icons</td><td class="status">Partly used</td><td>The screens follow the user's references, so most components are written directly rather than restyled from a library.</td></tr>
+    <tr><td>Motion</td><td>CSS keyframes and transitions in <code>app/globals.css</code>, with a <code>prefers-reduced-motion</code> guard</td><td class="status">In use (CSS only)</td><td>No JavaScript animation library ships to the app, which keeps the first load small. Motion and GSAP are planned for richer timelines (Section 7).</td></tr>
+    <tr><td>Validation</td><td>Zod 4.6.7</td><td class="status">In use</td><td>Every server action and the environment variables are validated before use.</td></tr>
+    <tr><td>Database</td><td>Neon Postgres 18 in the Singapore region (aws-ap-southeast-1); pgvector extension enabled</td><td class="status">In use</td><td>The Singapore region gives lower latency from India. The team estimated about 80 ms per query from Singapore against about 700 ms from US regions (docs/architecture.md). pgvector is enabled for Phase 4 but no vector column exists yet.</td></tr>
+    <tr><td>ORM and migrations</td><td>Drizzle ORM 0.45.4, drizzle-kit 0.31.11, <code>drizzle-orm/neon-http</code></td><td class="status">In use</td><td>Typed queries and SQL migration files. The HTTP driver sends one request per query, which suits serverless functions that cannot keep a connection open.</td></tr>
+    <tr><td>Sign-in</td><td>Neon Auth via <code>@neon/auth</code> 0.8.2, email one-time code (OTP)</td><td class="status">In use</td><td>Managed sign-in with no password storage on our side. Our own student-list gate sits on top (Section 5.1).</td></tr>
+    <tr><td>Session</td><td>HMAC-SHA256 signed cookie (<code>weave_session</code>) using <code>node:crypto</code></td><td class="status">In use</td><td>No session table is needed. The database is still checked on each request (Section 5.2).</td></tr>
+    <tr><td>Push</td><td><code>web-push</code> 4.0.0 with VAPID keys</td><td class="status">In use</td><td>Standard Web Push. It works with the browser push services (Google, Mozilla, Apple) without an app store.</td></tr>
+    <tr><td>Service worker</td><td>Hand-written <code>public/sw.js</code></td><td class="status">In use</td><td>AGENTS.md allows a hand-written worker when a library does not fit the bundler. The worker is small, and the decision was taken in the PWA task (PR #9).</td></tr>
+    <tr><td>Fonts</td><td><code>next/font/google</code>: Urbanist (display and body), JetBrains Mono (labels)</td><td class="status">In use (differs from plan)</td><td>AGENTS.md section 5 asks for <code>next/font/local</code>. Next downloads Google fonts at build time and serves them from the app's own domain. Moving the files into <code>public/fonts/</code> is still open.</td></tr>
+    <tr><td>Testing</td><td>Vitest 5.1.1 (node environment), Playwright 1.65.1</td><td class="status">In use</td><td>Vitest tests logic only. Adding a React plugin was skipped because of a peer conflict (NOTES, 23 Nov 2026).</td></tr>
+    <tr><td>Hosting</td><td>Vercel, Node runtime, project <code>weave</code></td><td class="status">In use</td><td>Every merge to <code>main</code> deploys to production. No Edge runtime, as AGENTS.md requires.</td></tr>
+    <tr><td>Installed but unused</td><td><code>lucide-react</code>, <code>tw-animate-css</code> (imported by globals.css), <code>server-only</code> (used in server modules)</td><td class="status">Partly used</td><td><code>lucide-react</code> is not imported by any file. Icons are custom SVG components. Removing it is a small cleanup task.</td></tr>
+    <tr><td>Listed in AGENTS.md, not installed</td><td>Serwist, Tiptap, Motion, GSAP (app), Lenis, TanStack Query, Zustand, Vercel AI SDK with Groq and Gemini providers, React Flow with dagre, Recharts</td><td class="status">Planned</td><td>Each one is needed by a later phase. Section 7 says when.</td></tr>
+  </tbody>
+</table>
+
+<!-- ============ 3 ARCHITECTURE ============ -->
+<h1><span class="num">3</span>Architecture</h1>
+<p>Weave is one Next.js application. There is no separate backend server and no mock layer. The screens read data through Server Components, and they change data through server actions. Both run on Vercel and talk to Neon Postgres. The browser keeps a service worker for the shell and for push notifications.</p>
+
+<figure>
+<svg viewBox="0 0 680 392" role="img" aria-labelledby="arch-title arch-desc">
+  <title id="arch-title">Architecture of Weave</title>
+  <desc id="arch-desc">A student device with the PWA and service worker, a Vercel Next.js server, Neon Postgres and Neon Auth, browser push services, a scheduler and planned AI and storage services.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1c1c1e"/>
+    </marker>
+  </defs>
+  <!-- device panel -->
+  <rect x="10" y="30" width="190" height="172" fill="none" stroke="#1c1c1e" stroke-width="1"/>
+  <text x="20" y="48" font-size="11" font-weight="bold">Student device (phone or laptop)</text>
+  <rect x="22" y="60" width="166" height="44" rx="4" fill="#fff" stroke="#1c1c1e" stroke-width="1"/>
+  <text x="105" y="78" font-size="10.5" text-anchor="middle">Weave PWA</text>
+  <text x="105" y="93" font-size="9.5" text-anchor="middle">React UI, Server + Client parts</text>
+  <rect x="22" y="118" width="166" height="44" rx="4" fill="#fff" stroke="#1c1c1e" stroke-width="1"/>
+  <text x="105" y="136" font-size="10.5" text-anchor="middle">Service worker (sw.js)</text>
+  <text x="105" y="151" font-size="9.5" text-anchor="middle">Shell cache, offline page, push display</text>
+  <!-- push services -->
+  <rect x="10" y="250" width="190" height="62" rx="4" fill="#fff" stroke="#1c1c1e" stroke-width="1"/>
+  <text x="105" y="270" font-size="10.5" text-anchor="middle">Browser push services</text>
+  <text x="105" y="287" font-size="9.5" text-anchor="middle">Google, Mozilla, Apple</text>
+  <line x1="105" y1="250" x2="105" y2="164" stroke="#1c1c1e" stroke-width="1" marker-end="url(#arrow)"/>
+  <text x="112" y="212" font-size="9">push message</text>
+  <!-- vercel panel -->
+  <rect x="235" y="30" width="200" height="300" fill="none" stroke="#1c1c1e" stroke-width="1"/>
+  <text x="245" y="48" font-size="11" font-weight="bold">Vercel (Next.js 16, Node)</text>
+  <rect x="247" y="60" width="176" height="44" rx="4" fill="#fff" stroke="#1c1c1e" stroke-width="1"/>
+  <text x="335" y="78" font-size="10.5" text-anchor="middle">proxy.ts</text>
+  <text x="335" y="93" font-size="9.5" text-anchor="middle">Cookie gate before each page</text>
+  <rect x="247" y="118" width="176" height="44" rx="4" fill="#fff" stroke="#1c1c1e" stroke-width="1"/>
+  <text x="335" y="136" font-size="10.5" text-anchor="middle">Server Components, actions</text>
+  <text x="335" y="151" font-size="9.5" text-anchor="middle">lib/db/queries, lib/actions</text>
+  <rect x="247" y="176" width="176" height="44" rx="4" fill="#fff" stroke="#1c1c1e" stroke-width="1"/>
+  <text x="335" y="194" font-size="10.5" text-anchor="middle">Route /api/cron/push-reminders</text>
+  <text x="335" y="209" font-size="9.5" text-anchor="middle">Bearer CRON_SECRET, sends pushes</text>
+  <!-- neon panel -->
+  <rect x="495" y="30" width="175" height="130" fill="none" stroke="#1c1c1e" stroke-width="1"/>
+  <text x="505" y="48" font-size="11" font-weight="bold">Neon (Singapore)</text>
+  <rect x="507" y="60" width="155" height="44" rx="4" fill="#fff" stroke="#1c1c1e" stroke-width="1"/>
+  <text x="585" y="78" font-size="10.5" text-anchor="middle">Postgres 18</text>
+  <text x="585" y="93" font-size="9.5" text-anchor="middle">Drizzle, neon-http</text>
+  <rect x="507" y="118" width="155" height="30" rx="4" fill="#fff" stroke="#1c1c1e" stroke-width="1"/>
+  <text x="585" y="137" font-size="10.5" text-anchor="middle">Neon Auth (OTP)</text>
+  <!-- links -->
+  <line x1="185" y1="82" x2="247" y2="82" stroke="#1c1c1e" stroke-width="1.2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+  <text x="216" y="75" font-size="9" text-anchor="middle">HTTPS</text>
+  <line x1="435" y1="82" x2="507" y2="82" stroke="#1c1c1e" stroke-width="1.2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+  <text x="471" y="75" font-size="9" text-anchor="middle">SQL</text>
+  <line x1="423" y1="140" x2="507" y2="133" stroke="#1c1c1e" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="470" y="128" font-size="9" text-anchor="middle">OTP</text>
+  <line x1="200" y1="272" x2="235" y2="272" stroke="#1c1c1e" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="217" y="265" font-size="9" text-anchor="middle">VAPID</text>
+  <!-- scheduler (planned) -->
+  <rect x="247" y="262" width="176" height="28" rx="4" fill="none" stroke="#1c1c1e" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="335" y="280" font-size="9.5" text-anchor="middle">Scheduler (planned, not set yet)</text>
+  <line x1="335" y1="262" x2="335" y2="222" stroke="#1c1c1e" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+  <!-- planned services -->
+  <rect x="495" y="176" width="175" height="60" rx="4" fill="none" stroke="#1c1c1e" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="582" y="196" font-size="9.5" text-anchor="middle">Object storage (planned)</text>
+  <text x="582" y="212" font-size="9.5" text-anchor="middle">Groq, Gemini via AI SDK (Phase 4)</text>
+  <!-- legend -->
+  <text x="10" y="372" font-size="9.5">Solid lines and boxes: built on main. Dashed: planned. Arrows show the direction of the main requests.</text>
+  <text x="10" y="386" font-size="9.5">Pages and actions go over HTTPS. Push messages go from the server, through the browser push service, to the service worker.</text>
+</svg>
+<figcaption>Figure 1. Architecture of Weave on <code>main</code>. The read and write paths run through the Vercel server. The push path runs from the reminder route through the browser push service to the service worker.</figcaption>
+</figure>
+
+<h2><span class="num">3.1</span>Layers</h2>
+<table>
+  <thead><tr><th>Layer</th><th>Location</th><th>Responsibility</th></tr></thead>
+  <tbody>
+    <tr><td>Routing gate</td><td><code>proxy.ts</code></td><td>Checks the session cookie before a page renders. Lets public assets and the cron route through.</td></tr>
+    <tr><td>Presentation</td><td><code>app/</code>, <code>components/</code></td><td>Pages (Server Components) fetch data. Client components handle taps, forms, the editor and the menu.</td></tr>
+    <tr><td>Reads</td><td><code>lib/db/queries/</code></td><td>One module per screen area. Every query is scoped to the signed-in student.</td></tr>
+    <tr><td>Writes</td><td><code>lib/actions/</code></td><td>Server actions. Each one checks the session, validates input with Zod, checks ownership, writes, and returns a typed result.</td></tr>
+    <tr><td>Domain rules</td><td><code>lib/progress/</code>, <code>lib/push/</code></td><td>The progress formula (its only home) and the push sender and reminder rules.</td></tr>
+    <tr><td>Auth and session</td><td><code>lib/auth/</code></td><td>Cookie signing, session reading, the Neon Auth wrapper.</td></tr>
+    <tr><td>Data</td><td><code>lib/db/schema/</code>, <code>migrations/</code>, <code>seed/</code></td><td>Table definitions, migration files and the idempotent seed.</td></tr>
+    <tr><td>Configuration</td><td><code>lib/envSchema.ts</code>, <code>lib/env.ts</code></td><td>Validated environment variables. The app fails at start-up when a required value is missing.</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="num">3.2</span>Request paths</h2>
+<p><b>Read path (a screen).</b> The browser asks for a page. <code>proxy.ts</code> checks the cookie. The layout in <code>app/(app)/layout.tsx</code> calls <code>getSessionStudent()</code>, which checks the signed cookie and then reads the student row from the database. The page calls one query module, for example <code>getHomeData()</code>, which runs a small number of queries with <code>Promise.all</code>. The page renders HTML and the browser shows it. Loading skeletons (<code>HomeSkeleton</code> and similar) and error components are part of each screen.</p>
+<p><b>Write path (a note save).</b> The editor waits 800 ms after the last change and calls the server action <code>save</code>. The action checks the session, parses the input with Zod (title up to 200 characters, body up to 100,000 characters, up to 50 pending links), checks that the note belongs to the student, writes the row, and calls <code>revalidatePath</code> for the screens that show the note. It returns <code>{ ok, data }</code> or <code>{ ok: false, error: { code, message } }</code>.</p>
+<p><b>Reminder path (push).</b> An HTTP GET reaches <code>/api/cron/push-reminders</code>. The route checks the <code>Authorization: Bearer</code> header against <code>CRON_SECRET</code>. It then selects the reminders that are due, claims each one in <code>push_log</code>, sends it to every saved device of that student, and removes subscriptions that the push service reports as gone (HTTP 404 or 410). The response is a JSON count of checked, sent and failed reminders. Section 5.11 gives the details.</p>
+
+<h2><span class="num">3.3</span>Database access rules</h2>
+<ul>
+  <li>The app uses the <b>pooled</b> connection string through <code>neon-http</code> (<code>lib/db/index.ts</code>). Each query is one HTTP request, so no connection is held between requests.</li>
+  <li><code>drizzle-kit</code> uses the <b>unpooled</b> string (<code>drizzle.config.ts</code>, variable <code>DATABASE_URL_UNPOOLED</code>) for migrations. The config limits drizzle-kit to the <code>public</code> schema so it never touches the <code>neon_auth</code> schema that Neon Auth owns.</li>
+  <li>The HTTP driver has no multi-statement transactions. Code that needs an all-or-nothing change is written so that each step is safe to repeat. The push log uses a unique key and <code>ON CONFLICT DO NOTHING</code>. Linking a student to a sign-in user updates the row only while <code>user_id</code> is empty.</li>
+</ul>
+
+<h2><span class="num">3.4</span>Caching and refresh</h2>
+<p>After a write, the action calls <code>revalidatePath</code> for each affected screen (10 call sites in <code>lib/actions</code> and <code>app</code>). <code>next.config.ts</code> enables <code>cacheComponents</code> and <code>partialPrefetching</code>. The planned design used per-user cache tags (<code>user:&lt;id&gt;</code>) with <code>revalidateTag</code>. That is not in the code: there are no <code>revalidateTag</code> calls and no <code>"use cache"</code> directives. Per-user caching is part of the scale work in Section 7.</p>
+
+<h2><span class="num">3.5</span>Environment and deployment</h2>
+<ul>
+  <li><b>Environment.</b> <code>lib/envSchema.ts</code> lists every variable with its type. Required: the two database URLs, the Neon Auth URL and cookie secret, the object storage keys and region, and the app URL. Optional until their feature ships: the AI keys, the VAPID keys and <code>CRON_SECRET</code> (16 characters at least). The sign-in session also needs <code>SESSION_SECRET</code>. The example file is <code>.env.example</code>. Real values live in a git-ignored <code>.env.local</code> and in the Vercel project settings.</li>
+  <li><b>Deployment.</b> The Vercel project <code>weave</code> builds every merge to <code>main</code>. The Node runtime is used. The live site is https://weave-sigma-sepia.vercel.app.</li>
+  <li><b>Migrations and seed.</b> Migrations run with the unpooled URL before the code that needs them is deployed. The seed runs only on a development branch (Section 4.4).</li>
+  <li><b>Scheduling.</b> No <code>vercel.json</code> or <code>vercel.ts</code> exists in the repository, so no cron schedule is defined. The reminder route runs only when something calls it (Section 5.11).</li>
+</ul>
+
+<!-- ============ 4 DATA MODEL ============ -->
+<h1><span class="num">4</span>Data model</h1>
+<p>The schema has 19 tables in <code>lib/db/schema/</code>. Every table has a UUID primary key and <code>created_at</code> and <code>updated_at</code> timestamps. Table names are <code>snake_case</code> and plural. The database stores no progress numbers: progress is computed from notes and links on each request, so it never goes stale.</p>
+
+<h2><span class="num">4.1</span>Tables</h2>
+<table>
+  <thead><tr><th>Group</th><th>Table</th><th>Purpose and key rules</th></tr></thead>
+  <tbody>
+    <tr><td rowspan="3">College</td><td><code>departments</code></td><td>The department (CSIT). Code is unique.</td></tr>
+    <tr><td><code>programs</code></td><td>CSIT and CY. Each belongs to a department.</td></tr>
+    <tr><td><code>divisions</code></td><td>One class group per program and admission year (CSIT-1, CSIT-2, CY). Holds <code>current_semester</code> (3 to 8). Unique on program, name and admission year.</td></tr>
+    <tr><td rowspan="4">Syllabus</td><td><code>subjects</code></td><td>Each subject is defined once per department. Unique on department and code.</td></tr>
+    <tr><td><code>program_subjects</code></td><td>The semester plan of a program: subject, semester (3 to 8), order, kind (core, departmental elective, open elective) and elective group. Unique on program and subject.</td></tr>
+    <tr><td><code>units</code></td><td>Units of a subject, ordered. Unique on subject and order.</td></tr>
+    <tr><td><code>topics</code></td><td>Topics of a unit, ordered. Unique on unit and order.</td></tr>
+    <tr><td rowspan="3">People</td><td><code>users</code></td><td>Anyone who can sign in. The id is the Neon Auth user id, except for the demo account, which gets a random id. Role enum: student, faculty, admin.</td></tr>
+    <tr><td><code>students</code></td><td>The department's student list. A row exists before the student signs in. Holds the enrollment number (the only college ID), division, status, phone (optional) and three notification switches. The <code>user_id</code> link is set on first sign-in.</td></tr>
+    <tr><td><code>student_electives</code></td><td>The option a student picked in each elective group. Unique on student and group.</td></tr>
+    <tr><td rowspan="2">Notes</td><td><code>notes</code></td><td>Private notes with title, Markdown body, word count, and a generated <code>tsvector</code> column with a GIN index for full-text search.</td></tr>
+    <tr><td><code>note_links</code></td><td>A link from a note to a topic or to another note. Exactly one target is set. A note cannot link to itself. Deleting a topic that has links is blocked (<code>restrict</code>).</td></tr>
+    <tr><td rowspan="2">Assignments</td><td><code>assignments</code></td><td>Title, description, subject, optional unit, due date, optional maximum marks, and the teacher who created it.</td></tr>
+    <tr><td><code>assignment_divisions</code>, <code>assignment_marks</code></td><td>Which divisions receive an assignment. One mark row per student, with status (submitted, late, not submitted), marks and remark. No mark row means Pending.</td></tr>
+    <tr><td rowspan="2">Announcements</td><td><code>announcements</code></td><td>Department, division or subject updates with kind (exam, material, class, assignment), body and optional file key.</td></tr>
+    <tr><td><code>announcement_reads</code></td><td>Who has read which announcement. Unique on user and announcement.</td></tr>
+    <tr><td rowspan="2">Push</td><td><code>push_subscriptions</code></td><td>One row per browser subscription. Unique on endpoint.</td></tr>
+    <tr><td><code>push_log</code></td><td>One row per reminder that was claimed. Unique on assignment, student and kind (due_2d, due_today, new, status).</td></tr>
+  </tbody>
+</table>
+<p class="small">Totals: 19 tables and 6 enum types (announcement kind, assignment mark status, user role, student status, program subject kind, push kind). The planned tables for later phases are listed in Section 7.</p>
+
+<h2><span class="num">4.2</span>Main relations</h2>
+<table>
+  <thead><tr><th>Parent</th><th>Child</th><th>Rule</th></tr></thead>
+  <tbody>
+    <tr><td>department</td><td>programs, subjects</td><td>Restrict: a department with programs cannot be deleted.</td></tr>
+    <tr><td>program</td><td>divisions, program_subjects</td><td>Divisions restrict deletion. The semester plan is removed with the program.</td></tr>
+    <tr><td>subject</td><td>program_subjects, units, assignments, student_electives</td><td>Units cascade. Program plans and elective picks restrict.</td></tr>
+    <tr><td>unit</td><td>topics</td><td>Cascade.</td></tr>
+    <tr><td>division</td><td>students, assignment_divisions, announcements</td><td>Students restrict. Assignment targets and announcements cascade.</td></tr>
+    <tr><td>topic</td><td>note_links</td><td>Restrict: a topic with linked notes cannot be deleted.</td></tr>
+    <tr><td>user</td><td>notes, push_subscriptions, announcement_reads</td><td>Cascade: deleting a user removes their notes and subscriptions.</td></tr>
+    <tr><td>user</td><td>students.user_id</td><td>Set null: the student row is department data and stays.</td></tr>
+    <tr><td>note</td><td>note_links</td><td>Cascade: deleting a note removes its links.</td></tr>
+    <tr><td>assignment</td><td>assignment_marks, push_log</td><td>Cascade.</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="num">4.3</span>Personal data kept</h2>
+<p>Only the fields the department needs are stored: full name, college email, enrollment number, program, division, semester, chosen electives, and optional phone number. The schema has no column for address, parents, date of birth, Aadhaar or other ID numbers, or category. Section 10 explains why.</p>
+
+<h2><span class="num">4.4</span>Migrations and seed</h2>
+<ul>
+  <li><b>Migrations.</b> <code>lib/db/migrations/</code> holds one SQL migration on <code>main</code> (<code>0000_vengeful_sunspot.sql</code>). PR #27 adds a second migration for the PYQ table (Section 6).</li>
+  <li><b>Seed.</b> <code>npm run db:seed</code> runs <code>lib/db/seed/index.ts</code>. It is idempotent. IDs are deterministic, built from a SHA-256 hash of a namespace and a key and formatted as a version-5 UUID (<code>seedUuid</code> in <code>lib/db/seed/helpers.ts</code>). Rows are written with upserts and <code>ON CONFLICT DO NOTHING</code>, so a second run changes nothing it should not change.</li>
+  <li><b>Production guard.</b> <code>assertSafeToSeed</code> refuses to run when <code>NODE_ENV</code> or <code>VERCEL_ENV</code> is <code>production</code>, when <code>NEON_BRANCH</code> is <code>production</code>, or when the database host or path contains a production word.</li>
+  <li><b>What the seed creates.</b> One department, two programs (CSIT and CY; CY copies the CSIT plan until the CY list arrives), nine divisions (CSIT-1, CSIT-2 and CY for each of three admission years, with current semesters 3, 5 and 7), 44 subjects with 220 units and 1,103 topics, and 270 students (30 per division) with generated names and enrollment numbers. The primary demo student is Aarav Sharma in CSIT-2, semester 5. For that student the seed creates 6 assignments, 4 announcements and 45 notes. The seed also sets elective picks for the students.</li>
+</ul>
+<div class="box"><p><b>Difference from the planning documents.</b> <code>docs/database_schema.md</code> and the team notes describe 5 demo notes and 5 drafted topics per unit. The code creates 45 demo notes (<code>DEMO_STUDENT_NOTES</code>) and has 5 units per subject with 4 to 6 topics each, which gives 1,103 topics across 44 subjects. This document uses the code counts.</p></div>
+
+<!-- ============ 5 MODULES ============ -->
+<h1><span class="num">5</span>Implemented modules</h1>
+<p>Each module below states what the student gets, how it is built (with file paths), the main decisions and edge cases, how it is checked, and what is not yet built.</p>
+
+<h2><span class="num">5.1</span>Authentication and student-list gate</h2>
+<dl class="kv">
+  <dt>User sees</dt><dd>A college email field. Then a six-digit code is emailed. After the code, the student goes to Home. The demo account goes straight in.</dd>
+  <dt>Files</dt><dd><span class="path">app/(public)/login/</span> (page, LoginClient, EmailStep, CodeStep), <span class="path">components/auth/LoginForm.tsx</span>, <span class="path">lib/actions/auth.ts</span>, <span class="path">lib/auth/server.ts</span>, <span class="path">lib/db/queries/students.ts</span></dd>
+</dl>
+<p><b>How it works.</b> The server action <code>requestSignInCode</code> validates the email with Zod and lowercases it. It checks the optional <code>ALLOWED_EMAIL_DOMAINS</code> list. It loads the student by email and refuses the request unless the student row exists and is <code>active</code>. For the demo address it creates the session at once. For any other address it asks Neon Auth to send a sign-in code (<code>emailOtp.sendVerificationOtp</code>). The action <code>verifySignInCode</code> checks the six-digit format, asks Neon Auth to verify it, links the student row to the Neon Auth user (<code>linkStudentToAuthUser</code>) and sets the session cookie. Neon Auth errors are classified into rate limited, invalid code and generic failure. Each has its own message.</p>
+<p><b>Decisions.</b> The department list is the gate, and the email domain is only an extra check. Managed Neon Auth has no sign-up hook that could refuse an address, so a domain check alone could not keep outsiders out (NOTES, 23 Nov 2026). <code>ALLOWED_EMAIL_DOMAINS</code> is the extra check. The demo bypass was added for demonstrations without email access (NOTES, 24 Nov 2026). It must be turned off before the pilot (Section 10).</p>
+<p><b>Edge cases.</b> A non-listed address and an inactive student get the same "not on the list" message at both steps, so the response does not reveal more than needed. <code>linkStudentToAuthUser</code> writes <code>user_id</code> only while it is empty, so two parallel sign-ins cannot overwrite each other. The <code>users</code> row is created with the Neon Auth id, or matched by email.</p>
+<p><b>Checked by.</b> <code>lib/actions/auth.test.ts</code>: 17 tests (email format, not on list, inactive, demo bypass, rate limit, generic failure, invalid code, linking and session creation, sign-out).</p>
+<div class="not-yet"><b>Not yet:</b> onboarding ("confirm your details", FR-1.2) and the elective picker (FR-1.3). The legacy <code>signIn</code> function still exists for the demo address only.</div>
+
+<h2><span class="num">5.2</span>Session and route protection</h2>
+<dl class="kv">
+  <dt>Files</dt><dd><span class="path">lib/auth/cookie.ts</span>, <span class="path">lib/auth/session.ts</span>, <span class="path">proxy.ts</span>, <span class="path">app/(app)/layout.tsx</span></dd>
+</dl>
+<p><b>Cookie.</b> The cookie <code>weave_session</code> holds <code>studentId.userId.expiresAt.signature</code>. The signature is HMAC-SHA256 over the first three parts, using <code>SESSION_SECRET</code>, encoded as base64url. The comparison uses <code>timingSafeEqual</code>. The cookie is httpOnly, uses <code>SameSite=Lax</code>, is secure in production and lasts 30 days. There is no session table.</p>
+<p><b>Gate.</b> <code>proxy.ts</code> (the Next.js 16 name for middleware) lets through the login page, the offline page, the manifest, the service worker, the icons, <code>/api/cron/</code> and any path with a file extension. Any other path needs a valid cookie. If <code>SESSION_SECRET</code> is set, the gate verifies the signature and expiry. If it is not set, it checks only the format and expiry. A signed-in user who opens <code>/login</code> goes to <code>/home</code>.</p>
+<p><b>Real check.</b> The proxy is a coarse filter. The real check is <code>getSessionStudent()</code>, which is cached per request. It verifies the cookie, then reads the student joined to division and program, and requires <code>students.status = active</code> and a matching <code>user_id</code>. The layout of the (app) group redirects to <code>/login</code> when this returns nothing. Every server action calls it again and returns <code>UNAUTHORIZED</code> when it is empty.</p>
+<p><b>Sign-out.</b> The action <code>signOut</code> calls Neon Auth sign-out, clears the cookie and redirects to <code>/login</code>. Errors from an expired Neon session are ignored, because the cookie is cleared anyway.</p>
+<p><b>Checked by.</b> <code>lib/auth/cookie.test.ts</code>: 5 tests (signing, verification, tampering, expiry, format).</p>
+<div class="not-yet"><b>Not yet:</b> role checks for faculty and admin (<code>requireFaculty</code>, planned in f1). Rate limiting of our own endpoints (Section 7.10).</div>
+
+<h2><span class="num">5.3</span>Curriculum and seeding</h2>
+<p><b>Source.</b> The subject list comes from the RGPV B.Tech CSIT scheme. The file <code>lib/db/seed/data/csit-subjects.json</code> lists the theory subjects of semesters 3 to 8, with core subjects and elective groups. Labs, projects, internships, audit courses and NSS/NCC are left out on purpose (NOTES, 23 Nov 2026). The file <code>units-topics.json</code> holds the units and topics. For semester 5 it was replaced by the official syllabus PDF (PR #25). The seed file records the source URL and a verified flag for each subject. Typos found in the PDF text were corrected by hand in review, with no change to topic counts or order.</p>
+<table>
+  <thead><tr><th>Set</th><th>Subjects</th><th>Units</th><th>Topics</th><th>Status of the text</th></tr></thead>
+  <tbody>
+    <tr><td>Semester 5 (CSIT-501 to CSIT-504C)</td><td>8</td><td>40</td><td>203</td><td class="status">Verified against the RGPV PDF</td></tr>
+    <tr><td>Other theory subjects</td><td>36</td><td>180</td><td>900</td><td>Drafted (verified flag false)</td></tr>
+    <tr><td>All</td><td>44</td><td>220</td><td>1,103</td><td></td></tr>
+  </tbody>
+</table>
+<p><b>Electives.</b> Each option of an elective group is a separate subject row in <code>program_subjects</code> with the same <code>elective_group</code>. A student sees the core subjects of their semester plan plus only the option they picked in <code>student_electives</code>. Until a pick exists, the group shows "Choose your elective". The picker is not in the app yet, so picks come from the seed (Section 5.8).</p>
+<p><b>CY.</b> CSIT and CY point at the same subject rows, so units and topics are written once. CY can place a shared subject in a different semester through its own <code>program_subjects</code> rows. The CY plan is a copy of CSIT until the CY list arrives.</p>
+<p><b>Seed behaviour.</b> Subject codes are normalised (for example <code>CSIT-503A</code>). Topics that are no longer in the source are pruned. Deterministic demo note links are identified by their UUID version and replaced. User-created notes and user-created links are never touched (NOTES, 12 Dec 2026).</p>
+<p><b>Checked by.</b> No automated test covers the seed. The counts above were taken from the JSON files and the seed code for this document.</p>
+<div class="not-yet"><b>Not yet:</b> the CY syllabus, the other semesters verified against the RGPV PDFs, and admin CSV import of the real student list (Section 7.4).</div>
+
+<h2><span class="num">5.4</span>Progress engine</h2>
+<dl class="kv">
+  <dt>Files</dt><dd><span class="path">lib/progress/index.ts</span>, <span class="path">lib/progress/index.test.ts</span>; used by <span class="path">lib/db/queries/subjects.ts</span> and <span class="path">lib/db/queries/home.ts</span></dd>
+</dl>
+<p><b>Formula.</b> The rules in <code>AGENTS.md</code> section 4 are:</p>
+<div class="box">
+<p>Topic covered = at least one own note linked to the topic AND (no quiz attempted OR best quiz score at least 50%)<br>
+Unit % = 0.7 x (covered topics / total topics) + 0.3 x unit quiz average (no quiz attempted in the unit: Unit % = covered topics / total topics)<br>
+Subject % = average of its units' %. Semester % = average of its subjects' %</p>
+</div>
+<p><b>What the code does now.</b> Quizzes are Phase 4, so only the no-quiz branch exists. A topic is covered when it has at least one note link (<code>isTopicCovered(noteCount)</code> returns true when the count is 1 or more). Unit % is covered divided by total, rounded to a whole number. Subject % is the average of the unit ratios. Semester % is the average of the subject percentages. Counts are clamped to the valid range. A unit with no topics scores 0. A subject with no units scores 0. Only links to topics count; note-to-note links do not.</p>
+<p><b>Status bands.</b> 0 is Not started. 1 to 39 is Low. 40 to 75 is In progress. Above 75 is Mastered (<code>getProgressStatusBand</code>). The screens show the band name next to the number, so colour is never the only signal.</p>
+<p><b>Why no stored value.</b> Progress is recalculated from notes and links on each request, so nothing can go stale. The cost is a few aggregate queries per screen.</p>
+<p><b>Checked by.</b> <code>lib/progress/index.test.ts</code>: 13 tests for the coverage rule, unit, subject and semester percentages, clamping and the status bands.</p>
+<div class="not-yet"><b>Not yet:</b> the quiz term and the 50% quiz threshold (Section 7.14).</div>
+
+<h2><span class="num">5.5</span>Home</h2>
+<dl class="kv">
+  <dt>User sees</dt><dd>A greeting, a dark "Due next" card with a countdown in minutes, "Also this week" rows, a semester progress card with subject pills, a "Keep writing" card with the last note and a "+ New" link, and the avatar that opens the profile.</dd>
+  <dt>Files</dt><dd><span class="path">app/(app)/home/page.tsx</span>, <span class="path">lib/db/queries/home.ts</span>, <span class="path">components/home/HomeScreen.tsx</span>, <span class="path">components/home/Countdown.tsx</span>, <span class="path">HomeSkeleton.tsx</span>, <span class="path">HomeError.tsx</span></dd>
+</dl>
+<p><b>Data.</b> <code>getHomeData(studentId)</code> runs five reads in parallel: the visible subject ids, the upcoming assignments of the division that have no mark row, the most recently edited note with its topic link, the unread announcements, and the subject progress list. "Due next" is the earliest upcoming assignment in a visible subject. "This week" is the rest due within seven days. The semester percentage is the average of the subject percentages from the progress engine.</p>
+<p><b>Decisions.</b> Home shows deadlines and writing. The coverage number lives on Subjects and in the summary card, not as the main element (NOTES, 24 Nov and 13 Dec 2026). The countdown ticks once a minute, with no seconds, to keep the screen calm and reduce re-renders.</p>
+<p><b>Edge cases.</b> An assignment with any mark row (including not submitted) leaves the "Due next" list, because the student no longer has to act. A student with no notes sees an empty "Keep writing" state.</p>
+<p><b>Checked by.</b> No automated test covers Home beyond the smoke test. It was reviewed on the phone and desktop sizes during the redesign (change note of 16 Dec 2026).</p>
+<div class="not-yet"><b>Not yet:</b> the offline copy of the last Home (Section 5.12) and the semester switch (Section 7.6).</div>
+
+<h2><span class="num">5.6</span>Navigation shell, menu and notifications panel</h2>
+<dl class="kv">
+  <dt>Files</dt><dd><span class="path">components/nav/AppShell.tsx</span>, <span class="path">NavPill.tsx</span>, <span class="path">MenuPanel.tsx</span>, <span class="path">NotificationsPanel.tsx</span>, <span class="path">sections.ts</span>, <span class="path">useFocusTrap.ts</span>; <span class="path">lib/actions/notifications.ts</span>, <span class="path">lib/db/queries/notifications.ts</span></dd>
+</dl>
+<p><b>Navigation.</b> There is no bottom tab bar and no sidebar. A floating pill at the bottom shows the current page and opens the menu. The menu is a rounded panel that expands upward on phones and desktops. It lists five numbered rows: 01 Home, 02 Subjects (with Subjects and progress, Graph, and planned Materials, Quizzes and AI tutor), 03 Notes, 04 Assignments and 05 Profile (with My profile and Sign out). The menu follows the light and dark theme. It has no semester switch yet, because that design is still open (NOTES, 15 Dec 2026).</p>
+<p><b>Bell.</b> The bell opens the notifications panel. The feed is built by <code>getNotifications</code>. It merges up to 30 announcements (for the student's division and visible subjects) with up to 15 recent assignment marks, sorted by time, with read flags. "Mark all read" calls <code>markAllRead</code>. The feed does not include deadline reminders. Those arrive only as push notifications.</p>
+<p><b>Focus.</b> The panels use <code>useFocusTrap</code>, so keyboard focus stays inside an open panel.</p>
+<p><b>Checked by.</b> No automated test. The layouts were checked by screenshot during the desktop pass (change note of 16 Dec 2026).</p>
+<div class="not-yet"><b>Not yet:</b> the semester switcher, and screens for Materials, Quizzes and the AI tutor. Those menu entries open the "Coming next" page (<code>app/(app)/[...soon]/page.tsx</code>).</div>
+
+<h2><span class="num">5.7</span>Theme system and design tokens</h2>
+<dl class="kv">
+  <dt>Files</dt><dd><span class="path">app/globals.css</span>, <span class="path">app/layout.tsx</span>, <span class="path">components/nav/useTheme.ts</span>, <span class="path">ThemeToggle.tsx</span>, <span class="path">components/pwa/brand.ts</span></dd>
+</dl>
+<p><b>Tokens.</b> Colours, type sizes, spacing, radii, shadows and durations are CSS variables in <code>app/globals.css</code>. Tailwind 4 reads them through an <code>@theme inline</code> block. There is no tailwind config file. Components use token names, never hex values or arbitrary values. The PWA brand file and the static pages under <code>public/</code> repeat the colour values, because they cannot read the stylesheet.</p>
+<p><b>Light and dark.</b> The theme is set with a <code>data-theme</code> attribute on the html element. A small inline script in <code>app/layout.tsx</code> reads the saved choice (localStorage key <code>weave-theme</code>) before the first paint, so there is no flash of the wrong theme. <code>useTheme</code> saves the choice, follows changes made in other tabs through the storage event, and runs the switch as a circular reveal with the View Transitions API. The dark palette is being changed to "Warm Charcoal" (Section 6.4).</p>
+<p><b>Type.</b> Urbanist is used for display and body text, and JetBrains Mono for small labels. Both are loaded with <code>next/font/google</code> (Section 2).</p>
+<p><b>Motion.</b> Entrance motion, stagger and transitions are CSS keyframes in <code>globals.css</code>. They sit inside <code>prefers-reduced-motion: no-preference</code> blocks, so reduced-motion users see the content without the movement.</p>
+<div class="not-yet"><b>Not yet:</b> the Motion library and GSAP timelines that AGENTS.md section 8 describes, and a token file for motion values in <code>components/motion/tokens.ts</code>.</div>
+
+<h2><span class="num">5.8</span>Subjects, units and topics</h2>
+<dl class="kv">
+  <dt>User sees</dt><dd>A list of the subjects of the open semesters, each with its covered-topic count, percentage and status band. Tapping one opens its units. Each unit shows a progress bar and its topics, with covered or not covered for each topic.</dd>
+  <dt>Files</dt><dd><span class="path">app/(app)/subjects/</span>, <span class="path">lib/db/queries/subjects.ts</span>, <span class="path">visibleSubjects.ts</span>, <span class="path">components/subjects/SubjectsScreen.tsx</span>, <span class="path">SubjectDetailScreen.tsx</span></dd>
+</dl>
+<p><b>Visibility.</b> <code>getVisibleSubjectIds</code> returns the core subjects of the student's program for semesters 3 up to the division's current semester, plus each elective the student picked. <code>getSubjectDetail</code> returns nothing for a subject outside that set, so a student cannot open another program's subject by typing its id.</p>
+<p><b>Display.</b> The subject screen has a filter (All, Core, Electives). Each subject card has a fixed pastel colour taken from the kit by its position. The detail page has a coloured header with the statistics, the units with their progress, and the topic rows with screen-reader text for the covered count.</p>
+<p><b>Electives.</b> A student sees only the options they picked. The picks are created by the seed. The app has no picker yet, so a student who has not been given a pick sees "Choose your elective".</p>
+<p><b>Checked by.</b> No automated test. The progress numbers are tested in Section 5.4.</p>
+<div class="not-yet"><b>Not yet:</b> the PYQ list inside a unit (PR #27), the elective picker (FR-1.3) and the semester switch (FR-3). Subjects of future semesters are not shown locked yet.</div>
+
+<h2><span class="num">5.9</span>Notes and links</h2>
+<dl class="kv">
+  <dt>User sees</dt><dd>A notes list (bento cards, subject filter chips, a search box), a new-note page, and an editor with a toolbar, Write, Split and Preview modes, a Title, Links, Body, and on desktop a table of contents and backlinks.</dd>
+  <dt>Files</dt><dd><span class="path">app/(app)/notes/</span>; <span class="path">lib/actions/notes.ts</span>; <span class="path">lib/db/queries/notes.ts</span>; <span class="path">components/notes/NotesScreen.tsx</span>, <span class="path">NoteEditorScreen.tsx</span>, <span class="path">LinkPicker.tsx</span>, <span class="path">markdown.tsx</span></dd>
+</dl>
+<p><b>Writes.</b> Four server actions: <code>save</code> (create or update), <code>addLink</code>, <code>removeLink</code> and <code>deleteNote</code>. Each one checks the session and parses its input with Zod. Each update is written with a condition on the owner, so another student's note cannot be changed. A link target is checked too. A topic must belong to a subject that the student can see. A note target must be one of the student's own notes. A self-link is refused with <code>SELF_LINK</code>. Duplicate links are ignored (unique index).</p>
+<p><b>Editor.</b> The editor is a Markdown textarea with a toolbar (bold, italic, code, headings and a <code>[[Link]]</code> button). It has Write, Split and Preview modes. The editor saves 800 ms after the last change and shows "Saved" or "New note". The preview uses a small renderer in <code>markdown.tsx</code> that builds React elements only. It never inserts raw HTML, so anything typed as a tag is shown as text.</p>
+<p><b>Links.</b> <code>[[Note title]]</code> is highlighted in the preview. It becomes a link when the title matches one of the student's notes. The editor's link picker lists topics and notes to attach. The note page shows the links, and the backlinks (notes that link here) are computed by <code>getNoteEditor</code>.</p>
+<p><b>Search.</b> The search box filters the notes already loaded on the page, by title and by preview text, in the browser. The database column <code>search_vector</code> and its GIN index exist, but no query uses them yet.</p>
+<p><b>Delete.</b> Deleting asks for confirmation ("This can't be undone") and removes the note and its links. There is no undo, although FR-5.4 asks for one.</p>
+<p><b>Edge cases.</b> An empty title is saved as "Untitled". The word count strips Markdown symbols and code blocks. Notes are limited to 200 characters of title, 100,000 characters of body and 50 pending links per save.</p>
+<p><b>Checked by.</b> No automated test covers the notes actions. The renderer was reviewed for raw HTML output (none).</p>
+<div class="not-yet"><b>Not yet:</b> a rich text editor (Tiptap, AGENTS.md section 2), undo on delete, full-text search on the server. The Wall and By subject views are in progress (Section 6.3).</div>
+
+<h2><span class="num">5.10</span>Assignments and countdowns</h2>
+<dl class="kv">
+  <dt>User sees</dt><dd>A list of the division's assignments in visible subjects, a calendar, and a detail sheet with the description, due time, countdown, status, marks and remark. Pending assignments past their due time are shown as waiting for the teacher.</dd>
+  <dt>Files</dt><dd><span class="path">app/(app)/assignments/page.tsx</span>, <span class="path">lib/db/queries/assignments.ts</span>, <span class="path">components/assignments/AssignmentsScreen.tsx</span>, <span class="path">AssignmentSheet.tsx</span>, <span class="path">CalendarView.tsx</span>, <span class="path">Countdown.tsx</span>, <span class="path">useNow.ts</span>, <span class="path">format.ts</span></dd>
+</dl>
+<p><b>Data.</b> <code>getAssignmentsPage</code> returns the assignments of the student's division whose subject is visible. Each item has the mark status (Pending when there is no mark row), the marks, the remark, the teacher's name and the unit label. Marks and remarks are returned only once a row exists.</p>
+<p><b>Deep links.</b> The push links open <code>/assignments?open=&lt;id&gt;</code>. The page validates the id as a UUID and opens the detail sheet on load. The in-app links use <code>?id=</code>, which the same screen also reads.</p>
+<p><b>Countdown.</b> <code>useNow</code> aligns its timer to the next step, so the countdown updates on the minute and does not drift.</p>
+<p><b>Submission.</b> Submission is on paper, as the requirements state. No student upload exists and none is planned.</p>
+<p><b>Checked by.</b> No automated test covers the assignments query. The reminder payloads that link here are tested in Section 5.11.</p>
+<div class="not-yet"><b>Not yet:</b> faculty creation, editing and marking (Section 7.2). Until f2 lands, the assignments come from the seed.</div>
+
+<h2><span class="num">5.11</span>Web Push and deadline reminders</h2>
+<dl class="kv">
+  <dt>User sees</dt><dd>In Profile, a "Remind me" switch. Tapping it asks the browser for permission. On iPhone the screen first explains that the app must be installed. Notifications arrive on the lock screen and open the right assignment.</dd>
+  <dt>Files</dt><dd><span class="path">components/pwa/PushToggle.tsx</span>, <span class="path">usePush.ts</span>; <span class="path">lib/actions/push.ts</span>; <span class="path">lib/db/queries/push.ts</span>; <span class="path">lib/push/config.ts</span>, <span class="path">send.ts</span>, <span class="path">reminders.ts</span>; <span class="path">app/api/cron/push-reminders/route.ts</span>; <span class="path">public/sw.js</span></dd>
+</dl>
+<p><b>Subscriptions.</b> The browser creates a push subscription with the VAPID public key. The action <code>savePushSubscription</code> checks that the endpoint is an https URL of at most 2,000 characters and that both keys are present. It then upserts the row keyed by the endpoint. If the same device signs in as another student, the row moves to that student. <code>removePushSubscription</code> deletes a row. Permission is requested only after a tap, never on load.</p>
+<p><b>Sending.</b> <code>sendPushToStudent</code> loads every subscription of the student and sends the payload with <code>web-push</code>, with a time-to-live of 24 hours. A push service that answers 404 or 410 means the subscription is gone, so the row is deleted. Other failures are logged. The function never throws and returns the sent and failed counts.</p>
+<p><b>Which reminders are due.</b></p>
+<ul>
+  <li><b>due_2d.</b> Assignments due between 24 and 48 hours from now (a rolling window, not a calendar day). Students of the division whose <code>notify_deadline</code> switch is on and who have no mark or a "not submitted" mark.</li>
+  <li><b>due_today.</b> Assignments due after now and up to the end of the current day in Asia/Kolkata. The day boundaries use the fixed +05:30 offset. The same students are chosen.</li>
+  <li><b>new and status.</b> <code>notifyNewAssignment</code> and <code>notifyStatusMarked</code> are written and tested, but nothing calls them yet. They are for the faculty tools (Section 7.2).</li>
+</ul>
+<p><b>No duplicates.</b> Before sending, the job inserts a row in <code>push_log</code> with <code>ON CONFLICT DO NOTHING</code>. It sends only if the insert returned a row. A second run finds the row and skips the student. The claim happens before the send, so a failed send is not retried for that student. The team chose this because the HTTP driver has no transactions (NOTES, 24 Nov 2026). The notification tag is <code>assignment-&lt;id&gt;</code>, so a newer reminder for the same assignment replaces the older one on the device.</p>
+<p><b>Cron route.</b> <code>GET /api/cron/push-reminders</code> returns 500 when <code>CRON_SECRET</code> is not configured and 401 when the bearer token does not match. Otherwise it runs the reminders and returns <code>{ checked, sent, failed }</code>. The proxy lets <code>/api/cron/</code> through, so the bearer check is the only guard on that route.</p>
+<p><b>Service worker.</b> The push handler in <code>public/sw.js</code> shows the notification. The click handler focuses an open Weave window or opens the link. It accepts only same-origin paths that start with a single slash.</p>
+<p><b>Checked by.</b> <code>lib/push/reminders.test.ts</code>: 15 tests (payloads and their IST formatting, the end-of-day and start-of-day boundaries, the claim and skip logic, new and status pushes, and the cron authorisation check). <code>lib/actions/push.test.ts</code>: 14 tests (input checks, authentication and the error paths).</p>
+<div class="not-yet"><b>Not yet:</b> a schedule for the route. The repository has none, so reminders run only when something calls the route. The hosting plan decides how (Section 7.9). Announcement pushes are not built: the <code>push_kind</code> enum has no announcement value, so one would need a migration (Proposed in Section 7.3).</div>
+
+<h2><span class="num">5.12</span>PWA and offline</h2>
+<dl class="kv">
+  <dt>User sees</dt><dd>The app installs from the browser. Opened while offline, the app shows a Weave page instead of a browser error. Pages the student has already opened online can be shown again.</dd>
+  <dt>Files</dt><dd><span class="path">app/manifest.ts</span>, <span class="path">app/icon.tsx</span>, <span class="path">app/apple-icon.tsx</span>, <span class="path">components/pwa/brand.ts</span>, <span class="path">ServiceWorkerRegister.tsx</span>, <span class="path">app/offline/page.tsx</span>, <span class="path">public/sw.js</span></dd>
+</dl>
+<p><b>Manifest.</b> <code>app/manifest.ts</code> sets the name and short name (Weave), <code>start_url</code> and <code>scope</code> to <code>/</code>, <code>display</code> to standalone, portrait orientation, and the theme and background colour to the night colour. Icons are 192 and 512 pixels, and a 512 pixel maskable icon. The icon routes come from <code>generateImageMetadata</code> in <code>app/icon.tsx</code>, so the URLs are <code>/icon/192</code>, <code>/icon/512</code> and <code>/icon/maskable</code>. The Apple touch icon is 180 pixels.</p>
+<p><b>Service worker.</b> The worker is written by hand in <code>public/sw.js</code> (cache version <code>weave-v2</code>). On install it caches only <code>/offline</code>. The home and login pages are not cached, because they redirect depending on the session. On activate it deletes caches from older versions. On fetch: <code>/_next/static</code> files, fonts and images are served cache first. Page navigations are network first, and the response is stored when it is OK and not a redirect. If the network fails, the worker serves the stored page, and otherwise the offline page. API calls are never cached.</p>
+<p><b>Offline page.</b> <code>app/offline/page.tsx</code> is a branded page in the app's type and colours.</p>
+<p><b>Install.</b> The browser's install prompt is used as the browser provides it. The app has no install button in Profile yet.</p>
+<p><b>Checked by.</b> No automated check. Installability and the Lighthouse score are not recorded in the repository.</p>
+<div class="not-yet"><b>Not yet:</b> the install button and the iOS install steps in Profile; stale-while-revalidate for data; the update prompt ("New version available"); the offline banner; offline note editing with a queue (Phase 4, Section 7.15). The service worker is hand-written, so Serwist, the library named in <code>AGENTS.md</code>, is not used.</div>
+
+<h2><span class="num">5.13</span>Graph view (SVG)</h2>
+<dl class="kv">
+  <dt>User sees</dt><dd>A tree of the syllabus. A subject is at the left, its units in the middle, its topics on the right, and the student's notes as diamonds further right. Dashed lines show links. A switch chooses "With notes" or "Syllabus". Tapping a node shows its details. On phones the details appear in a sheet.</dd>
+  <dt>Files</dt><dd><span class="path">app/(app)/graph/page.tsx</span>, <span class="path">lib/db/queries/graph.ts</span>, <span class="path">components/graph/GraphScreen.tsx</span>, <span class="path">layout.ts</span>, <span class="path">types.ts</span>, <span class="path">GraphSkeleton.tsx</span>, <span class="path">GraphError.tsx</span></dd>
+</dl>
+<p><b>Data and layout.</b> <code>getGraphData</code> loads one subject at a time. The default is the first visible subject of the current semester. It returns the units, the topics with a <code>covered</code> flag from <code>isTopicCovered</code>, and the student's notes with their topic and note links. <code>layout.ts</code> places the columns and computes the SVG coordinates. The screen draws the SVG in plain React, with no graph library.</p>
+<p><b>Decisions.</b> The team chose a simple SVG tree first, as the requirements ask. A radial view is excluded. A semester switch inside the graph is excluded (AGENTS.md section 14). The React Flow layout is a later extra.</p>
+<p><b>Checked by.</b> No automated test. The desktop version is in progress (Section 6.2).</p>
+<div class="not-yet"><b>Not yet on main:</b> the covered-path lines, the progress summary strip, the hover card, the "Show what's left" switch and the detail panel (all in progress on the g1 worktree). React Flow with dagre (Phase 4).</div>
+
+<h2><span class="num">5.14</span>Profile</h2>
+<dl class="kv">
+  <dt>User sees</dt><dd>The student's own details: name, email, enrollment number, program, division, semester and phone if set. Notification switches for deadlines, new assignments and status. The push switch. Sign out.</dd>
+  <dt>Files</dt><dd><span class="path">app/(app)/profile/page.tsx</span>, <span class="path">lib/db/queries/profile.ts</span>, <span class="path">lib/actions/profile.ts</span>, <span class="path">components/profile/ProfileScreen.tsx</span>, <span class="path">types.ts</span></dd>
+</dl>
+<p><b>Writes.</b> <code>updateNotify</code> validates the three booleans with Zod and writes them to the student row. The list fields come from the department list and are read-only, as FR-7.1 asks.</p>
+<p><b>Checked by.</b> No automated test. The notification switches are the same flags the reminder query reads, which is tested in Section 5.11.</p>
+<div class="not-yet"><b>Not yet:</b> editing the phone number and photo, changing electives, the install button, the semester switch, and the iOS install instructions (FR-7.2).</div>
+
+<h2><span class="num">5.15</span>Static pages (team, deck and ER diagram)</h2>
+<p>Three static pages sit in <code>public/</code> and are served as files, so the app's gate does not block them. They are not part of the student app.</p>
+<ul>
+  <li><b>Team progress page</b> (<span class="path">public/team/</span>). It shows the status of each work area, the backend split, the access state of each member and a code map. Its content is in <span class="path">data.js</span>, and it is updated after each merge.</li>
+  <li><b>Pitch deck</b> (<span class="path">public/deck/</span>). Five slides. It loads GSAP and two plugins from a CDN. Because it is a separate static page, the GSAP code is not sent to any app screen.</li>
+  <li><b>Interactive ER page</b> (<span class="path">public/er/</span>). A simplified diagram of eight entities and nine relationships. Click an entity to read its meaning. The full schema has 19 tables (Section 4), so the page is a summary.</li>
+</ul>
+
+<!-- ============ 6 WIP ============ -->
+<h1><span class="num">6</span>Work in progress</h1>
+<p>Four items are not on <code>main</code> yet. Each one below states what exists, where it lives and what remains.</p>
+
+<h2><span class="num">6.1</span>Semester 5 previous-year questions (PR #27)</h2>
+<table>
+  <tbody>
+    <tr><th>Owner</th><td>Farhin Khan</td></tr>
+    <tr><th>Branch and state</th><td><code>feat/s2-sem5-pyqs</code>, open pull request #27</td></tr>
+    <tr><th>What it adds</th><td>A <code>pyq_questions</code> table (migration 0001), 459 questions from 31 papers for the 8 semester 5 subjects. Each question is tagged to one of the official units 1 to 5 and keeps the paper year, exam name and the source link. Queries <code>getUnitPyqs</code> (newest first, visible subjects only) and <code>getSubjectPyqCounts</code>. Eight unit tests in <code>pyqs.test.ts</code> on the branch.</td></tr>
+    <tr><th>Remaining</th><td>Review of the data and the query, a squash merge, a re-seed of the live database with <code>npm run db:seed</code> (the seed is idempotent), and the PYQ list inside each unit.</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="num">6.2</span>Graph desktop layout and progress (g1)</h2>
+<table>
+  <tbody>
+    <tr><th>Owner</th><td>Gemini worker, reviewed by the lead</td></tr>
+    <tr><th>Where it lives</th><td>Git worktree <code>weave-wt/g1-graph-desktop-progress</code> on branch <code>feat/g1-graph-desktop-progress</code>. The branch head is still the <code>main</code> commit. Four files are modified and five are new: <code>GraphHoverCard.tsx</code>, <code>GraphPanel.tsx</code>, <code>GraphSummary.tsx</code>, <code>progress.ts</code> and <code>utils.ts</code>. Nothing is committed.</td></tr>
+    <tr><th>What it adds</th><td>Full-width layout on desktop; covered tree lines drawn in the lime colour; a hover or keyboard-focus card with the topic's progress (not on touch devices); a "Show what's left" switch that dims covered topics; a summary strip with the subject percentage and status name; a sticky detail panel; a tablet layout that stacks the panel below the graph. The phone layout is kept.</td></tr>
+    <tr><th>Checks</th><td>The worker's report says typecheck, lint and screenshot checks were not run. They must run before review.</td></tr>
+    <tr><th>Remaining</th><td>Run typecheck, lint and the Playwright screenshots at 390, 768 and 1440 pixels. Compare with the references. Commit on the branch, open a pull request, review the diff, and merge.</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="num">6.3</span>Notes: Wall and By subject views</h2>
+<p>The notes list has been reworked into a full-width "Wall" of masonry cards and a "By subject" view. The changes are uncommitted on <code>main</code> in <code>components/notes/NotesScreen.tsx</code>, <code>components/notes/types.ts</code> and <code>lib/db/queries/notes.ts</code>. The remaining work is to review the diff, run the checks, and commit with a change note.</p>
+
+<h2><span class="num">6.4</span>Dark palette "Warm Charcoal"</h2>
+<p>The dark theme colours are being changed to a warm charcoal palette (the comment in <code>app/globals.css</code> says it was chosen on 18 December 2026). The change is uncommitted. <code>components/pwa/brand.ts</code> must match the new values, because it repeats the colours for the manifest. The remaining work is to check contrast and the screens in dark mode, then commit.</p>
+
+<h2><span class="num">6.5</span>Documents outside the app</h2>
+<p>Several academic documents (the research paper, the posters and the workflow diagram under <code>docs/academic/</code>) are uncommitted on <code>main</code>. They do not affect the app. The team lead will review and commit them separately. This document sits in its own folder and is also uncommitted until review.</p>
+
+<!-- ============ 7 FUTURE ============ -->
+<h1><span class="num">7</span>Future implementation plan</h1>
+<p>This section describes how each unbuilt part will be built. Items are in the order the team plans to take them. Each item gives the goal, the design (tables, routes, actions and libraries), the steps, the risks and the test plan. Where the design is not in the planning documents, the text is marked <b>Proposed</b>.</p>
+<div class="box">
+  <p><b>Rules that apply to every item.</b> Only the libraries already named in <code>AGENTS.md</code> or <code>package.json</code> are used. A new major library needs the user's approval first. Every write goes through a server action with a session check, a Zod schema, an ownership or scope check and a typed result. Every table has UUID keys and timestamps. Each feature is finished, with loading, empty and error states, mobile and desktop layouts, and reduced motion, before the next one starts.</p>
+</div>
+
+<h2><span class="num">7.1</span>Faculty sign-in and teaching map (task f1)</h2>
+<p><b>Goal.</b> Faculty sign in with a demo account and see the subjects and divisions they teach. This is the base for every faculty screen. Owner: Aashi Sajjan.</p>
+<p><b>Design.</b> A table <code>faculty_teaching</code> (faculty user, subject, division, unique on the three). A demo faculty account created by the seed, with the same sign-in path as students but an entry on a faculty list. A guard <code>requireFaculty()</code> in <code>lib/auth/faculty.ts</code>, and a session cookie that records the role. The users table already has the <code>faculty</code> role value. The demo sign-in goes through a server action in <code>lib/actions/facultyAuth.ts</code>.</p>
+<p><b>Steps.</b> Add the table and its migration. Extend the seed with a demo faculty and teaching rows. Write <code>requireFaculty</code> with unit tests. Write the faculty home query. Add a faculty sign-in screen and a teaching screen.</p>
+<p><b>Risks.</b> A student cookie must never open a faculty page. The guard must check the role on the server every time, not only in the proxy. The demo faculty account must never exist in production.</p>
+<p><b>Testing.</b> Vitest tests for <code>requireFaculty</code> (student denied, faculty allowed, teaching scope). An end-to-end check that a student is sent away from faculty pages.</p>
+
+<h2><span class="num">7.2</span>Faculty assignments, marking and class progress (task f2)</h2>
+<p><b>Goal.</b> A faculty member creates, edits and deletes assignments for their divisions, marks each student as Submitted, Late or Not submitted with optional marks and a remark, and sees class progress as totals only.</p>
+<p><b>Design.</b> Actions <code>createAssignment</code>, <code>updateAssignment</code>, <code>deleteAssignment</code> and <code>markAssignment</code>, all behind <code>requireFaculty</code> and a scope check (the faculty member teaches the subject and the division). Marking writes <code>assignment_marks</code> as an upsert. After a create, the action calls <code>notifyNewAssignment</code>. After a mark, it calls <code>notifyStatusMarked</code>. Both functions already exist (Section 5.11). Class progress is a query that returns counts per status and coverage totals per unit. It never returns a note or note text.</p>
+<p><b>Steps.</b> Write the actions and their Zod schemas. Write the tests. Build the faculty screens for the list, the create form and the marking table. Wire the push calls. Check the scope rule with tests.</p>
+<p><b>Risks.</b> A faculty member must not mark another division's students (scope check). Deleting an assignment cascades to its marks, so the delete needs a confirmation. Push calls must happen after the write, and a failed push must not undo the mark.</p>
+<p><b>Testing.</b> Unit tests for every action's scope and validation. An end-to-end run with a faculty and a student account, checking that the status appears and that the reminder is sent once.</p>
+
+<h2><span class="num">7.3</span>Teacher announcements in the bell</h2>
+<p><b>Goal.</b> Faculty post an announcement to a division or a subject, with a kind (exam, material, class, assignment) and an optional PDF. Students see it in the bell and on Home, and can receive a push.</p>
+<p><b>Design.</b> The tables and the bell feed are already built (Section 5.6). The composer is a faculty screen that calls a new action <code>createAnnouncement</code> with the same guard as f2. <b>Proposed:</b> add an <code>announcement</code> value to the <code>push_kind</code> enum in a migration, and call a push function after the insert, with the same claim-before-send rule. The PDF needs object storage, which is planned in Section 7.5.</p>
+<p><b>Steps.</b> Add the action and tests. Build the composer. Add the push kind and its migration. Check the Home count and the read state.</p>
+<p><b>Risks.</b> A faculty member must not post to a division they do not teach. The bell must not show a subject that the student cannot see (the feed already filters by visible subjects). Push sends to many students need batching (Section 7.10).</p>
+<p><b>Testing.</b> Action tests for scope and validation. A check that the bell count and the unread state update after a read.</p>
+
+<h2><span class="num">7.4</span>Admin CSV import and moving divisions to the next semester</h2>
+<p><b>Goal.</b> The department's admin loads the real student list and the syllabus plan from CSV files, and moves divisions to the next semester at the start of a term.</p>
+<p><b>Design.</b> <b>Proposed:</b> an admin page that accepts a CSV file, parses it with a small parser written in the project (no new dependency), validates each row with a Zod schema, and shows a preview with the errors before anything is written. Students are upserted by enrollment number, with the email as a second key. Subjects and program plans are upserted by code. A move-semester action changes <code>divisions.current_semester</code> after a confirmation that shows the number of divisions and students affected. The guard is <code>requireAdmin</code>.</p>
+<p><b>Steps.</b> Write the parser and its tests. Write the row schema. Write the preview and the commit step. Write the move action. Build the admin screens.</p>
+<p><b>Risks.</b> A wrong CSV can move or deactivate the wrong students, so the preview and the confirmation are required, and inactive rows are never deleted. Column names can differ between sources, so the header check must be strict. The move must not run twice by accident.</p>
+<p><b>Testing.</b> Parser tests with good and bad files. Tests that a second import makes no changes. Tests that the move changes only the chosen divisions.</p>
+
+<h2><span class="num">7.5</span>Material uploads to object storage</h2>
+<p><b>Goal.</b> Faculty upload PDFs and slides per unit. Students can open them through a short-lived link. Students never upload anything.</p>
+<p><b>Design.</b> A private bucket <code>materials</code> on Neon Object Storage (S3-compatible). The environment already holds the access key, secret, endpoint and region, and the bucket name variable <code>STORAGE_BUCKET_MATERIALS</code>. A table <code>resources</code> (unit or subject, title, object key, size, uploader, created at). Faculty get a presigned upload link from an action with <code>requireFaculty</code>. Students get a presigned download link from an action that checks that the material belongs to a visible subject. <b>Decision needed:</b> the docs name no S3 client library. Using one needs the user's approval (AGENTS.md section 2).</p>
+<p><b>Steps.</b> Decide the client library with the user. Add the table. Write the upload and download actions. Add the upload size and type limits. Build the faculty upload screen and the student list.</p>
+<p><b>Risks.</b> Links must expire quickly. The object key must not contain the student's data. File types must be checked on the server, not by the file name only.</p>
+<p><b>Testing.</b> Action tests for scope and for expired or foreign links. An end-to-end upload and download with two accounts.</p>
+
+<h2><span class="num">7.6</span>Semester switcher</h2>
+<p><b>Goal.</b> A student can view past and current semesters. Future semesters are shown but locked.</p>
+<p><b>Design.</b> A <code>?sem=</code> parameter read by Home, Subjects and Assignments. The queries already take the open semesters from the division's current semester, so the switch needs a semester filter in each query and a locked state for semesters above the current one. The design of the switch is still open (NOTES, 15 Dec 2026), so this item waits for the user's decision.</p>
+<p><b>Risks.</b> A student must not see a future semester's content through the parameter, so the server checks the number against the current semester.</p>
+<p><b>Testing.</b> Query tests for a semester above the current one, and an end-to-end check that the locked state appears.</p>
+
+<h2><span class="num">7.7</span>Onboarding and electives</h2>
+<p><b>Goal.</b> After the first sign-in, the student sees the details from the list (FR-1.2) and picks one elective for each group (FR-1.3). Both can be changed later in Profile.</p>
+<p><b>Design.</b> A route <code>/onboarding</code> that the layout sends a student to when the student has no elective pick for the current semester. An action <code>saveElectives</code> that writes <code>student_electives</code> with the scope check (the option belongs to the student's program and semester). The table exists already. The optional phone number is saved in the same step.</p>
+<p><b>Risks.</b> A student must not be stuck on onboarding. The route needs a skip path that still shows the core subjects. The picks must be validated against the group, not accepted from the client.</p>
+<p><b>Testing.</b> Action tests for a pick outside the group. An end-to-end run through the onboarding.</p>
+
+<h2><span class="num">7.8</span>Profile completion: install, phone, photo and electives</h2>
+<p><b>Goal.</b> The student can install the app from Profile, edit the phone number and photo, and change electives.</p>
+<p><b>Design.</b> An install button that uses the browser's install prompt on Android and shows the Add to Home Screen steps on iPhone, where no prompt exists. The phone number is saved by a validated action. The photo is stored in object storage (Section 7.5) and its key kept on the user row. The elective change reuses <code>saveElectives</code> from Section 7.7.</p>
+<p><b>Risks.</b> The install prompt must be shown only after the student taps the button. The photo must be checked for type and size on the server.</p>
+<p><b>Testing.</b> Action tests for the phone format. A manual check on an Android and an iPhone device, recorded in the repository.</p>
+
+<h2><span class="num">7.9</span>Reminder schedule</h2>
+<p><b>Goal.</b> The reminder route runs on a schedule, so deadline pushes are sent without anyone calling it.</p>
+<p><b>Design.</b> The HANDOFF notes say that Vercel Hobby allows daily cron jobs in <code>vercel.json</code>, and that hourly or 30-minute runs need a Pro plan or an external caller. <b>Proposed:</b> first add a daily <code>vercel.json</code> schedule (the due-today reminder would then run once a day). For more frequent runs, use an external scheduler that calls the route with the bearer token every 30 minutes. The team picks one before the pilot. The route itself does not change.</p>
+<p><b>Risks.</b> A daily run sends the due-today reminder late. The external caller must hold the secret safely. A failing run must show up somewhere, so the response counts must be read by someone.</p>
+<p><b>Testing.</b> A run against the development branch with a test assignment due in one day, checking that the push is sent once and not again on the next run.</p>
+
+<h2><span class="num">7.10</span>Hardening: rate limits, errors, backups and the pilot checks</h2>
+<p><b>Goal.</b> The app is safe and recoverable for 100 to 300 students.</p>
+<p><b>Design.</b> (a) Rate limits on sign-in code requests and on the cron route, with a small counter table or a Vercel rate rule. <b>Proposed.</b> (b) Structured error logs with a request id, in place of <code>console.error</code>. (c) A review of every server action for scope, using the checklist in <code>CLAUDE.md</code>. (d) Backups: Neon branch snapshots before each release, and a tested restore. (e) Batched push sends of 50 at a time, as the scale plan says. (f) Per-user caching with cache tags, replacing the broad <code>revalidatePath</code> calls, as the scale plan says. (g) Removal of the demo bypass for production. (h) Rotation of every database password that a development branch shares with production.</p>
+<p><b>Steps.</b> Do (g) and (h) before any real student signs in. Then (a), (c) and (d). Then (b), (e) and (f).</p>
+<p><b>Risks.</b> A rate limit that is too tight locks out real students on campus Wi-Fi, where many share one address. Caching errors can show one student another student's data, so cache keys must include the user.</p>
+<p><b>Testing.</b> Tests for each limit. A review of every action. A restore drill from a snapshot.</p>
+
+<h2><span class="num">7.11</span>Load test, performance and accessibility</h2>
+<p><b>Goal.</b> Prove the targets in the requirements: LCP under 2.5 s, INP under 200 ms, CLS under 0.05, first-load JavaScript under 200 KB gzip per route, 200 virtual students with p95 under 800 ms and error rate under 1%, and WCAG 2.2 AA on each screen.</p>
+<p><b>Design.</b> k6 scripts in <code>tests/load/</code>, run against a seeded test branch of 300 students: ramp from 0 to 200 virtual students over 2 minutes, hold for 5 minutes, and run the path login, Home, Subjects, a unit, a topic, a note save every 5 seconds, Assignments and Profile. Lighthouse on a throttled mobile profile for each main screen. An automated accessibility scan (axe in Playwright) on each screen, plus a manual keyboard pass. Results go into <code>docs/testing.md</code>.</p>
+<p><b>Risks.</b> A test branch with a smaller compute size gives numbers that are too pessimistic. The free plan limits compute and storage, so the numbers must say which plan was used.</p>
+<p><b>Testing.</b> The runs themselves. Each run records the date, the commit and the plan.</p>
+
+<h2><span class="num">7.12</span>Phase 4: material ingestion and embeddings</h2>
+<p><b>Goal.</b> Uploaded faculty material and the student's own notes become searchable by meaning, as the base for the tutor and the quizzes.</p>
+<p><b>Design.</b> Following <code>docs/ai.md</code>: extract the text of each PDF page or slide, split it into chunks of about 600 tokens with 80 tokens of overlap, embed each chunk with the Gemini embedding model (its name and output size live only in <code>lib/ai/config.ts</code>), and store the result in <code>resource_chunks</code> (content, page or slide number, embedding vector) and <code>note_chunks</code> for notes. Notes are embedded in the background after a save, debounced. The vector column uses the pgvector extension that is already enabled. A search query filters by the student's visible subjects and own notes before the nearest-neighbour step, so no other student's data can come back.</p>
+<p><b>Steps.</b> Add the tables and an HNSW index. Write the extraction and chunking code with tests. Write the embed step with batching and retry with backoff. Write the background job for note chunks.</p>
+<p><b>Risks.</b> The embedding model cannot change later without re-embedding everything. Free-tier limits can stop a large upload, so ingestion must resume. Text extraction from scanned PDFs can fail, and the failure must be shown to faculty.</p>
+<p><b>Testing.</b> Chunking tests on fixed text. A permission test: a student's search never returns a chunk from another student or from a subject the student does not take.</p>
+
+<h2><span class="num">7.13</span>Grounded AI tutor</h2>
+<p><b>Goal.</b> A student asks a question and gets a short answer that cites only the faculty material and the student's own notes. If nothing relevant exists, the answer says "Not covered in your material" and suggests a unit or topic.</p>
+<p><b>Design.</b> Following <code>docs/ai.md</code>: a route handler <code>/api/ai/tutor</code> that checks the session and the daily quota (table <code>ai_usage</code>), embeds the question, retrieves the top eight chunks above a similarity threshold within the permitted scope, builds a prompt with numbered sources, and streams the answer with citation numbers. Groq is the primary model for chat and Gemini the fallback, as <code>AGENTS.md</code> section 9 requires. Routing and model names live only in <code>lib/ai/config.ts</code>. Prompts live only in <code>lib/ai/prompts/</code>. The conversation is saved in <code>ai_conversations</code> and <code>ai_messages</code>. A failed primary call falls back once, then shows a friendly message.</p>
+<p><b>Steps.</b> Depends on Section 7.12. Write the prompt and the quota. Write the route with the stream. Build the chat screen with the citations. Test the fallback path with a forced error.</p>
+<p><b>Risks.</b> The model can still invent a claim. The threshold and the "Not covered" rule reduce this, and the tests must check the citations. Quota messages must never crash the page. A student's question and its answer are personal, so they are kept private, as notes are.</p>
+<p><b>Testing.</b> Tests for the quota, the threshold, the no-source answer and the citation format. A fallback test. A manual check of ten questions against the material.</p>
+
+<h2><span class="num">7.14</span>Practice quizzes that feed progress</h2>
+<p><b>Goal.</b> A student takes a short quiz on a unit. The best score counts toward the topic and unit progress.</p>
+<p><b>Design.</b> Tables <code>quizzes</code> (unit, material hash, questions as JSON) and <code>quiz_attempts</code> (student, quiz, score, answers). Questions are generated from the unit's faculty material with Groq (Gemini as fallback) and validated with the Zod schema in <code>lib/ai/schemas.ts</code>: five to ten questions, four options each, one correct index, an explanation and a topic id. Quizzes are cached per unit and material hash. Progress then uses the full formula in <code>lib/progress</code>: a topic is covered when it has a note link and its best quiz score is at least 50%, and unit percentage is 0.7 times coverage plus 0.3 times the quiz average.</p>
+<p><b>Steps.</b> Add the tables. Add the generator with its schema. Add the quiz screen. Extend the progress engine and its tests. Recheck every number on the Home and Subjects screens.</p>
+<p><b>Risks.</b> A wrong answer key misleads students, so each quiz needs a faculty review option. Changing the formula changes every number the students see, so the change must be announced. A quiz with no material must not be generated.</p>
+<p><b>Testing.</b> Progress tests for each case of the formula (no quiz, a passing quiz, a failing quiz). Schema tests for the generator output.</p>
+
+<h2><span class="num">7.15</span>Offline note editing</h2>
+<p><b>Goal.</b> A student edits notes with no connection. The edits are sent when the connection returns.</p>
+<p><b>Design.</b> The editor writes each change to an IndexedDB queue, keyed by note id, with the note's last known <code>updated_at</code>. The app replays the queue when the browser reports it is online, using the server action for each note. Conflict rule from <code>docs/pwa.md</code>: the last write wins, but when the server copy is newer, the app keeps both as a "conflict copy" note. <b>Decision needed:</b> <code>docs/pwa.md</code> names <code>idb-keyval</code> "or similar". A small wrapper over the browser's own IndexedDB API needs no library, and is the first choice. A library needs the user's approval.</p>
+<p><b>Steps.</b> Write the queue and its tests. Add the replay with its retry. Add the conflict copy. Add the offline banner that uses the online state.</p>
+<p><b>Risks.</b> Lost edits are the worst outcome, so the queue must survive a reload and must clear only after the server confirms. Two devices can edit one note, which the conflict rule covers. Storage limits on old phones must be handled.</p>
+<p><b>Testing.</b> Unit tests for the queue and the conflict rule. An end-to-end run with the network turned off and then on.</p>
+
+<h2><span class="num">7.16</span>React Flow graph layout</h2>
+<p><b>Goal.</b> Replace the simple SVG tree with an interactive layout that a student can pan and zoom, with the same data.</p>
+<p><b>Design.</b> React Flow and dagre, both named in <code>AGENTS.md</code> section 2 for Phase 4, with a tree layout. The data comes from <code>getGraphData</code> unchanged. The graph is loaded only on the graph screen, so it does not add weight to other screens. The SVG tree stays as the fallback for browsers without the needed features.</p>
+<p><b>Steps.</b> Install the two libraries (user approval first). Build the node and edge mapping. Port the covered-path and progress overlays from the g1 work. Compare the phone and desktop screens with the references.</p>
+<p><b>Risks.</b> The graph is the heaviest screen. The bundle limit (200 KB gzip per route) must hold. Pan and zoom must work with touch and with the keyboard.</p>
+<p><b>Testing.</b> A bundle size check on the route, a Playwright check of pan, zoom and selection, and a screenshot comparison.</p>
+
+<!-- ============ 8 PROCESS ============ -->
+<h1><span class="num">8</span>Development process</h1>
+
+<h2><span class="num">8.1</span>AI-assisted orchestration</h2>
+<p>The team builds Weave with AI tools in a defined loop. The rules are in <code>CLAUDE.md</code> and <code>AGENTS.md</code>.</p>
+<ul>
+  <li><b>Orchestrator and reviewer.</b> Claude Code plans the work, writes a task file for each piece, chooses the model for each task, reviews the diff, runs the checks, compares screens with the references, and reports to the user. The change notes record the model used for each session (for example Claude Opus 5.5 for the planning and review sessions).</li>
+  <li><b>Workers.</b> Gemini models run in the Antigravity IDE and through the <code>agy</code> command line. Per the change notes, the backend tasks b1 to b3 used Gemini 3.8 Flash, and the syllabus tasks s1 and s2 used Gemini 4 Hydrogen (high). Only the Hydrogen models were available on the account at the time (NOTES, 10 Dec 2026), so the top tier named in <code>CLAUDE.md</code> was not used.</li>
+  <li><b>Teammates.</b> Each teammate owns a backend area and works in their own Antigravity session with the prompt in <code>tasks/BACKEND_START_HERE.md</code>. They open pull requests, and the lead reviews and merges them.</li>
+  <li><b>Task files.</b> Each task is a file in <code>tasks/</code> with a front matter (branch, model, <code>files_allowed</code>, <code>subagents</code>), a goal, the references, the steps, and a done-when list. Parallel tasks must have disjoint <code>files_allowed</code>.</li>
+  <li><b>Worktrees.</b> A worker's copy is a git worktree in <code>../weave-wt/&lt;name&gt;</code>. A worker writes <code>REPORT.md</code> and ends with TASK COMPLETE. No report means the task failed.</li>
+</ul>
+
+<h2><span class="num">8.2</span>Branches, commits and pull requests</h2>
+<ul>
+  <li>Commits do not go straight to <code>main</code>. Branch names are <code>feat/&lt;id&gt;-&lt;slug&gt;</code>, <code>fix/&lt;slug&gt;</code>, <code>chore/&lt;slug&gt;</code> or <code>docs/&lt;slug&gt;</code>.</li>
+  <li>Commits follow the conventional form with a scope, for example <code>feat(push): deadline reminders and event pushes</code>.</li>
+  <li>Pull requests are squash merged. The thirty commits on <code>main</code> carry the pull request numbers, which run from #1 to #29.</li>
+  <li>Every session that changes files writes a change note in <code>docs/changes/YYYY-MM-DD-&lt;slug&gt;.md</code>, with the files changed, the design decisions, the assumptions and the follow-ups.</li>
+  <li><code>NOTES.md</code> is the decision log. Each assumption is written there with a date and a reason. <code>HANDOFF.md</code> is the start-of-session note.</li>
+</ul>
+
+<h2><span class="num">8.3</span>Checks before a merge</h2>
+<table>
+  <thead><tr><th>Check</th><th>Command</th><th>What it covers</th></tr></thead>
+  <tbody>
+    <tr><td>Types</td><td><code>npm run typecheck</code></td><td>Runs <code>next typegen</code> and <code>tsc --noEmit</code> in strict mode.</td></tr>
+    <tr><td>Lint</td><td><code>npm run lint</code></td><td>ESLint with the Next.js configuration.</td></tr>
+    <tr><td>Unit tests</td><td><code>npm run test</code></td><td>Vitest, 70 tests in 7 files.</td></tr>
+    <tr><td>End to end</td><td><code>npm run e2e</code></td><td>Playwright, the smoke test on the mobile and desktop projects.</td></tr>
+    <tr><td>Build</td><td><code>npm run build</code></td><td>Production build. Vercel runs it on every merge.</td></tr>
+    <tr><td>Scope</td><td>Review step</td><td>Only the files in <code>files_allowed</code> change. No secret, no <code>any</code>, no hex value in a component, and no silent fallback that hides a failure.</td></tr>
+  </tbody>
+</table>
+<p>The repository has no continuous integration workflow, so these checks run on the developer's machine. The Vercel build on merge is the only automatic build.</p>
+
+<h2><span class="num">8.4</span>Deployment</h2>
+<p>A merge to <code>main</code> triggers a Vercel production build. Migrations are applied with the unpooled URL before the code that needs them is released. The seed never runs against production (Section 4.4). Teammates test their work on their own Neon development branches (<code>dev-teammate</code>, <code>dev-aashi-sajjan</code>, <code>dev-farhin</code>), each created from the production branch.</p>
+
+<!-- ============ 9 TESTING ============ -->
+<h1><span class="num">9</span>Testing and quality</h1>
+
+<h2><span class="num">9.1</span>What is tested today</h2>
+<table>
+  <thead><tr><th>Test file</th><th>Tests</th><th>What it checks</th></tr></thead>
+  <tbody>
+    <tr><td><code>lib/actions/auth.test.ts</code></td><td>17</td><td>Sign-in actions: email format, the student list, inactive students, the demo bypass, rate limits, invalid codes, linking and sign-out.</td></tr>
+    <tr><td><code>lib/actions/push.test.ts</code></td><td>14</td><td>Push subscription actions: input checks, sign-in requirement, error handling.</td></tr>
+    <tr><td><code>lib/auth/cookie.test.ts</code></td><td>5</td><td>Cookie signing, verification, tampering and expiry.</td></tr>
+    <tr><td><code>lib/envSchema.test.ts</code></td><td>4</td><td>Environment validation, including empty values and the domain list.</td></tr>
+    <tr><td><code>lib/progress/index.test.ts</code></td><td>13</td><td>The coverage rule, unit, subject and semester percentages, clamping and status bands.</td></tr>
+    <tr><td><code>lib/push/reminders.test.ts</code></td><td>15</td><td>Reminder payloads, Asia/Kolkata day boundaries, duplicate handling and the cron authorisation check.</td></tr>
+    <tr><td><code>lib/utils.test.ts</code></td><td>2</td><td>The class-name helper.</td></tr>
+    <tr><td><code>e2e/smoke.spec.ts</code></td><td>1 (two projects)</td><td>The home page renders the app name on a phone size and a desktop size.</td></tr>
+  </tbody>
+</table>
+<p>The seven unit test files contain 70 tests. All 70 passed on 18 December 2026 when run for this document. The end-to-end smoke test was not run for this document.</p>
+
+<h2><span class="num">9.2</span>Gaps</h2>
+<ul>
+  <li>No test touches the database. The queries, the actions that write, and the no-duplicate rule in <code>push_log</code> are tested only through mocks.</li>
+  <li>No component or screen is tested. The Vitest setup runs in the node environment without a React plugin.</li>
+  <li>No seed test exists. The seed counts in this document were checked by reading the code.</li>
+  <li>No accessibility scan, no Lighthouse run and no visual baseline are recorded in the repository.</li>
+  <li>No load test has been run.</li>
+</ul>
+
+<h2><span class="num">9.3</span>Budgets and targets</h2>
+<table>
+  <thead><tr><th>Measure</th><th>Target (requirements NFR-1, NFR-2, AGENTS.md section 7)</th><th>Measured</th></tr></thead>
+  <tbody>
+    <tr><td>Largest contentful paint</td><td>Under 2.5 s on a mid-range Android over 4G</td><td>Not measured</td></tr>
+    <tr><td>Interaction to next paint</td><td>Under 200 ms</td><td>Not measured</td></tr>
+    <tr><td>Cumulative layout shift</td><td>Under 0.05</td><td>Not measured</td></tr>
+    <tr><td>First-load JavaScript per route</td><td>Under 200 KB gzip</td><td>Not measured</td></tr>
+    <tr><td>Page and action response (200 virtual students)</td><td>p95 under 800 ms, errors under 1%</td><td>Not measured</td></tr>
+  </tbody>
+</table>
+<p>Section 7.11 gives the plan to measure these before the pilot.</p>
+
+<!-- ============ 10 SECURITY ============ -->
+<h1><span class="num">10</span>Security and privacy</h1>
+
+<h2><span class="num">10.1</span>Protections in the code</h2>
+<ul>
+  <li><b>Notes are private.</b> Every notes query and every notes action filters on the owner's user id. A note id from another student returns "not found".</li>
+  <li><b>Server-side scope.</b> The visible subject set, the division filter and the owner filter are applied in the server queries, not in the screen. A student cannot widen the scope with a parameter.</li>
+  <li><b>Input checks.</b> Every server action validates its input with Zod before it reads or writes. The environment is validated at start-up.</li>
+  <li><b>No raw HTML from notes.</b> The note preview builds React elements only, so typed markup is shown as text.</li>
+  <li><b>Cookies.</b> The session cookie is httpOnly, uses SameSite Lax, is secure in production and is signed with HMAC-SHA256.</li>
+  <li><b>Cron route.</b> It needs the bearer secret, and the server refuses to run when the secret is not configured.</li>
+  <li><b>Push endpoints.</b> Only https URLs are stored. The notification click accepts only same-origin paths.</li>
+  <li><b>Secrets.</b> They are read on the server only. <code>.env.local</code> is git-ignored, and the repository holds only <code>.env.example</code>.</li>
+</ul>
+
+<h2><span class="num">10.2</span>Personal data</h2>
+<p>The department's list is the only source of student data. The app stores only the fields listed in Section 4.3. These are the minimum fields for sign-in, the syllabus, the deadlines and the notes. The Digital Personal Data Protection Act, 2023 asks for data to be limited to what the purpose needs. The app does not store address, parents' details, date of birth, Aadhaar or other ID numbers, or category. Faculty will see class progress as totals, and will not see a student's note text (planned in Section 7.2).</p>
+
+<h2><span class="num">10.3</span>Known gaps before a real pilot</h2>
+<ul>
+  <li>The demo sign-in bypass (the demo address skips the code) must be disabled for any real student. The seed's demo accounts must not exist in production.</li>
+  <li>The rate limits on our own endpoints are not built (Section 7.10). Neon Auth limits the code requests, and the app shows its messages.</li>
+  <li>The development branch shares its database password with production. It must be rotated and the team's environment files updated. Only the process is described here; no value is recorded.</li>
+  <li>Error messages go to the server log through <code>console.error</code>. There is no error service yet.</li>
+  <li>The reminder route needs a schedule and a monitored result.</li>
+  <li>Faculty role checks do not exist yet, so faculty pages cannot be built safely until f1 adds <code>requireFaculty</code>.</li>
+</ul>
+
+<!-- ============ 11 CONCLUSION ============ -->
+<h1><span class="num">11</span>Conclusion and next steps</h1>
+<p>Weave's student side is built and live. A student can sign in with the department list, read the Semester 5 syllabus with progress, write linked notes, see deadlines with countdowns, and receive reminder pushes once the schedule is set. The data model already covers the faculty and admin work that comes next. The parts still to build are the faculty tools, the admin import, the material uploads, and then the AI features in Phase 4.</p>
+<p><b>Next steps, in order:</b></p>
+<ol>
+  <li>Review, merge and re-seed PR #27 (PYQs).</li>
+  <li>Run the checks on the graph desktop work (g1), review it, commit and open its pull request.</li>
+  <li>Commit the notes Wall and By subject views, and the dark palette, after review.</li>
+  <li>Finish f1 (faculty sign-in) and then f2 (assignments, marking, class progress).</li>
+  <li>Set the reminder schedule and add the rate limits.</li>
+  <li>Build onboarding and the elective picker, then the admin import.</li>
+  <li>Run the load test, the accessibility pass and the Lighthouse runs, and record the numbers.</li>
+  <li>Pilot with one division and collect feedback before the wider rollout.</li>
+</ol>
+<p><b>Acknowledgment.</b> The team thanks its guide, Prof. Shweta Gupta, and its project coordinators, Prof. Chanchal Bansal and Prof. Nidhi Nigam, for their guidance throughout the project.</p>
+
+<!-- ============ APPENDIX A ============ -->
+<h1><span class="num">A</span>Appendix A: Key file map</h1>
+<table>
+  <thead><tr><th>Path</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td class="path">proxy.ts</td><td>Cookie gate and public path list.</td></tr>
+    <tr><td class="path">app/layout.tsx</td><td>Root layout, fonts, theme script, PWA meta.</td></tr>
+    <tr><td class="path">app/(app)/layout.tsx</td><td>Student layout: session check and navigation shell.</td></tr>
+    <tr><td class="path">app/(public)/login/</td><td>Two-step sign-in (email, then code).</td></tr>
+    <tr><td class="path">app/(app)/home, subjects, notes, assignments, graph, profile</td><td>Student screens (route pages).</td></tr>
+    <tr><td class="path">app/(app)/[...soon]/page.tsx</td><td>The "Coming next" page for unbuilt menu entries.</td></tr>
+    <tr><td class="path">app/api/cron/push-reminders/route.ts</td><td>Reminder run, guarded by the bearer secret.</td></tr>
+    <tr><td class="path">app/manifest.ts, app/icon.tsx, app/apple-icon.tsx</td><td>Web app manifest and generated icons.</td></tr>
+    <tr><td class="path">app/globals.css</td><td>All design tokens, light and dark themes, and motion.</td></tr>
+    <tr><td class="path">public/sw.js</td><td>Hand-written service worker: cache, offline page, push display.</td></tr>
+    <tr><td class="path">lib/auth/cookie.ts, session.ts</td><td>Signed session cookie and the session student lookup.</td></tr>
+    <tr><td class="path">lib/auth/server.ts</td><td>Neon Auth wrapper for sending and checking codes.</td></tr>
+    <tr><td class="path">lib/actions/auth.ts</td><td>Sign-in, code verification and sign-out actions.</td></tr>
+    <tr><td class="path">lib/actions/notes.ts</td><td>Note save, link add and remove, and delete actions.</td></tr>
+    <tr><td class="path">lib/actions/profile.ts, notifications.ts</td><td>Notification switches and mark all read.</td></tr>
+    <tr><td class="path">lib/actions/push.ts</td><td>Push subscription save and removal.</td></tr>
+    <tr><td class="path">lib/db/index.ts</td><td>Database client (neon-http, pooled URL).</td></tr>
+    <tr><td class="path">lib/db/schema/</td><td>Drizzle table definitions (college, syllabus, people, notes, assignments, announcements, push).</td></tr>
+    <tr><td class="path">lib/db/queries/</td><td>Read queries by screen area (home, subjects, notes, assignments, graph, notifications, profile, push, students).</td></tr>
+    <tr><td class="path">lib/db/queries/visibleSubjects.ts</td><td>The set of subjects a student may see.</td></tr>
+    <tr><td class="path">lib/db/migrations/</td><td>SQL migration files and the drizzle-kit journal.</td></tr>
+    <tr><td class="path">lib/db/seed/index.ts, helpers.ts, demoContent.ts</td><td>Idempotent seed, production guard, deterministic ids and demo content.</td></tr>
+    <tr><td class="path">lib/db/seed/data/csit-subjects.json, units-topics.json</td><td>Subject plan (semesters 3 to 8) and units and topics (Semester 5 verified).</td></tr>
+    <tr><td class="path">lib/progress/index.ts</td><td>The progress formula and status bands.</td></tr>
+    <tr><td class="path">lib/push/reminders.ts, send.ts, config.ts</td><td>Reminder rules and payloads, the push sender, and VAPID setup.</td></tr>
+    <tr><td class="path">lib/envSchema.ts, lib/env.ts</td><td>Environment validation and the validated server environment.</td></tr>
+    <tr><td class="path">components/nav/</td><td>Navigation pill, menu, notifications panel, theme switch and focus trap.</td></tr>
+    <tr><td class="path">components/home/, subjects/, notes/, assignments/, graph/, profile/</td><td>Feature components for each screen.</td></tr>
+    <tr><td class="path">components/pwa/</td><td>Service worker registration, push toggle, and brand values.</td></tr>
+    <tr><td class="path">components/ui/</td><td>Button, input and icons.</td></tr>
+    <tr><td class="path">drizzle.config.ts, vitest.config.ts, playwright.config.ts</td><td>Migration, unit test and end-to-end test configuration.</td></tr>
+    <tr><td class="path">next.config.ts, tsconfig.json, package.json</td><td>Build, compiler and dependency configuration.</td></tr>
+    <tr><td class="path">public/team/, public/deck/, public/er/</td><td>Static team page, pitch deck and ER page.</td></tr>
+    <tr><td class="path">AGENTS.md, CLAUDE.md, NOTES.md, HANDOFF.md, WORKER_RULES.md</td><td>Project rules, orchestration rules, decision log and session handoff.</td></tr>
+    <tr><td class="path">docs/</td><td>Product, requirements, architecture, schema, PWA, AI, scale and test documents, and the change notes.</td></tr>
+    <tr><td class="path">tasks/</td><td>Task files for workers and teammates.</td></tr>
+  </tbody>
+</table>
+
+<!-- ============ APPENDIX B ============ -->
+<h1><span class="num">B</span>Appendix B: Glossary</h1>
+<table>
+  <thead><tr><th>Term</th><th>Meaning in this project</th></tr></thead>
+  <tbody>
+    <tr><td>App Router</td><td>The Next.js routing model, where each folder under <code>app/</code> is a route.</td></tr>
+    <tr><td>CSIT, CY</td><td>The two programs of the department: Computer Science and Information Technology, and Cyber Security.</td></tr>
+    <tr><td>Division</td><td>A class group, for example CSIT-2, admitted in a given year.</td></tr>
+    <tr><td>Drizzle</td><td>The TypeScript database library used for queries and migrations.</td></tr>
+    <tr><td>Enrollment number</td><td>The college ID of a student. The only ID the app stores.</td></tr>
+    <tr><td>HMAC-SHA256</td><td>The keyed hash used to sign the session cookie.</td></tr>
+    <tr><td>Idempotent</td><td>Safe to run twice: the second run changes nothing it should not change.</td></tr>
+    <tr><td>IST</td><td>Indian Standard Time (Asia/Kolkata, UTC+05:30). Deadlines and reminder windows use it.</td></tr>
+    <tr><td>LCP, INP, CLS</td><td>Core web vitals: loading speed of the main content, responsiveness to input, and layout stability.</td></tr>
+    <tr><td>Neon Auth</td><td>The managed sign-in service from Neon, used here for the email code.</td></tr>
+    <tr><td>neon-http</td><td>The Neon driver that sends each query as an HTTP request. It has no transactions.</td></tr>
+    <tr><td>OTP</td><td>One-time password. Here, the six-digit code sent by email.</td></tr>
+    <tr><td>PWA</td><td>Progressive Web App: a website that installs like an app and works offline in part.</td></tr>
+    <tr><td>pgvector</td><td>The Postgres extension for storing and searching embedding vectors (Phase 4).</td></tr>
+    <tr><td>PYQ</td><td>Previous year question paper.</td></tr>
+    <tr><td>RAG</td><td>Retrieval-augmented generation: the model answers from retrieved sources, which are cited (Phase 4).</td></tr>
+    <tr><td>RGPV</td><td>Rajiv Gandhi Proudyogiki Vishwavidyalaya, the university whose syllabus the app follows.</td></tr>
+    <tr><td>Server Component</td><td>A React component that runs on the server and sends HTML to the browser.</td></tr>
+    <tr><td>Server action</td><td>A function marked for the server that the browser calls to change data.</td></tr>
+    <tr><td>Service worker</td><td>A script the browser runs in the background. It serves cached files and shows push notifications.</td></tr>
+    <tr><td>Topic covered</td><td>A topic with at least one of the student's notes linked to it.</td></tr>
+    <tr><td>VAPID</td><td>The key pair that identifies the server to browser push services.</td></tr>
+    <tr><td>Web Push</td><td>The browser standard for push notifications sent through the browser's push service.</td></tr>
+    <tr><td>Zod</td><td>The validation library used for every input.</td></tr>
+  </tbody>
+</table>
+
+</body>
+</html>

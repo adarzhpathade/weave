@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Weave Poster</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+  :root {
+    --bg: #F4F4F1; --surface: #FFFFFF; --ink: #0B0B0C; --ink-2: #3A3A3E; --muted: #6E6E73; --line: #D8D8D3;
+    --night: #0B0B0C; --on-night: #F4F4F1; --soft: #C9C9C4;
+    --lime: #62E04E; --lilac: #D7C6F7; --citron: #E9F49A; --peri: #C8CDF7; --peach: #F8CBAA;
+    --mono: "JetBrains Mono", Consolas, monospace;
+    --s1: 1.5mm; --s2: 3mm; --s3: 5mm; --s4: 8mm; --s5: 12mm;
+  }
+  @page { size: 841mm 594mm; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { width: 841mm; height: 594mm; background: var(--bg); color: var(--ink); font-family: Urbanist, "Segoe UI", sans-serif; font-size: 34pt; line-height: 1.2; overflow: hidden; font-variant-numeric: tabular-nums; }
+  .poster { width: 841mm; height: 594mm; padding: 12mm 22mm 14mm; display: grid; grid-template-rows: auto auto 1fr; }
+  .grey { color: var(--muted); }
+  b { font-weight: 800; }
+
+  /* institution strip */
+  .inst { display: flex; align-items: center; justify-content: space-between; padding-bottom: var(--s3); border-bottom: 0.35mm solid var(--line); }
+  .inst img { height: 24mm; width: auto; display: block; }
+  .inst .who { text-align: right; font-size: 28pt; line-height: 1.25; color: var(--muted); font-weight: 500; }
+  .inst .who b { color: var(--ink); font-weight: 700; }
+
+  /* title */
+  .title { display: grid; grid-template-columns: auto 1fr auto; align-items: end; gap: var(--s5); padding: var(--s4) 0 var(--s4); border-bottom: 0.6mm solid var(--ink); }
+  .word { font-size: 150pt; font-weight: 900; letter-spacing: -0.04em; line-height: 0.78; }
+  .tag { font-size: 54pt; font-weight: 800; line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance; }
+  .team { text-align: right; }
+  .team .name { font-size: 46pt; font-weight: 900; letter-spacing: -0.02em; display: inline-flex; align-items: center; gap: var(--s2); }
+  .dot { width: 8mm; height: 8mm; border-radius: 50%; background: var(--lime); display: inline-block; }
+  .team .members { font-size: 32pt; font-weight: 600; margin-top: var(--s1); line-height: 1.3; }
+  .team .staff { font-size: 28pt; font-weight: 500; color: var(--muted); margin-top: var(--s2); line-height: 1.3; }
+  .team .staff b { color: var(--ink); font-weight: 800; }
+
+  /* body grid */
+  main { display: grid; grid-template-columns: 1fr 1.62fr 1fr; padding-top: var(--s5); min-height: 0; }
+  .col { display: flex; flex-direction: column; justify-content: space-between; gap: var(--s4); min-height: 0; padding: 0 var(--s5); }
+  .col:first-child { padding-left: 0; }
+  .col:last-child { padding-right: 0; }
+  .col.mid { border-left: 0.35mm solid var(--line); border-right: 0.35mm solid var(--line); }
+  h2 { font-size: 56pt; font-weight: 800; letter-spacing: -0.02em; line-height: 1; margin-bottom: var(--s4); }
+  h2 .grey { font-weight: 700; }
+
+  ul.dots { list-style: none; }
+  ul.dots li { position: relative; padding-left: 9mm; margin-bottom: var(--s3); line-height: 1.2; }
+  ul.dots li:last-child { margin-bottom: 0; }
+  ul.dots li::before { content: ""; position: absolute; left: 0; top: 4mm; width: 3.5mm; height: 3.5mm; border-radius: 50%; background: var(--ink); }
+
+  .does { display: grid; gap: var(--s4); }
+  .does div { display: grid; grid-template-columns: 13mm 1fr; gap: var(--s3); align-items: start; }
+  .sw { width: 13mm; height: 13mm; border-radius: 3.5mm; margin-top: 1.5mm; }
+  .does b { display: block; font-size: 40pt; line-height: 1.1; }
+  .does span { color: var(--ink-2); font-size: 32pt; line-height: 1.15; display: block; }
+
+  /* screens */
+  .screens { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s3); }
+  .phone { background: var(--night); border-radius: 9mm; padding: 2mm; }
+  .phone img { width: 100%; display: block; border-radius: 7mm; }
+  .cap { text-align: center; margin-top: var(--s2); font-size: 36pt; font-weight: 800; }
+
+  /* architecture */
+  .arch { display: grid; gap: var(--s1); }
+  .box { border-radius: 4mm; padding: var(--s3) var(--s4); display: flex; justify-content: space-between; align-items: baseline; gap: var(--s4); }
+  .box b { display: block; font-size: 40pt; line-height: 1.08; }
+  .box span { display: block; font-size: 34pt; line-height: 1.12; text-align: right; }
+  .b1 { background: var(--surface); border: 0.5mm solid var(--ink); }
+  .b2 { background: var(--night); color: var(--on-night); }
+  .b2 span { color: var(--soft); }
+  .b3 { background: var(--lilac); }
+  .arr { font-size: 36pt; font-weight: 800; color: var(--ink-2); text-align: center; line-height: 1; }
+
+  /* reminders */
+  .flow { display: grid; gap: var(--s2); }
+  .step { display: grid; grid-template-columns: 14mm 1fr; align-items: center; gap: var(--s3); background: var(--surface); border-radius: 3mm; padding: var(--s2) var(--s3); font-size: 30pt; line-height: 1.12; }
+  .step .n { width: 14mm; height: 14mm; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 30pt; border: 0.4mm solid var(--ink); line-height: 1; }
+  .step.on .n { background: var(--lime); border-color: var(--lime); }
+
+  /* progress */
+  .formula { display: grid; grid-template-columns: auto 1fr; column-gap: var(--s4); border-top: 0.4mm solid var(--ink); }
+  .formula > * { padding: var(--s2) 0; border-bottom: 0.3mm solid var(--line); font-size: 32pt; line-height: 1.15; }
+  .formula .k { font-weight: 800; }
+  .bands { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); margin-top: var(--s4); }
+  .band { border-radius: 2.5mm; padding: var(--s2) var(--s3); font-size: 30pt; line-height: 1.1; }
+  .band b { display: block; font-size: 36pt; }
+
+  /* status */
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4) var(--s3); border-top: 0.4mm solid var(--ink); padding-top: var(--s4); }
+  .facts .v { font-size: 66pt; font-weight: 900; letter-spacing: -0.03em; line-height: 1; }
+  .facts .l { font-size: 30pt; color: var(--muted); margin-top: 0.8mm; }
+  .state { display: grid; gap: var(--s2); margin-top: var(--s4); font-size: 32pt; }
+  .state div { display: grid; grid-template-columns: 12mm 1fr; }
+  .state .t { font-weight: 900; }
+  .state .wip { color: var(--muted); }
+
+  .qrs { display: grid; gap: var(--s3); border-top: 0.4mm solid var(--ink); padding-top: var(--s4); }
+  .qrrow { display: grid; grid-template-columns: 38mm 1fr; gap: var(--s4); align-items: center; }
+  .qr { width: 38mm; height: 38mm; background: var(--surface); border-radius: 2mm; padding: 1.8mm; }
+  .qr svg { width: 100%; height: 100%; display: block; }
+  .qrt b { display: block; font-size: 38pt; }
+  .qrt span { font-family: var(--mono); font-size: 28pt; font-weight: 700; color: var(--muted); line-height: 1.2; display: block; }
+</style>
+</head>
+<body>
+<div class="poster">
+
+<div class="inst">
+  <img src="acropolis-logo.png" alt="Acropolis">
+  <div class="who"><b>Acropolis Institute of Technology and Research, Indore</b><br>Dept. of Computer Science &amp; Information Technology &middot; Minor Project 2026&ndash;27</div>
+</div>
+
+<header class="title">
+  <div class="word">Weave</div>
+  <div class="tag">Syllabus, notes and deadlines. <span class="grey">Woven into one app.</span></div>
+  <div class="team">
+    <div class="name"><span class="dot"></span>Team DevZ</div>
+    <div class="members">Adarsh Pathade &middot; Aashi Sajjan<br>Aashi Bindal &middot; Farhin Khan</div>
+    <div class="staff"><b>Guide</b> Prof. Shweta Gupta<br><b>Coordinators</b> Prof. Chanchal Bansal &middot; Prof. Nidhi Nigam</div>
+  </div>
+</header>
+
+<main>
+
+<!-- LEFT -->
+<div class="col">
+  <section>
+    <h2>Problem</h2>
+    <ul class="dots">
+      <li><b>Deadlines</b> are announced verbally.</li>
+      <li><b>Notes</b> are not linked to the syllabus.</li>
+      <li><b>Material</b> is scattered across apps.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>What Weave does</h2>
+    <div class="does">
+      <div><span class="sw" style="background:var(--peri)"></span><p><b>Syllabus tree</b><span>Semester, subject, unit, topic</span></p></div>
+      <div><span class="sw" style="background:var(--citron)"></span><p><b>Linked notes</b><span>Private notes tied to topics</span></p></div>
+      <div><span class="sw" style="background:var(--lime)"></span><p><b>Progress</b><span>Every linked topic counts</span></p></div>
+      <div><span class="sw" style="background:var(--lilac)"></span><p><b>Deadlines</b><span>Countdown and phone reminders</span></p></div>
+    </div>
+  </section>
+  <section>
+    <h2>Where it stands <span class="grey">Sem 5</span></h2>
+    <div class="facts">
+      <div><div class="v">8</div><div class="l">subjects</div></div>
+      <div><div class="v">203</div><div class="l">topics</div></div>
+      <div><div class="v">19</div><div class="l">tables</div></div>
+      <div><div class="v">70</div><div class="l">tests pass</div></div>
+    </div>
+    <div class="state">
+      <div><span class="t">&#10003;</span><span>Notes, progress, assignments</span></div>
+      <div class="wip"><span class="t">&#9680;</span><span>Faculty tools next</span></div>
+    </div>
+  </section>
+</div>
+
+<!-- MIDDLE -->
+<div class="col mid">
+  <section>
+    <h2>Interface <span class="grey">mobile first</span></h2>
+    <div class="screens">
+      <div><div class="phone"><img src="../../../public/deck/img/home.png" alt="Home"></div><div class="cap">Home</div></div>
+      <div><div class="phone"><img src="../../../public/deck/img/subjects.png" alt="Subjects"></div><div class="cap">Subjects</div></div>
+      <div><div class="phone"><img src="../../../public/deck/img/notes.png" alt="Notes"></div><div class="cap">Notes</div></div>
+    </div>
+  </section>
+  <section>
+    <h2>How it works</h2>
+    <div class="arch">
+      <div class="box b1"><b>Student phone</b><span>Installed app</span></div>
+      <div class="arr">&#8597;</div>
+      <div class="box b2"><b>Next.js on Vercel</b><span>Checks every save</span></div>
+      <div class="arr">&#8597;</div>
+      <div class="box b3"><b>Neon Postgres</b><span>Stores everything</span></div>
+    </div>
+  </section>
+</div>
+
+<!-- RIGHT -->
+<div class="col">
+  <section>
+    <h2>Progress model</h2>
+    <div class="formula">
+      <div class="k">Topic</div><div>has a linked note</div>
+      <div class="k">Unit</div><div>covered topics</div>
+      <div class="k">Subject</div><div>average of units</div>
+    </div>
+    <div class="bands">
+      <div class="band" style="background:var(--surface)"><b>0%</b>Not started</div>
+      <div class="band" style="background:var(--peach)"><b>1&ndash;39%</b>Low</div>
+      <div class="band" style="background:var(--citron)"><b>40&ndash;75%</b>In progress</div>
+      <div class="band" style="background:var(--lime)"><b>&gt;75%</b>Mastered</div>
+    </div>
+  </section>
+  <section>
+    <h2>Reminders</h2>
+    <div class="flow">
+      <div class="step"><div class="n">1</div>A job finds due deadlines</div>
+      <div class="step"><div class="n">2</div>Repeats are skipped</div>
+      <div class="step"><div class="n">3</div>The server sends the push</div>
+      <div class="step on"><div class="n">4</div>The phone shows it</div>
+    </div>
+  </section>
+  <section class="qrs">
+    <div class="qrrow"><div class="qr" data-qr="https://weave-sigma-sepia.vercel.app"></div><div class="qrt"><b>Try it</b><span>weave-sigma-<br>sepia.vercel.app</span></div></div>
+    <div class="qrrow"><div class="qr" data-qr="https://github.com/adarzhpathade/weave"></div><div class="qrt"><b>Source</b><span>github.com/<br>adarzhpathade/weave</span></div></div>
+  </section>
+</div>
+
+</main>
+</div>
+<script>
+  document.querySelectorAll('[data-qr]').forEach(function (el) {
+    var qr = qrcode(0, 'M');
+    qr.addData(el.getAttribute('data-qr'));
+    qr.make();
+    var n = qr.getModuleCount(), d = '';
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (qr.isDark(r, c)) d += 'M' + c + ',' + r + 'h1v1h-1z';
+    el.innerHTML = '<svg viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges"><path d="' + d + '" fill="#0B0B0C"/></svg>';
+  });
+</script>
+</body>
+</html>
