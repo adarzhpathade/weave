@@ -5,7 +5,6 @@ import { cx } from "@/components/assignments/classes";
 import { KeyHint } from "@/components/faculty/ui/KeyHint";
 import { MarkBar } from "@/components/faculty/ui/MarkBar";
 import { Section } from "@/components/faculty/ui/Section";
-import { Button } from "@/components/ui/button";
 import type { MarkingStats } from "./state";
 
 export type MarkingCompactSummaryProps = {
@@ -15,19 +14,11 @@ export type MarkingCompactSummaryProps = {
   className?: string;
 };
 
-export type MarkingDetailsProps = {
-  stats: MarkingStats;
-  maxMarks: number | null;
-  description: string;
-  className?: string;
-};
-
 export type MarkingSideProps = {
   stats: MarkingStats;
   maxMarks: number | null;
   activeDivisionName: string | null;
   description: string;
-  onFillRemaining: () => void;
   className?: string;
 };
 
@@ -36,7 +27,8 @@ function formatAverage(value: number): string {
   return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
 }
 
-function getFillLabel(stats: MarkingStats): string {
+/** Label for the bulk "Mark remaining as submitted" action. */
+export function getFillLabel(stats: MarkingStats): string {
   return stats.marked === 0
     ? `Mark all ${stats.left} as submitted`
     : `Mark the other ${stats.left} as submitted`;
@@ -193,15 +185,18 @@ export function MarkingCompactSummary({
 }
 
 /**
- * Secondary marking info (average, keyboard shortcuts on `lg`, and assignment instructions)
- * placed below the student table on viewports under `xl`.
+ * Marking summary rendered once inside `FacultyPage`'s `side` slot:
+ * at `xl`+, shows papers left, `MarkBar`, class average, keyboard shortcuts (2 columns),
+ * and collapsible instructions inside the right sidebar; below `xl`, `FacultyPage` stacks it
+ * after the table with papers left and `MarkBar` hidden (shown in `MarkingCompactSummary` above).
  */
-export function MarkingDetails({
+export function MarkingSide({
   stats,
   maxMarks,
+  activeDivisionName,
   description,
   className,
-}: MarkingDetailsProps) {
+}: MarkingSideProps) {
   const hasAverage = maxMarks !== null && stats.averageMarks !== null;
   const hasDescription = description.trim().length > 0;
   const hasAlwaysVisibleContent = hasAverage || hasDescription;
@@ -209,77 +204,44 @@ export function MarkingDetails({
   return (
     <div
       className={cx(
-        hasAlwaysVisibleContent
-          ? "grid gap-6 pt-2 xl:hidden"
-          : "hidden gap-6 pt-2 lg:grid xl:hidden",
+        hasAlwaysVisibleContent ? "grid gap-6" : "hidden gap-6 lg:grid",
         className,
       )}
     >
-      <AverageLine stats={stats} maxMarks={maxMarks} />
-      <KeysSection maxMarks={maxMarks} columnsClassName="grid-cols-2 lg:grid-cols-4" />
-      <InstructionsSection description={description} />
-    </div>
-  );
-}
-
-/**
- * Sticky right-hand column on desktop (`xl` and up):
- * live papers-left counter, segmented `MarkBar`, bulk fill button, class average, shortcut legend,
- * and collapsible assignment instructions. Hidden via `display: none` below `xl` so narrow screens
- * use `MarkingCompactSummary` + `MarkingDetails` without duplicate controls.
- */
-export function MarkingSide({
-  stats,
-  maxMarks,
-  activeDivisionName,
-  description,
-  onFillRemaining,
-  className,
-}: MarkingSideProps) {
-  const fillLabel = getFillLabel(stats);
-
-  return (
-    <aside
-      className={cx(
-        "hidden gap-6 xl:sticky xl:top-6 xl:grid xl:border-l xl:border-line xl:pl-10",
-        className,
-      )}
-    >
-      <div className="grid gap-4">
-        <div className="grid gap-1">
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span className="font-display text-greet font-extrabold tracking-display text-ink tabular-nums">
-              {stats.left}
-            </span>
-            <PapersLeftLabel stats={stats} />
+      <div className={cx("gap-4", hasAverage ? "grid" : "hidden xl:grid")}>
+        <div className="hidden gap-4 xl:grid">
+          <div className="grid gap-1">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span className="font-display text-greet font-extrabold tracking-display text-ink tabular-nums">
+                {stats.left}
+              </span>
+              <PapersLeftLabel stats={stats} />
+            </div>
+            {activeDivisionName ? (
+              <span className="font-mono text-mono tracking-label text-muted uppercase">
+                {`Showing ${activeDivisionName}`}
+              </span>
+            ) : null}
           </div>
-          {activeDivisionName ? (
-            <span className="font-mono text-mono tracking-label text-muted uppercase">
-              {`Showing ${activeDivisionName}`}
-            </span>
-          ) : null}
+
+          <MarkBar
+            submitted={stats.submitted}
+            late={stats.late}
+            notSubmitted={stats.notSubmitted}
+            total={stats.total}
+            legend
+          />
         </div>
-
-        <MarkBar
-          submitted={stats.submitted}
-          late={stats.late}
-          notSubmitted={stats.notSubmitted}
-          total={stats.total}
-          legend
-        />
-
-        {stats.left > 0 ? (
-          <Button variant="ghost" size="wide" onClick={onFillRemaining}>
-            {fillLabel}
-          </Button>
-        ) : null}
 
         <AverageLine stats={stats} maxMarks={maxMarks} />
       </div>
 
-      <KeysSection maxMarks={maxMarks} />
+      <KeysSection
+        maxMarks={maxMarks}
+        columnsClassName="grid-cols-2 lg:grid-cols-4 xl:grid-cols-2"
+      />
       <InstructionsSection description={description} />
-    </aside>
+    </div>
   );
 }
 

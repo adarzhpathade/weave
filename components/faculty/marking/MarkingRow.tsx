@@ -39,7 +39,7 @@ function isTextField(target: EventTarget | null): boolean {
 
 /**
  * Memoised student row for fast keyboard marking across 60+ students.
- * Renders as 4 aligned columns at `@4xl`, 2 compact lines at `@2xl`, and stacked on phones.
+ * Renders as 4 aligned columns at `@3xl`, 2 compact lines at `@2xl`, and stacked on phones.
  */
 export const MarkingRow = memo(function MarkingRow({
   student,
@@ -146,9 +146,12 @@ export const MarkingRow = memo(function MarkingRow({
           isActive ? "bg-surface" : "hover:bg-surface",
         )}
       >
-        <div className="grid min-w-0 flex-1 grid-cols-1 items-center gap-x-4 gap-y-2.5 @4xl:grid-cols-marking">
-          <div className="flex flex-col gap-2.5 @2xl:flex-row @2xl:items-center @2xl:justify-between @4xl:contents">
-            <div role="cell" className="min-w-0 flex-1">
+        <div className="grid min-w-0 flex-1 grid-cols-1 items-center gap-x-4 gap-y-2.5 @3xl:flex">
+          <div className="flex flex-col gap-2.5 @2xl:flex-row @2xl:items-center @2xl:justify-between @3xl:contents">
+            <div
+              role="cell"
+              className="min-w-0 flex-1 @3xl:w-52 @3xl:flex-none @4xl:w-64 @6xl:w-72"
+            >
               <div className="flex min-w-0 items-center gap-2">
                 {effective.isDirty ? (
                   <>
@@ -189,12 +192,7 @@ export const MarkingRow = memo(function MarkingRow({
             </div>
           </div>
 
-          <div
-            className={cx(
-              "flex items-start gap-3",
-              maxMarks !== null ? "@4xl:contents" : "@4xl:col-span-2",
-            )}
-          >
+          <div className="flex items-start gap-3 @3xl:contents">
             {maxMarks !== null ? (
               <div role="cell" className="w-28 flex-none">
                 <div className="flex items-center gap-1.5">

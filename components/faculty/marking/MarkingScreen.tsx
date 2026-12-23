@@ -27,7 +27,11 @@ import { Button } from "@/components/ui/button";
 import { SearchIcon } from "@/components/ui/icons";
 import { saveMarks } from "@/lib/actions/facultyAssignments";
 import { MarkingRow, type RowHandle, type RowShortcutKey } from "./MarkingRow";
-import { MarkingCompactSummary, MarkingDetails, MarkingSide } from "./MarkingSide";
+import {
+  getFillLabel,
+  MarkingCompactSummary,
+  MarkingSide,
+} from "./MarkingSide";
 import {
   buildDirtyPayload,
   chunkSavePayload,
@@ -614,8 +618,33 @@ export function MarkingScreen({ initialData }: MarkingScreenProps) {
       ? "1 change not saved"
       : `${unsavedCount} changes not saved`;
 
+  const sideFooter =
+    scopedStats.left > 0 ? (
+      <Button
+        variant="ghost"
+        size="wide"
+        onClick={handleFillRemaining}
+        className="hidden xl:inline-flex"
+      >
+        {getFillLabel(scopedStats)}
+      </Button>
+    ) : undefined;
+
   return (
-    <FacultyPage saveBar>
+    <FacultyPage
+      saveBar
+      sideLabel="Marking summary"
+      sideBelow="stack"
+      side={
+        <MarkingSide
+          stats={scopedStats}
+          maxMarks={maxMarks}
+          activeDivisionName={activeDivisionName}
+          description={assignment.description}
+        />
+      }
+      sideFooter={sideFooter}
+    >
       <div onClickCapture={handleHeaderLinkClick} className="grid gap-1.5">
         <PageHead
           back={{ href: "/faculty/assignments", label: "Back to assignments" }}
@@ -636,7 +665,7 @@ export function MarkingScreen({ initialData }: MarkingScreenProps) {
         {notDueUntil ? <p className="text-small text-muted">{notDueUntil}</p> : null}
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-faculty xl:items-start xl:gap-10 @7xl:gap-14">
+      <div className="grid min-w-0 gap-4">
         <MarkingCompactSummary
           stats={scopedStats}
           activeDivisionName={activeDivisionName}
@@ -761,29 +790,31 @@ export function MarkingScreen({ initialData }: MarkingScreenProps) {
                 )
               ) : (
                 <div role="table" aria-label="Students" className="min-w-0">
-                  <div role="rowgroup" className="hidden @4xl:block">
+                  <div role="rowgroup" className="hidden @3xl:block">
                     <div role="row">
-                      <DataHead columns="@4xl:grid-cols-marking">
-                        <span role="columnheader">Student</span>
-                        <span role="columnheader" className="w-status-picker">
+                      <DataHead columns="@3xl:flex">
+                        <span
+                          role="columnheader"
+                          className="flex-none @3xl:w-52 @4xl:w-64 @6xl:w-72"
+                        >
+                          Student
+                        </span>
+                        <span role="columnheader" className="w-status-picker flex-none">
                           Status
                         </span>
                         {maxMarks !== null ? (
-                          <span role="columnheader" className="w-28">
+                          <span role="columnheader" className="w-28 flex-none">
                             Marks
                           </span>
                         ) : null}
-                        <span
-                          role="columnheader"
-                          className={maxMarks === null ? "@4xl:col-span-2" : undefined}
-                        >
+                        <span role="columnheader" className="min-w-0 flex-1">
                           Remark
                         </span>
                       </DataHead>
                     </div>
                   </div>
 
-                  <div role="rowgroup" className="border-t border-line @4xl:border-t-0">
+                  <div role="rowgroup" className="border-t border-line @3xl:border-t-0">
                     {visibleStudents.map((student) => (
                       <MarkingRow
                         key={student.studentId}
@@ -809,20 +840,6 @@ export function MarkingScreen({ initialData }: MarkingScreenProps) {
             </>
           )}
         </section>
-
-        <MarkingDetails
-          stats={scopedStats}
-          maxMarks={maxMarks}
-          description={assignment.description}
-        />
-
-        <MarkingSide
-          stats={scopedStats}
-          maxMarks={maxMarks}
-          activeDivisionName={activeDivisionName}
-          description={assignment.description}
-          onFillRemaining={handleFillRemaining}
-        />
       </div>
 
       <SaveBar
