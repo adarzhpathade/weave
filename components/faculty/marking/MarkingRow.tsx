@@ -1,10 +1,14 @@
 "use client";
 
-import { memo, useEffect, useId, useRef, type KeyboardEvent } from "react";
+import { memo, useEffect, useId, useRef, type KeyboardEvent, type MouseEvent } from "react";
 import { cx } from "@/components/assignments/classes";
 import type { MarkingStudent, MarkStatus } from "@/components/faculty/types";
 import { StatusPicker } from "@/components/faculty/ui/StatusPicker";
 import { getEffectiveRow, splitEnrollmentNo, type RowDraft } from "./state";
+
+export function markingRowId(studentId: string): string {
+  return `marking-row-${studentId}`;
+}
 
 export type RowHandle = {
   row: HTMLDivElement | null;
@@ -19,7 +23,10 @@ export type MarkingRowProps = {
   maxMarks: number | null;
   showDivision: boolean;
   isActive: boolean;
+  panelId: string;
+  isPanelOpen: boolean;
   onActivate: (studentId: string) => void;
+  onTogglePanel: (studentId: string, shouldClose: boolean) => void;
   onStatusChange: (studentId: string, status: MarkStatus | null) => void;
   onMarksChange: (studentId: string, raw: string) => void;
   onRemarkChange: (studentId: string, remark: string) => void;
@@ -47,7 +54,10 @@ export const MarkingRow = memo(function MarkingRow({
   maxMarks,
   showDivision,
   isActive,
+  panelId,
+  isPanelOpen,
   onActivate,
+  onTogglePanel,
   onStatusChange,
   onMarksChange,
   onRemarkChange,
@@ -59,6 +69,7 @@ export const MarkingRow = memo(function MarkingRow({
 }: MarkingRowProps) {
   const rowRef = useRef<HTMLDivElement>(null);
   const marksRef = useRef<HTMLInputElement>(null);
+  const wasOpenOnPointerDownRef = useRef(false);
   const marksErrorId = useId();
 
   useEffect(() => {
@@ -80,6 +91,34 @@ export const MarkingRow = memo(function MarkingRow({
     if (!isActive) {
       onActivate(student.studentId);
     }
+  }
+
+  function handlePointerDown() {
+    wasOpenOnPointerDownRef.current = isPanelOpen;
+  }
+
+  function handleRowClick(event: MouseEvent<HTMLDivElement>) {
+    const target = event.target;
+    if (
+      target instanceof Element &&
+      target.closest('[data-marking-field], [role="radiogroup"], input, textarea, button, a')
+    ) {
+      return;
+    }
+    const shouldClose = wasOpenOnPointerDownRef.current;
+    wasOpenOnPointerDownRef.current = false;
+    rowRef.current?.focus({ preventScroll: true });
+    onTogglePanel(student.studentId, shouldClose);
+  }
+
+  function handleTriggerClick(event: MouseEvent<HTMLButtonElement>) {
+    event.stopPropagation();
+    const shouldClose = event.detail > 0 ? wasOpenOnPointerDownRef.current : isPanelOpen;
+    wasOpenOnPointerDownRef.current = false;
+    if (event.detail > 0) {
+      rowRef.current?.focus({ preventScroll: true });
+    }
+    onTogglePanel(student.studentId, shouldClose);
   }
 
   function handleKeyDownCapture(event: KeyboardEvent<HTMLDivElement>) {
@@ -135,15 +174,18 @@ export const MarkingRow = memo(function MarkingRow({
     <div role="row" className="border-b border-line">
       <div
         ref={rowRef}
+        id={markingRowId(student.studentId)}
         tabIndex={isActive ? 0 : -1}
         data-active={isActive ? "true" : undefined}
+        data-panel-trigger
         onFocus={handleFocus}
-        onClick={handleFocus}
+        onPointerDown={handlePointerDown}
+        onClick={handleRowClick}
         onKeyDownCapture={handleKeyDownCapture}
         aria-label={`${student.fullName}, ${student.enrollmentNo}`}
         className={cx(
           "flex min-h-15 w-full items-center rounded-sm px-3 py-2.5 text-ink transition-colors duration-fast",
-          isActive ? "bg-surface" : "hover:bg-surface",
+          isActive || isPanelOpen ? "bg-surface" : "hover:bg-surface",
         )}
       >
         <div className="grid min-w-0 flex-1 grid-cols-1 items-center gap-x-4 gap-y-2.5 @3xl:flex">
@@ -162,12 +204,17 @@ export const MarkingRow = memo(function MarkingRow({
                     <span className="sr-only">not saved</span>
                   </>
                 ) : null}
-                <span
+                <button
+                  type="button"
+                  data-panel-trigger
+                  aria-expanded={isPanelOpen}
+                  aria-controls={panelId}
                   title={student.fullName}
-                  className="truncate text-row font-bold text-ink"
+                  onClick={handleTriggerClick}
+                  className="min-w-0 truncate rounded-xs text-left text-row font-bold text-ink transition-opacity duration-fast hover:opacity-75"
                 >
                   {student.fullName}
-                </span>
+                </button>
               </div>
 
               <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 font-mono text-mono tabular-nums">
@@ -194,7 +241,7 @@ export const MarkingRow = memo(function MarkingRow({
 
           <div className="flex items-start gap-3 @3xl:contents">
             {maxMarks !== null ? (
-              <div role="cell" className="w-28 flex-none">
+              <div role="cell" data-marking-field className="w-28 flex-none">
                 <div className="flex items-center gap-1.5">
                   <input
                     ref={marksRef}
@@ -233,7 +280,7 @@ export const MarkingRow = memo(function MarkingRow({
               </div>
             ) : null}
 
-            <div role="cell" className="min-w-0 flex-1">
+            <div role="cell" data-marking-field className="min-w-0 flex-1">
               <input
                 type="text"
                 autoComplete="off"

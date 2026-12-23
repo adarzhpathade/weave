@@ -20,8 +20,19 @@ export type SidePanelProps = {
   contentKey: string;
   /** Element that gets focus back on close (the row that is currently shown). */
   returnFocusId?: string;
+  /** Moves focus into the panel on open from `md` up (default true). Below `md` focus always moves in. */
+  takeFocus?: boolean;
   children: ReactNode;
 };
+
+function hasOtherOpenModal(panel: HTMLElement | null): boolean {
+  const dialogs = document.querySelectorAll('[role="dialog"][aria-modal="true"]:not([inert])');
+  for (const dialog of dialogs) {
+    if (dialog === panel) continue;
+    if (!dialog.closest("[inert]")) return true;
+  }
+  return false;
+}
 
 const WIDE_QUERY = "(min-width: 768px)";
 
@@ -46,6 +57,7 @@ export function SidePanel({
   footer,
   contentKey,
   returnFocusId,
+  takeFocus = true,
   children,
 }: SidePanelProps) {
   const panelRef = useRef<HTMLDivElement>(null);
@@ -67,7 +79,12 @@ export function SidePanel({
     onClose();
   }, [onClose, returnFocusId]);
 
-  useFocusTrap(panelRef, modal, requestClose);
+  const handleTrapEscape = useCallback(() => {
+    if (hasOtherOpenModal(panelRef.current)) return;
+    requestClose();
+  }, [requestClose]);
+
+  useFocusTrap(panelRef, modal, handleTrapEscape);
 
   // The scroller outlives the content, so new content has to start at the top again.
   useEffect(() => {
@@ -76,10 +93,12 @@ export function SidePanel({
 
   useEffect(() => {
     if (!open) return;
+    const isWide = window.matchMedia(WIDE_QUERY).matches;
+    if (isWide && !takeFocus) return;
     // Below `md` focus starts on a control inside the trap; above it, on the panel itself.
-    const target = window.matchMedia(WIDE_QUERY).matches ? panelRef.current : closeRef.current;
+    const target = isWide ? panelRef.current : closeRef.current;
     target?.focus({ preventScroll: true });
-  }, [open]);
+  }, [open, takeFocus]);
 
   useEffect(() => {
     if (!modal) return;
@@ -104,13 +123,14 @@ export function SidePanel({
       const fromInside = startedInside;
       startedInside = false;
       if (fromInside || !(target instanceof Element)) return;
+      if (hasOtherOpenModal(panelRef.current)) return;
       if (panelRef.current?.contains(target) || target.closest("[data-panel-trigger]")) return;
       requestClose();
     }
     function onKeyDown(event: KeyboardEvent) {
       // While modal the focus trap owns Escape; an inert panel means the nav menu is open above it.
       if (modal || event.key !== "Escape" || event.defaultPrevented) return;
-      if (panelRef.current?.closest("[inert]")) return;
+      if (panelRef.current?.closest("[inert]") || hasOtherOpenModal(panelRef.current)) return;
       event.preventDefault();
       requestClose();
     }

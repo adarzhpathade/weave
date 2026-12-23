@@ -12,9 +12,10 @@ import {
   type KeyboardEvent,
   type MouseEvent,
 } from "react";
+import { cx } from "@/components/assignments/classes";
 import { CheckIcon, CloseIcon } from "@/components/assignments/icons";
 import { dueText } from "@/components/faculty/format";
-import type { MarkingData, MarkStatus } from "@/components/faculty/types";
+import type { MarkingData, MarkingStudent, MarkStatus } from "@/components/faculty/types";
 import { ConfirmDialog } from "@/components/faculty/ui/ConfirmDialog";
 import { DataHead } from "@/components/faculty/ui/DataRow";
 import { EmptyState } from "@/components/faculty/ui/EmptyState";
@@ -26,12 +27,14 @@ import { SaveBar } from "@/components/faculty/ui/SaveBar";
 import { Button } from "@/components/ui/button";
 import { SearchIcon } from "@/components/ui/icons";
 import { saveMarks } from "@/lib/actions/facultyAssignments";
-import { MarkingRow, type RowHandle, type RowShortcutKey } from "./MarkingRow";
 import {
-  getFillLabel,
-  MarkingCompactSummary,
-  MarkingSide,
-} from "./MarkingSide";
+  MarkingRow,
+  markingRowId,
+  type RowHandle,
+  type RowShortcutKey,
+} from "./MarkingRow";
+import { MarkingCompactSummary } from "./MarkingSide";
+import { StudentPanel } from "./StudentPanel";
 import {
   buildDirtyPayload,
   chunkSavePayload,
@@ -59,6 +62,7 @@ type FocusIntent =
   | { kind: "marks-end"; studentId: string; seq: number };
 
 const SAVED_NOTICE_MS = 4000;
+const STUDENT_PANEL_ID = "student-panel";
 
 function isTextField(target: EventTarget | null): boolean {
   if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) {
@@ -78,7 +82,7 @@ const STATUS_FILTER_LABELS: Record<StatusFilter, string> = {
 /**
  * Keyboard-first assignment marking screen (`/faculty/assignments/[assignmentId]`):
  * sticky Find box with suffix-first roll ranking, live filter chips, memoised hairline rows,
- * sticky progress/shortcuts rail, batched saving, and unsaved-change protection.
+ * compact top summary strip, right-hand `StudentPanel`, batched saving, and unsaved-change protection.
  */
 export function MarkingScreen({ initialData }: MarkingScreenProps) {
   const router = useRouter();
@@ -87,6 +91,7 @@ export function MarkingScreen({ initialData }: MarkingScreenProps) {
   const hasMultipleDivisions = assignment.divisions.length > 1;
 
   const [state, dispatch] = useReducer(markingReducer, initialData, createInitialMarkingState);
+  const [panelOpen, setPanelOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [savedNotice, setSavedNotice] = useState(false);
@@ -100,6 +105,18 @@ export function MarkingScreen({ initialData }: MarkingScreenProps) {
   const bypassBeforeUnloadRef = useRef(false);
 
   const visibleStudents = useMemo(() => getVisibleStudents(state), [state]);
+  const activeVisibleStudent = useMemo(
+    () => visibleStudents.find((s) => s.studentId === state.activeStudentId) ?? null,
+    [visibleStudents, state.activeStudentId],
+  );
+  if (panelOpen && activeVisibleStudent === null) {
+    setPanelOpen(false);
+  }
+  const [shownStudent, setShownStudent] = useState<MarkingStudent | null>(activeVisibleStudent);
+  if (activeVisibleStudent !== null && activeVisibleStudent !== shownStudent) {
+    setShownStudent(activeVisibleStudent);
+  }
+
   const divisionCounts = useMemo(
     () => computeDivisionCounts(state.serverRows),
     [state.serverRows],
@@ -116,16 +133,18 @@ export function MarkingScreen({ initialData }: MarkingScreenProps) {
     visibleStudents: typeof visibleStudents;
     saving: boolean;
     pendingHref: string | null;
+    panelOpen: boolean;
   }>({
     state,
     visibleStudents,
     saving,
     pendingHref,
+    panelOpen,
   });
 
   useEffect(() => {
-    latestRef.current = { state, visibleStudents, saving, pendingHref };
-  }, [state, visibleStudents, saving, pendingHref]);
+    latestRef.current = { state, visibleStudents, saving, pendingHref, panelOpen };
+  }, [state, visibleStudents, saving, pendingHref, panelOpen]);
 
   const clearFeedback = useCallback(() => {
     setSaveError(null);
@@ -322,6 +341,29 @@ export function MarkingScreen({ initialData }: MarkingScreenProps) {
     dispatch({ type: "SET_ACTIVE", studentId, reachedFromFind: fromFind });
   }, []);
 
+  const handleTogglePanel = useCallback((studentId: string, shouldClose: boolean) => {
+    if (shouldClose) {
+      setPanelOpen(false);
+      return;
+    }
+    if (latestRef.current.state.activeStudentId !== studentId) {
+      dispatch({ type: "SET_ACTIVE", studentId, reachedFromFind: false });
+    }
+    setPanelOpen(true);
+  }, []);
+
+  const handleClosePanel = useCallback(() => {
+    setPanelOpen(false);
+  }, []);
+
+  const handlePanelPrevious = useCallback(() => {
+    dispatch({ type: "MOVE_ACTIVE", delta: -1 });
+  }, []);
+
+  const handlePanelNext = useCallback(() => {
+    dispatch({ type: "MOVE_ACTIVE", delta: 1 });
+  }, []);
+
   const handleStatusChange = useCallback(
     (studentId: string, status: MarkStatus | null) => {
       clearFeedback();
@@ -372,6 +414,11 @@ export function MarkingScreen({ initialData }: MarkingScreenProps) {
       const currentState = latestRef.current.state;
 
       if (key === "escape") {
+        if (latestRef.current.panelOpen) {
+          setPanelOpen(false);
+          requestFocus({ kind: "row", studentId });
+          return;
+        }
         requestFocus({ kind: "find", select: true });
         return;
       }
@@ -451,6 +498,11 @@ export function MarkingScreen({ initialData }: MarkingScreenProps) {
 
       if (event.key === "Escape") {
         event.preventDefault();
+        if (latestRef.current.panelOpen) {
+          setPanelOpen(false);
+          requestFocus({ kind: "row", studentId });
+          return;
+        }
         requestFocus({ kind: "find", select: true });
         return;
       }
@@ -481,6 +533,11 @@ export function MarkingScreen({ initialData }: MarkingScreenProps) {
 
       if (event.key === "Escape") {
         event.preventDefault();
+        if (latestRef.current.panelOpen) {
+          setPanelOpen(false);
+          requestFocus({ kind: "row", studentId });
+          return;
+        }
         requestFocus({ kind: "find", select: true });
         return;
       }
@@ -513,6 +570,11 @@ export function MarkingScreen({ initialData }: MarkingScreenProps) {
     if (event.ctrlKey || event.altKey || event.metaKey) return;
 
     if (event.key === "Escape") {
+      if (panelOpen) {
+        event.preventDefault();
+        setPanelOpen(false);
+        return;
+      }
       if (state.query !== "") {
         event.preventDefault();
         dispatch({ type: "SET_QUERY", query: "" });
@@ -618,59 +680,42 @@ export function MarkingScreen({ initialData }: MarkingScreenProps) {
       ? "1 change not saved"
       : `${unsavedCount} changes not saved`;
 
-  const sideFooter =
-    scopedStats.left > 0 ? (
-      <Button
-        variant="ghost"
-        size="wide"
-        onClick={handleFillRemaining}
-        className="hidden xl:inline-flex"
-      >
-        {getFillLabel(scopedStats)}
-      </Button>
-    ) : undefined;
+  const shownIndex = shownStudent
+    ? visibleStudents.findIndex((s) => s.studentId === shownStudent.studentId)
+    : -1;
+  const hasPrevious = shownIndex > 0;
+  const hasNext = shownIndex >= 0 && shownIndex < visibleStudents.length - 1;
 
   return (
-    <FacultyPage
-      saveBar
-      sideLabel="Marking summary"
-      sideBelow="stack"
-      side={
-        <MarkingSide
-          stats={scopedStats}
-          maxMarks={maxMarks}
-          activeDivisionName={activeDivisionName}
-          description={assignment.description}
-        />
-      }
-      sideFooter={sideFooter}
-    >
-      <div onClickCapture={handleHeaderLinkClick} className="grid gap-1.5">
-        <PageHead
-          back={{ href: "/faculty/assignments", label: "Back to assignments" }}
-          label={headLabel}
-          title={assignment.title}
-          className="*:last:line-clamp-2 *:last:text-h2 *:last:leading-tight"
-          actions={
-            assignment.canEdit ? (
-              <Link
-                href={`/faculty/assignments/${assignment.id}/edit`}
-                className="inline-flex h-10 items-center justify-center rounded-pill stroke-field border-line bg-transparent px-4.5 text-small font-bold text-ink transition duration-fast ease-out hover:border-ink active:scale-95"
-              >
-                Edit
-              </Link>
-            ) : undefined
-          }
-        />
-        {notDueUntil ? <p className="text-small text-muted">{notDueUntil}</p> : null}
-      </div>
+    <>
+      <FacultyPage saveBar>
+        <div onClickCapture={handleHeaderLinkClick} className="grid gap-1.5">
+          <PageHead
+            back={{ href: "/faculty/assignments", label: "Back to assignments" }}
+            label={headLabel}
+            title={assignment.title}
+            className="*:last:line-clamp-2 *:last:text-h2 *:last:leading-tight"
+            actions={
+              assignment.canEdit ? (
+                <Link
+                  href={`/faculty/assignments/${assignment.id}/edit`}
+                  className="inline-flex h-10 items-center justify-center rounded-pill stroke-field border-line bg-transparent px-4.5 text-small font-bold text-ink transition duration-fast ease-out hover:border-ink active:scale-95"
+                >
+                  Edit
+                </Link>
+              ) : undefined
+            }
+          />
+          {notDueUntil ? <p className="text-small text-muted">{notDueUntil}</p> : null}
+        </div>
 
-      <div className="grid min-w-0 gap-4">
-        <MarkingCompactSummary
-          stats={scopedStats}
-          activeDivisionName={activeDivisionName}
-          onFillRemaining={handleFillRemaining}
-        />
+        <div className="grid min-w-0 gap-4">
+          <MarkingCompactSummary
+            stats={scopedStats}
+            maxMarks={maxMarks}
+            activeDivisionName={activeDivisionName}
+            onFillRemaining={handleFillRemaining}
+          />
 
         <section
           aria-label="Student marks"
@@ -823,7 +868,10 @@ export function MarkingScreen({ initialData }: MarkingScreenProps) {
                         maxMarks={maxMarks}
                         showDivision={hasMultipleDivisions}
                         isActive={state.activeStudentId === student.studentId}
+                        panelId={STUDENT_PANEL_ID}
+                        isPanelOpen={panelOpen && state.activeStudentId === student.studentId}
                         onActivate={handleActivate}
+                        onTogglePanel={handleTogglePanel}
                         onStatusChange={handleStatusChange}
                         onMarksChange={handleMarksChange}
                         onRemarkChange={handleRemarkChange}
@@ -842,53 +890,80 @@ export function MarkingScreen({ initialData }: MarkingScreenProps) {
         </section>
       </div>
 
-      <SaveBar
-        visible={hasUnsaved || saveError !== null}
-        message={saveBarMessage}
-        busy={saving}
-        error={saveError}
-        primaryLabel={saveError ? "Try again" : "Save marks"}
-        discardLabel="Discard"
-        onSave={() => {
-          void handleSave();
-        }}
-        onDiscard={handleDiscard}
-      />
+        <SaveBar
+          visible={hasUnsaved || saveError !== null}
+          message={saveBarMessage}
+          busy={saving}
+          error={saveError}
+          primaryLabel={saveError ? "Try again" : "Save marks"}
+          discardLabel="Discard"
+          besidePanel={panelOpen}
+          onSave={() => {
+            void handleSave();
+          }}
+          onDiscard={handleDiscard}
+        />
 
-      {savedNotice && !hasUnsaved && saveError === null ? (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed inset-x-3 bottom-savebar z-30 mx-auto max-w-savebar animate-fade-up"
-        >
-          <div className="flex min-h-savebar items-center gap-3 rounded-lg border border-night-line bg-night px-4.5 py-2.5 text-on-night shadow-float">
-            <span
-              aria-hidden="true"
-              className="grid size-6 flex-none place-items-center rounded-full bg-lime text-on-lime"
-            >
-              <CheckIcon className="size-3.5" />
-            </span>
-            <p className="text-small font-bold text-on-night">
-              Saved. Students are notified.
-            </p>
+        {savedNotice && !hasUnsaved && saveError === null ? (
+          <div
+            role="status"
+            aria-live="polite"
+            className={cx(
+              "fixed right-3 bottom-savebar left-3 z-30 mx-auto max-w-savebar animate-fade-up",
+              panelOpen && "xl:right-sidebar xl:left-3",
+            )}
+          >
+            <div className="flex min-h-savebar items-center gap-3 rounded-lg border border-night-line bg-night px-4.5 py-2.5 text-on-night shadow-float">
+              <span
+                aria-hidden="true"
+                className="grid size-6 flex-none place-items-center rounded-full bg-lime text-on-lime"
+              >
+                <CheckIcon className="size-3.5" />
+              </span>
+              <p className="text-small font-bold text-on-night">
+                Saved. Students are notified.
+              </p>
+            </div>
           </div>
-        </div>
-      ) : null}
+        ) : null}
 
-      <ConfirmDialog
-        open={pendingHref !== null}
-        title="Leave without saving?"
-        body={
-          unsavedCount === 1
-            ? "You have 1 unsaved change. Leaving this page will discard it."
-            : `You have ${unsavedCount} unsaved changes. Leaving this page will discard them.`
-        }
-        confirmLabel="Discard and leave"
-        cancelLabel="Stay"
-        tone="danger"
-        onConfirm={handleConfirmLeave}
-        onCancel={() => setPendingHref(null)}
+        <ConfirmDialog
+          open={pendingHref !== null}
+          title="Leave without saving?"
+          body={
+            unsavedCount === 1
+              ? "You have 1 unsaved change. Leaving this page will discard it."
+              : `You have ${unsavedCount} unsaved changes. Leaving this page will discard them.`
+          }
+          confirmLabel="Discard and leave"
+          cancelLabel="Stay"
+          tone="danger"
+          onConfirm={handleConfirmLeave}
+          onCancel={() => setPendingHref(null)}
+        />
+      </FacultyPage>
+
+      <StudentPanel
+        id={STUDENT_PANEL_ID}
+        open={panelOpen && activeVisibleStudent !== null}
+        student={shownStudent}
+        draft={shownStudent ? state.drafts[shownStudent.studentId] : undefined}
+        maxMarks={maxMarks}
+        showDivision={hasMultipleDivisions}
+        description={assignment.description}
+        stats={scopedStats}
+        hasPrevious={hasPrevious}
+        hasNext={hasNext}
+        returnFocusId={shownStudent ? markingRowId(shownStudent.studentId) : undefined}
+        onClose={handleClosePanel}
+        onPrevious={handlePanelPrevious}
+        onNext={handlePanelNext}
+        onFillRemaining={handleFillRemaining}
+        onStatusChange={handleStatusChange}
+        onMarksChange={handleMarksChange}
+        onRemarkChange={handleRemarkChange}
+        onRemarkBlur={handleRemarkBlur}
       />
-    </FacultyPage>
+    </>
   );
 }

@@ -1,44 +1,10 @@
 import { FacultyPage } from "@/components/faculty/ui/FacultyPage";
 import { SkelBlock, SkelLine } from "@/components/faculty/ui/Skeleton";
 
-function MarkingSideSkeleton() {
-  return (
-    <div className="hidden gap-6 lg:grid">
-      <div className="hidden gap-4 xl:grid">
-        <div className="flex items-baseline gap-3">
-          <SkelLine className="h-14 w-20" />
-          <SkelLine className="h-4 w-24" />
-        </div>
-        <div className="grid gap-2">
-          <SkelBlock className="h-2 w-full rounded-pill" />
-          <SkelLine className="h-3 w-52 max-w-full" />
-        </div>
-      </div>
-
-      <div className="hidden gap-3 border-t border-line pt-4 lg:grid">
-        <SkelLine className="h-4 w-16" />
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 xl:grid-cols-2">
-          {[0, 1, 2, 3, 4, 5].map((item) => (
-            <SkelLine key={item} className="h-5 w-28" />
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** Loading skeleton for `/faculty/assignments/[assignmentId]`, matching the marking layout. */
+/** Loading skeleton for `/faculty/assignments/[assignmentId]`, matching the full-width marking layout. */
 export function MarkingSkeleton() {
   return (
-    <FacultyPage
-      saveBar
-      busy
-      label="Loading assignment marking"
-      sideLabel="Marking summary"
-      sideBelow="stack"
-      side={<MarkingSideSkeleton />}
-      sideFooter={<SkelBlock className="hidden h-button w-full rounded-pill xl:block" />}
-    >
+    <FacultyPage saveBar busy label="Loading assignment marking">
       <div className="grid gap-3">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -51,13 +17,13 @@ export function MarkingSkeleton() {
       </div>
 
       <div className="grid min-w-0 gap-4">
-        <div className="flex flex-col gap-2.5 border-y border-line py-2.5 md:flex-row md:items-center md:gap-5 xl:hidden">
+        <div className="flex flex-col gap-2.5 border-y border-line py-2.5 md:flex-row md:items-center md:gap-4 lg:gap-5">
           <div className="flex items-center justify-between gap-3 md:contents">
             <div className="flex flex-none items-baseline gap-2 md:order-1">
               <SkelLine className="h-8 w-10" />
               <SkelLine className="h-3.5 w-20" />
             </div>
-            <SkelBlock className="h-10 w-44 rounded-pill md:order-3 md:w-56 md:flex-none" />
+            <SkelBlock className="h-10 w-44 rounded-pill md:order-4 md:w-56 md:flex-none" />
           </div>
           <div className="grid gap-1.5 md:order-2 md:min-w-0 md:flex-1">
             <SkelBlock className="h-2 w-full rounded-pill" />

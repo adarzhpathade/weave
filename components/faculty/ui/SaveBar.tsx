@@ -13,6 +13,8 @@ export type SaveBarProps = {
   /** Label on the lime primary button, e.g. "Save marks". */
   primaryLabel?: string;
   discardLabel?: string;
+  /** Centers the bar in the space left of an open `SidePanel` from `xl` up so they never overlap. */
+  besidePanel?: boolean;
   onSave: () => void;
   onDiscard: () => void;
 };
@@ -28,6 +30,7 @@ export function SaveBar({
   error = null,
   primaryLabel = "Save",
   discardLabel = "Discard",
+  besidePanel = false,
   onSave,
   onDiscard,
 }: SaveBarProps) {
@@ -41,11 +44,17 @@ export function SaveBar({
         inert={!visible}
         aria-hidden={!visible}
         className={cx(
-          "fixed right-3 bottom-savebar left-3 z-30 mx-auto max-w-savebar transition duration-base ease-spring xl:group-data-side/page:right-sidebar xl:group-data-side/page:left-0",
+          "fixed right-3 bottom-savebar left-3 z-30 mx-auto max-w-savebar transition duration-base ease-spring",
+          besidePanel
+            ? "xl:right-sidebar xl:left-3"
+            : "xl:group-data-side/page:right-sidebar xl:group-data-side/page:left-0",
           visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0",
         )}
       >
-        <div className="flex min-h-savebar flex-wrap items-center justify-between gap-3 rounded-lg border border-night-line bg-night px-4 py-2.5 text-on-night shadow-float">
+        <div
+          data-panel-trigger={besidePanel ? "" : undefined}
+          className="flex min-h-savebar flex-wrap items-center justify-between gap-3 rounded-lg border border-night-line bg-night px-4 py-2.5 text-on-night shadow-float"
+        >
           <div className="min-w-0 flex-1">
             <p className="truncate text-small font-bold text-on-night">{message}</p>
             {error ? (
