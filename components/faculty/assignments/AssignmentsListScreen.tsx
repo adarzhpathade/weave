@@ -259,8 +259,6 @@ export function AssignmentsListScreen({
     ? `/faculty/assignments/new?subject=${encodeURIComponent(subjectFilter)}`
     : "/faculty/assignments/new";
 
-  let staggerIndex = 2;
-
   return (
     <FacultyPage>
       <PageHead
@@ -372,8 +370,13 @@ export function AssignmentsListScreen({
                 <span className="text-right lg:col-span-2">Action</span>
               </DataHead>
 
-              {groups.map((group) => {
+              {groups.map((group, groupIndex) => {
                 const headingId = `assignments-group-${group.state}`;
+                const groupOffset =
+                  2 +
+                  groups
+                    .slice(0, groupIndex)
+                    .reduce((sum, prev) => sum + prev.rows.length, 0);
                 return (
                   <section key={group.state} aria-labelledby={headingId} className="grid gap-2">
                     <div className="flex items-baseline gap-2.5 px-3">
@@ -386,18 +389,14 @@ export function AssignmentsListScreen({
                     </div>
 
                     <div className="border-t border-line">
-                      {group.rows.map((row) => {
-                        const rowIndex = staggerIndex;
-                        staggerIndex += 1;
-                        return (
-                          <AssignmentTableRow
-                            key={row.id}
-                            row={row}
-                            now={now}
-                            index={Math.min(rowIndex, 10)}
-                          />
-                        );
-                      })}
+                      {group.rows.map((row, rowPosition) => (
+                        <AssignmentTableRow
+                          key={row.id}
+                          row={row}
+                          now={now}
+                          index={Math.min(groupOffset + rowPosition, 10)}
+                        />
+                      ))}
                     </div>
                   </section>
                 );
