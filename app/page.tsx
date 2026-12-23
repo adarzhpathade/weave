@@ -1,10 +1,20 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { readFacultySession } from "@/lib/auth/faculty";
 import { readSession } from "@/lib/auth/session";
 
 async function RootRedirect(): Promise<null> {
-  const session = await readSession();
-  redirect(session ? "/home" : "/login");
+  const facultySession = await readFacultySession();
+  if (facultySession) {
+    redirect("/faculty");
+  }
+
+  const studentSession = await readSession();
+  if (studentSession) {
+    redirect("/home");
+  }
+
+  redirect("/login");
 }
 
 export default function RootPage() {

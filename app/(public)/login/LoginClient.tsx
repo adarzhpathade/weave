@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type CSSProperties } from "react";
+import type { SignInRole } from "@/lib/actions/auth";
 import { CodeStep } from "./CodeStep";
 import { EmailStep } from "./EmailStep";
 
@@ -17,8 +18,8 @@ export function LoginClient() {
   const router = useRouter();
   const [stage, setStage] = useState<Stage>({ name: "email", email: "" });
 
-  function goHome() {
-    router.replace("/home");
+  function goHome(role: SignInRole) {
+    router.replace(role === "faculty" ? "/faculty" : "/home");
   }
 
   return (
@@ -35,7 +36,7 @@ export function LoginClient() {
             ))}
           </h1>
           <p style={step(2)} className="stagger animate-fade-up text-copy opacity-65">
-            Syllabus, notes, deadlines and announcements for CSIT and CY students.
+            Syllabus, notes, deadlines and announcements for CSIT and CY.
           </p>
         </div>
       ) : (
