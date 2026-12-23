@@ -1,3 +1,5 @@
+Replaced on 2026-12-23 by the row panels (see docs/design_system.md). Kept for history.
+
 # Teacher app: full width + right sidebar (user decision, 2026-12-23). Overrides `faculty-design.md` where they differ.
 
 **Why:** the user saw wide empty margins left and right (centred 1344 px frame) and wants the right column shown in the marking screen on ALL pages, as the navigation sidebar.

@@ -11,7 +11,8 @@ The design source of truth is `design/ui-kit/index.html`.
 - **Two-tone titles:** Titles use ink + grey word (e.g. `Good morning, Aarav`), never an italic or coloured second word.
 - **No playful shapes:** Clean geometry only; no playful stickers, badges or starburst shapes.
 - **No cards on Home:** Home sections are divided by 1px hairlines with generous spacing, not cards.
-- **Navigation:** Student app uses the floating menu pill that opens the menu panel, plus a bell icon next to the avatar opening the notifications panel (no bottom tab bar, no sidebar). Teacher app uses a fixed right sidebar at desktop width (`>= 1280px`, user decision 2026-12-23) and the floating pill below 1280 px.
+- **Navigation:** Both student and teacher apps use the floating menu pill that opens the expanding menu at every width (no bottom tab bar, no sidebar). Student app adds a bell icon next to the avatar opening the notifications panel. Teacher app pages use the full width without a fixed column.
+- **Row panel (`SidePanel`):** Clicking a teacher row slides out a floating right-hand panel (`components/faculty/ui/SidePanel.tsx`). Size: `420px` wide (`--w-side-panel`) from `768px` (`md`) up; full width minus `12px` side gutters below `768px`. Position: fixed `12px` from the edges (`top-dock`, `right-3`, `bottom-dock`, and `bottom-savebar` at `md`–`lg` to clear the bottom bar); non-modal from `768px` up and modal (scrim, focus trap, scroll lock) below `768px`, closed by `Esc`, the close button, or an outside click. Motion: horizontal slide + opacity fade using the nav's `duration-base` (`260ms`) and `ease-out`; when another row is picked while open, the panel stays put and the content fades (`animate-scrim-in`). The pinned footer holds the main action(s).
 - **Notifications:** Teacher announcements, marks and deadline reminders appear in the bell panel (no separate announcements page).
 
 ## Tokens
@@ -58,7 +59,7 @@ The design source of truth is `design/ui-kit/index.html`.
 ## Components
 Button · IconButton · Card · SubjectCard · ProgressBar · Badge/StatusChip · Countdown ·
 Sheet (bottom on mobile, centered dialog on desktop) · Dialog · Toast · Skeleton · EmptyState · ErrorState ·
-FloatingMenuPill (opens full-screen menu) · NotificationsBell (opens notifications panel) · SemesterSwitcher · SearchBox · Avatar · InstallPrompt
+FloatingMenuPill (opens expanding menu) · NotificationsBell (opens notifications panel) · SidePanel (floating row details panel) · SemesterSwitcher · SearchBox · Avatar · InstallPrompt
 
 ## Screen inventory
 | Screen | Source / Reference | Status |
