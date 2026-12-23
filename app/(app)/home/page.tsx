@@ -9,12 +9,12 @@ export const metadata = { title: "Home" };
 async function HomeContent() {
   const student = await getSessionStudent();
   if (!student) {
-    redirect("/login");
+    redirect("/login?expired=1");
   }
 
   const home = await getHomeData(student.studentId);
   if (!home) {
-    redirect("/login");
+    redirect("/login?expired=1");
   }
 
   return <HomeScreen home={home} now={new Date().toISOString()} />;

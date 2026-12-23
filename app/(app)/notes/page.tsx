@@ -13,7 +13,7 @@ type NotesPageProps = {
 async function NotesContent({ searchParams }: NotesPageProps) {
   const [student, resolvedParams] = await Promise.all([getSessionStudent(), searchParams]);
   if (!student) {
-    redirect("/login");
+    redirect("/login?expired=1");
   }
 
   const topicId = typeof resolvedParams.topic === "string" ? resolvedParams.topic : undefined;

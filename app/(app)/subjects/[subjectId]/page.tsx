@@ -15,7 +15,7 @@ type SubjectDetailPageProps = {
 async function SubjectDetailContent({ params }: SubjectDetailPageProps) {
   const [{ subjectId }, student] = await Promise.all([params, getSessionStudent()]);
   if (!student) {
-    redirect("/login");
+    redirect("/login?expired=1");
   }
 
   if (!UUID_PATTERN.test(subjectId)) {

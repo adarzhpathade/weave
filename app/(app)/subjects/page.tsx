@@ -9,12 +9,12 @@ export const metadata = { title: "Subjects" };
 async function SubjectsContent() {
   const student = await getSessionStudent();
   if (!student) {
-    redirect("/login");
+    redirect("/login?expired=1");
   }
 
   const data = await getSubjectsPage(student.studentId);
   if (!data) {
-    redirect("/login");
+    redirect("/login?expired=1");
   }
 
   return <SubjectsScreen data={data} />;

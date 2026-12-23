@@ -92,7 +92,6 @@ export function FacultyShell({ faculty, signOutAction, children }: FacultyShellP
 
   const menuMeta = useMemo<Readonly<Record<string, string>>>(
     () => ({
-      today: "Today",
       classes: facultyClassesMeta(faculty.teaching.length),
       profile: "CSIT",
     }),

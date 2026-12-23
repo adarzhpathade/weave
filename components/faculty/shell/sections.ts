@@ -4,7 +4,7 @@ export type FacultySectionId = "today" | "classes" | "assignments" | "announceme
 
 /** Teacher navigation menu rows rendered by `MenuPanel` inside `FacultyShell`. */
 export const FACULTY_MENU: readonly MenuPanelItem<FacultySectionId>[] = [
-  { id: "today", word: "Today", meta: "Today", href: "/faculty" },
+  { id: "today", word: "Today", href: "/faculty" },
   { id: "classes", word: "Classes", href: "/faculty/classes" },
   {
     id: "assignments",

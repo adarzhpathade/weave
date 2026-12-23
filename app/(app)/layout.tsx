@@ -9,7 +9,7 @@ import { getNotifications } from "@/lib/db/queries";
 async function AuthenticatedAppShell({ children }: { children: ReactNode }) {
   const student = await getSessionStudent();
   if (!student) {
-    redirect("/login");
+    redirect("/login?expired=1");
   }
 
   const notifications = await getNotifications(student.userId, student.studentId);
