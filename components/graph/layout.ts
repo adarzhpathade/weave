@@ -22,7 +22,7 @@ export type LaidNode = {
   covered: boolean;
 };
 
-export type LaidEdge = { key: string; a: string; b: string; kind: EdgeKind; col: number; d: string };
+export type LaidEdge = { key: string; a: string; b: string; kind: EdgeKind; col: number; d: string; woven: boolean };
 
 export type GraphLayout = { nodes: LaidNode[]; edges: LaidEdge[]; width: number; height: number };
 
@@ -100,10 +100,11 @@ export function layoutGraph(data: GraphData, variant: "phone" | "wide", withNote
   // Tree edges: subject → unit → topic.
   units.forEach((unit, i) => {
     const u = unitNodes[i];
-    edges.push(treeEdge(subjectNode, u));
+    const unitHasCovered = unit.topics.some((t) => t.covered);
+    edges.push(treeEdge(subjectNode, u, unitHasCovered));
     for (const t of unit.topics) {
       const tn = byKey.get(nodeKey.topic(t.id));
-      if (tn) edges.push(treeEdge(u, tn));
+      if (tn) edges.push(treeEdge(u, tn, t.covered));
     }
   });
 
@@ -117,8 +118,16 @@ export function layoutGraph(data: GraphData, variant: "phone" | "wide", withNote
   return { nodes, edges, width, height };
 }
 
-function treeEdge(parent: LaidNode, child: LaidNode): LaidEdge {
-  return { key: `${parent.key}>${child.key}`, a: parent.key, b: child.key, kind: "tree", col: child.col, d: edgePath(parent, child) };
+function treeEdge(parent: LaidNode, child: LaidNode, woven: boolean): LaidEdge {
+  return {
+    key: `${parent.key}>${child.key}`,
+    a: parent.key,
+    b: child.key,
+    kind: "tree",
+    col: child.col,
+    d: edgePath(parent, child),
+    woven,
+  };
 }
 
 function placeNotes(
@@ -154,7 +163,7 @@ function noteEdges(data: GraphData, byKey: Map<string, LaidNode>): LaidEdge[] {
     const key = [a.key, b.key].sort().join("~");
     if (seen.has(key)) return;
     seen.add(key);
-    edges.push({ key, a: a.key, b: b.key, kind: "note", col: 3, d: edgePath(a, b) });
+    edges.push({ key, a: a.key, b: b.key, kind: "note", col: 3, d: edgePath(a, b), woven: false });
   };
   for (const note of data.notes) {
     const from = byKey.get(nodeKey.note(note.id));
