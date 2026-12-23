@@ -78,3 +78,5 @@ Newest at the bottom. Format: `- YYYY-MM-DD — decision/assumption — why`.
 - 2026-12-23 — Announcements create one `announcements` row per selected division — matches per-division audience scoping and read tracking.
 - 2026-12-23 — Faculty app is designed desktop-first (1440×900) with functional single-column mobile fallback — user decision for this phase.
 - 2026-12-23 — Student app keeps the floating pill with no sidebar; teacher app uses a fixed right sidebar (376 px) at >= 1280 px and the floating pill below 1280 px. — user decision.
+- 2026-12-23 — Announcement PDFs (max 20 MB, PDF only) go straight to private storage and open through a link valid 60 seconds. — keeps files private and short-lived.
+- 2026-12-23 — "Read" counts for an announcement only after "Mark all read" in the notifications panel. — matches the read-state rule in the change file.
