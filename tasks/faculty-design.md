@@ -2,7 +2,8 @@
 
 **Idea:** the teacher side is the same product as the student side, seen from the front of the classroom. Same paper
 background, same Urbanist headlines, same pill. The student app asks "what's due?"; the teacher app asks "what's left to
-mark?". A teacher has 30 seconds between lectures and a pile of paper: every screen has ONE obvious next action.
+mark?". A teacher sits down at a laptop with a pile of paper: every screen has ONE obvious next action and gets
+through the pile fast.
 
 ## Sources of truth
 `design/ui-kit/index.html`, `app/globals.css` tokens, and these live components (copy their class patterns exactly):
@@ -22,13 +23,19 @@ mark?". A teacher has 30 seconds between lectures and a pile of paper: every scr
 - Never pass custom text-size tokens through `cn()` next to a colour (it drops one). Use plain strings or `cx` from
   `components/assignments/classes.ts`.
 
-## Layout
-- **Phone 390 (primary for marking):** one column, `px-4.5 pt-screen pb-screen`, gaps 16px. Touch targets ≥ 44px.
-- **Desktop 1440 (primary for creating and reviewing):** `FacultyPage` container (max width token `--w-faculty` 1120px),
-  centred, 40px gutters. Two columns where the screen has a main and a side: main `1fr`, side 320px (token `--cols-faculty`),
-  48px gap, split by one vertical hairline. The pill floats at the bottom centre: nothing important under it.
-- Tablet 768: one column, wider.
-- Header row on every screen: mono label left, actions right. Then the big title. Then content.
+## Layout — DESKTOP FIRST (user decision, 23 Dec)
+Design and finish every screen for **1440×900**, then check 1280 and 1024. This phase is judged on desktop only. Phone must not break
+(one column, nothing cut off, no sideways page scroll), but spend no effort on phone-only polish.
+- **Canvas:** `FacultyPage` uses the same wide frame as the Notes screen (`components/notes/NotesScreen.tsx`): 48px side gutters, content up to 1344px
+  (`--w-faculty`), left-aligned type. Never a narrow 720px column floating in the middle, never one full-width column of short text either.
+- **Use the width with structure:** main + side (`grid-cols-faculty`: `1fr` / 360px, 56px gap, one vertical hairline between), or real table rows
+  with aligned columns. The side column is `sticky` below the header when the main column is long.
+- **First view matters:** at 1440×900 the title, the one next action and the start of the work are visible without scrolling. Keep headers compact:
+  mono label + title + actions + filters use at most ~200px of height.
+- **Rows, not cards:** lists are tables made of hairlines: 56–64px rows, fixed columns, numbers right-aligned with `tabular-nums`, mono column heads.
+  Row hover = `bg-surface` with rounded ends plus an arrow that slides in; the whole row is the link.
+- **Keyboard and mouse are first class:** hover, focus-visible, shortcuts shown as small mono key hints where they save time.
+- The pill floats at the bottom centre: nothing important ends under it.
 
 ## Motion
 Existing utilities only: `animate-fade-up stagger`, `animate-lift delay-list`, `animate-grow` for bars, `animate-pop` for a
