@@ -5,7 +5,7 @@ import { cx } from "@/components/assignments/classes";
 import { ChoiceChips } from "@/components/faculty/ui/ChoiceChips";
 import { EmptyState } from "@/components/faculty/ui/EmptyState";
 import { Field, fieldIds } from "@/components/faculty/ui/Field";
-import { TextArea } from "@/components/faculty/ui/Textarea";
+import { TextArea } from "@/components/faculty/ui/TextArea";
 import { Button } from "@/components/ui/button";
 import { SpinnerIcon } from "@/components/ui/icons";
 import { Input } from "@/components/ui/input";

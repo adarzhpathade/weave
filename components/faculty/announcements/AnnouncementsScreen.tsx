@@ -333,14 +333,14 @@ export function AnnouncementsScreen({
     attachmentSlot,
   };
 
-  const groupEntries = useMemo(() => {
-    let offset = 0;
-    return groups.map((group) => {
-      const startIndex = offset;
-      offset += group.items.length;
-      return { group, startIndex };
-    });
-  }, [groups]);
+  const groupEntries = useMemo(
+    () =>
+      groups.map((group, i) => ({
+        group,
+        startIndex: groups.slice(0, i).reduce((sum, g) => sum + g.items.length, 0),
+      })),
+    [groups]
+  );
 
   return (
     <FacultyPage>
