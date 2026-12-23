@@ -14,8 +14,8 @@
 
 ### Queries & progress
 - `lib/db/queries/faculty/shared.ts` — added `takesSubject()`, `istToDate()`, `dateToIst()`, and `assignmentState()` shared helpers.
-- `lib/db/queries/faculty/assignments.ts` — added `getFacultyAssignments()`, `getMarkingData()`, `getAssignmentFormOptions()`, `getAssignmentForEdit()`, and marking/date validation helpers.
-- `lib/db/queries/faculty/classes.ts` — added `getFacultyClasses()` and `getFacultyClassDetail()` scoped via `takesSubject()` with aggregated progress only.
+- `lib/db/queries/faculty/assignments.ts` — added `getFacultyAssignments()`, `getMarkingData()`, `getAssignmentFormOptions()`, `getAssignmentForEdit()`, and marking/date validation helpers; assignments include `description`, `averageMarks`, and `marksCount`.
+- `lib/db/queries/faculty/classes.ts` — added `getFacultyClasses()` and `getFacultyClassDetail()` scoped via `takesSubject()` with aggregated progress only; class cards include `bands` and `lowestTopic`, and the class roster includes `work` (past-due assignment statuses).
 - `lib/db/queries/faculty/today.ts` — added `getFacultyToday()` composing the Today dashboard in parallel.
 - `lib/db/queries/faculty/announcements.ts` — added `getFacultyAnnouncements()` returning authored announcements with audience and read counts.
 - `lib/progress/class.ts` — added `computeClassProgress()` for pure class, unit, topic, and band aggregations.
@@ -40,22 +40,20 @@
 ### UI & components (`components/faculty/`)
 - `components/faculty/types.ts` — shared TypeScript types for faculty classes, assignments, marking, announcements, and Today data.
 - `components/faculty/format.ts` — teacher name splitting (`splitTeacherName()`), greeting formatting, and date/step helpers.
-- `components/faculty/shell/FacultyShell.tsx` — floating bottom pill, expandable menu panel, focus trap, and `useFacultyShell()` context.
-- `components/faculty/today/FacultyTodayScreen.tsx` — Today dashboard with marking hero, upcoming week, classes, and last announcement.
-- `components/faculty/classes/ClassesScreen.tsx` & `ClassDetailScreen.tsx` — classes grid and class detail with Progress / Assignments / Students tabs.
-- `components/faculty/assignments/AssignmentsListScreen.tsx` & `AssignmentFormScreen.tsx` — filterable assignment table and create/edit form.
-- `components/faculty/marking/MarkingScreen.tsx` — keyboard-first paper marking screen with live save bar.
-- `components/faculty/announcements/AnnouncementsScreen.tsx` — announcement list and composer sheet.
-- `components/faculty/profile/FacultyProfileScreen.tsx` — two-column profile with taught classes and sign-out action.
-- `components/faculty/ui/*` — shared faculty UI primitives (`FacultyPage`, `PageHead`, `EmptyState`, `DataRow`, `FilterChips`, `ChoiceChips`, `SegmentedToggle`, `ClassTag`, `MarkBar`, `SaveBar`, `KeyHint`, `ConfirmDialog`, `Section`, `TextArea`).
-- `components/faculty/ui/FacultyPage.tsx` — new `side`, `sideLabel`, `sideFooter` and `sideBelow` props: at `xl` the side content becomes a fixed right `<aside>`; below `xl` it stacks after `<main>` (or is hidden with `sideBelow="hidden"`).
-- `components/faculty/shell/FacultySidebarNav.tsx` — navigation shown at the top of the right sidebar (`xl`).
-- `components/faculty/assignments/AssignmentsListSide.tsx` — page info for the assignments list in the right sidebar.
-- `components/faculty/classes/ClassDetailSide.tsx` — page info for the class detail in the right sidebar.
+- `components/faculty/shell/FacultyShell.tsx` — floating bottom pill, expandable menu panel at every width, focus trap, and `useFacultyShell()` context.
+- `components/faculty/today/FacultyTodayScreen.tsx` — Today dashboard with marking hero, upcoming week, classes, and last announcement, using the slide-out panels.
+- `components/faculty/classes/ClassesScreen.tsx` & `ClassPanel.tsx` — full-width summary strip and 4-column pastel class cards opening `ClassPanel` from the right.
+- `components/faculty/classes/ClassDetailScreen.tsx`, `StudentWorkPanel.tsx`, `ClassBandBars.tsx` & `LeastCoveredTopic.tsx` — full-width class detail with Progress / Assignments / Students tabs, shared `ClassBandBars` and `LeastCoveredTopic`, `AssignmentPanel` for assignment rows, and `StudentWorkPanel` for student assignment history.
+- `components/faculty/assignments/AssignmentsListScreen.tsx` & `AssignmentPanel.tsx` — filterable full-width assignment table opening `AssignmentPanel` from the right with due details, marking progress, average marks, instructions, and pinned actions.
+- `components/faculty/assignments/AssignmentFormScreen.tsx` — full-width two-column create/edit form with live student `AssignmentPreview` inside `SidePanel`.
+- `components/faculty/marking/MarkingScreen.tsx` & `StudentPanel.tsx` — keyboard-first paper marking screen with compact top summary strip, live `SaveBar` (`besidePanel`), and non-modal `StudentPanel` sharing draft state and shortcuts.
+- `components/faculty/announcements/AnnouncementsScreen.tsx`, `AnnouncementPanel.tsx` & `AnnouncementScope.tsx` — filterable announcement list opening `AnnouncementPanel` for reading/deleting and the composer inside `SidePanel`, with shared `AnnouncementScope` badges.
+- `components/faculty/profile/FacultyProfileScreen.tsx` — full-width account strip, taught classes list (2 columns at `xl`), and sign-out action.
+- `components/faculty/ui/SidePanel.tsx` — floating right-hand panel (`420px` from `md` up, `12px` from edges, non-modal from `768px` and modal below, `duration-base` / `ease-out` slide, `animate-scrim-in` content swap, pinned footer).
+- `components/faculty/ui/*` — shared faculty UI primitives (`FacultyPage` full-width `<main>` frame, `PageHead`, `EmptyState`, `DataRow`, `FilterChips`, `ChoiceChips`, `SegmentedToggle`, `ClassTag`, `MarkBar`, `SaveBar`, `KeyHint`, `ConfirmDialog`, `Section`, `TextArea`).
 
 ### Service worker & offline (t23)
 - `public/sw.js` — `/faculty` and `/faculty/...` navigations are network-only and never written to or read from a cache (marks and class lists stay off shared staff computers); offline they show `/offline`. `VERSION` bumped to `weave-v3` so old caches holding teacher pages are deleted on activate.
-- `components/faculty/ui/FacultyPage.tsx` — the footer wrapper is `hidden xl:block` (its border and padding no longer leave a stray line below `xl`); a page with only `sideFooter` renders no aside below `xl`. The `xl` look is unchanged.
 - `docs/pwa.md` — one line: teacher pages are never cached.
 
 ### PDF attachments (announcements)
@@ -68,7 +66,7 @@
 
 ## Design decisions
 - **Desktop first (1440×900):** every screen is designed and finished for 1440×900 first, then checked at 1280 and 1024; mobile stays single-column and unbroken without phone-only polish.
-- **Full width with a right sidebar (user decision):** content uses the full width. From 1280 px every faculty page has a fixed 376 px right sidebar: navigation on top, page info below, main button pinned at the bottom. The floating pill stays below 1280 px.
+- **Floating pill + full-width pages + slide-out row panels (user decision 2026-12-23):** teacher app uses the same floating pill and expanding menu as the student app at every width (`FacultyShell`), with no fixed sidebar (`FacultySidebarNav.tsx`, `AssignmentsListSide.tsx`, `ClassDetailSide.tsx`, `AnnouncementComposerSheet.tsx`, and `FacultyPage`'s `side*` props removed). Pages use the full width; clicking a row slides out `SidePanel` from the right (`420px` wide, `12px` from edges, non-modal from `768px` up and modal below) with that row's details and pinned footer actions. Motion uses the nav's `duration-base` (`260ms`) and `ease-out`, with `animate-scrim-in` content fade when switching rows.
 - **Thin lines instead of cards:** sections and table rows use 1 px `border-line` hairlines and spacing rather than white card grids.
 - **One dark hero:** filled surfaces are limited to one dark hero per screen, pastel subject cards/heroes, sheets/dialogs, and inputs.
 - **Class colours:** each class reuses the student semester plan's 1-based `colorIndex` pastel token.
