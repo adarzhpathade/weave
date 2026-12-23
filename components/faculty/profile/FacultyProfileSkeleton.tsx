@@ -2,33 +2,31 @@ import { cx } from "@/components/assignments/classes";
 import { FacultyPage } from "@/components/faculty/ui/FacultyPage";
 import { SkelBlock, SkelLine } from "@/components/faculty/ui/Skeleton";
 
-/** Loading skeleton for `/faculty/profile`, matching the full-width classes grid and account sidebar. */
+/** Loading skeleton for `/faculty/profile`, matching the account hairline strip, classes grid, and sign out action. */
 export function FacultyProfileSkeleton() {
-  const sideSkeleton = (
-    <div className="grid min-w-0 gap-6">
-      <div className="grid gap-3">
-        <SkelLine className="h-4 w-20" />
-        <div className="grid border-t border-line">
-          {[0, 1].map((row) => (
-            <div key={row} className="flex items-center justify-between gap-3 border-b border-line py-3">
-              <SkelLine className="h-3.5 w-20" />
-              <SkelLine className="h-3.5 w-36" />
-            </div>
-          ))}
-        </div>
-      </div>
-      <SkelBlock className="h-button w-full rounded-pill" />
-    </div>
-  );
-
   return (
-    <FacultyPage busy label="Loading your profile" side={sideSkeleton} sideLabel="Account">
+    <FacultyPage busy label="Loading your profile">
       <div className="grid gap-3">
         <SkelLine className="h-3 w-28" />
         <SkelLine className="h-12 w-72 max-w-full" />
       </div>
 
-      <div className="grid gap-3 border-t border-line pt-4">
+      <div className="grid grid-cols-2 gap-x-6 gap-y-4 border-y border-line py-4 md:grid-cols-12 md:gap-x-0 md:gap-y-0">
+        <div className="col-span-2 grid gap-2 md:col-span-6 md:pr-6">
+          <SkelLine className="h-3 w-12" />
+          <SkelLine className="h-4 w-52 max-w-full" />
+        </div>
+        <div className="grid gap-2 md:col-span-3 md:border-l md:border-line md:px-6">
+          <SkelLine className="h-3 w-20" />
+          <SkelLine className="h-4 w-12" />
+        </div>
+        <div className="grid gap-2 border-l border-line pl-6 md:col-span-3 md:px-6">
+          <SkelLine className="h-3 w-14" />
+          <SkelLine className="h-4 w-8" />
+        </div>
+      </div>
+
+      <div className="grid gap-3">
         <div className="flex items-center justify-between gap-3">
           <SkelLine className="h-4 w-24" />
           <SkelLine className="h-3.5 w-20" />
@@ -51,6 +49,10 @@ export function FacultyProfileSkeleton() {
             </div>
           ))}
         </div>
+      </div>
+
+      <div className="border-t border-line pt-6">
+        <SkelBlock className="h-button w-full rounded-pill md:w-32" />
       </div>
     </FacultyPage>
   );
