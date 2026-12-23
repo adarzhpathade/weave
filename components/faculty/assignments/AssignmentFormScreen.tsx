@@ -159,7 +159,7 @@ function equalStringSets(a: readonly string[], b: readonly string[]): boolean {
 
 /**
  * Shared New (`/faculty/assignments/new`) and Edit (`/faculty/assignments/[assignmentId]/edit`)
- * assignment form with a sticky live student preview column, inline validation, Ctrl/Cmd+Enter
+ * assignment form with a sidebar live student preview, inline validation, Ctrl/Cmd+Enter
  * submit, and unsaved-changes protection.
  */
 export function AssignmentFormScreen(props: AssignmentFormScreenProps) {
@@ -635,8 +635,61 @@ function AssignmentFormBody(props: BodyProps) {
   const hasMarksRecorded = initialEdit !== null && initialEdit.markedCount > 0;
   const submitLabel = mode === "new" ? "Post assignment" : "Save changes";
 
+  const previewNode = (
+    <AssignmentPreview
+      mode={mode}
+      initialNow={initialNowMs}
+      subjectCode={selectedSubject.subjectCode}
+      subjectName={selectedSubject.subjectName}
+      subjectShort={selectedSubject.subjectShort}
+      unitLabel={selectedUnitLabel}
+      givenBy={facultyName}
+      title={title}
+      description={description}
+      dueAtIso={previewDueIso}
+      maxMarks={previewMarks}
+      divisionNames={selectedDivisions.map((d) => d.name)}
+    />
+  );
+
+  const sideFooterNode = (
+    <div className="hidden gap-2.5 xl:grid">
+      <Button
+        variant="lime"
+        size="wide"
+        type="submit"
+        form={formId}
+        disabled={busy || deleting}
+        aria-busy={busy}
+      >
+        {busy ? <SpinnerIcon className="size-4 animate-spin" /> : null}
+        <span>{submitLabel}</span>
+      </Button>
+      {mode === "edit" && initialEdit ? (
+        <div className="grid gap-1.5">
+          <button
+            type="button"
+            disabled={busy || deleting || hasMarksRecorded}
+            onClick={() => {
+              setDeleteError(null);
+              setDeleteOpen(true);
+            }}
+            className="inline-flex h-10 w-full items-center justify-center rounded-pill border border-line bg-transparent px-4 text-small font-bold text-missing transition duration-fast hover:border-missing hover:bg-surface active:scale-95 disabled:pointer-events-none disabled:opacity-45"
+          >
+            Delete assignment
+          </button>
+          {hasMarksRecorded ? (
+            <p className="text-center text-hint text-muted">
+              {`${studentsText(initialEdit.markedCount)} already marked. Clear their marks before deleting.`}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+
   return (
-    <FacultyPage>
+    <FacultyPage side={previewNode} sideLabel="Student preview" sideFooter={sideFooterNode}>
       <div onClickCapture={handleHeadClickCapture}>
         <PageHead
           label={`Semester ${selectedSubject.semester} · Assignments`}
@@ -658,6 +711,7 @@ function AssignmentFormBody(props: BodyProps) {
                 form={formId}
                 disabled={busy || deleting}
                 aria-busy={busy}
+                className="xl:hidden"
               >
                 {busy ? <SpinnerIcon className="size-4 animate-spin" /> : null}
                 <span>{submitLabel}</span>
@@ -667,15 +721,14 @@ function AssignmentFormBody(props: BodyProps) {
         />
       </div>
 
-      <div className="grid gap-10 lg:grid-cols-faculty lg:items-start lg:gap-14">
-        <form
-          ref={formRef}
-          id={formId}
-          onSubmit={handleSubmit}
-          noValidate
-          style={step(1)}
-          className="stagger min-w-0 animate-fade-up"
-        >
+      <form
+        ref={formRef}
+        id={formId}
+        onSubmit={handleSubmit}
+        noValidate
+        style={step(1)}
+        className="stagger min-w-0 animate-fade-up"
+      >
           {serverError ? (
             <div
               ref={serverErrorRef}
@@ -736,7 +789,7 @@ function AssignmentFormBody(props: BodyProps) {
 
           {/* 2. Title */}
           <QuestionRow label="Title" htmlFor={titleId}>
-            <div className="grid gap-1.5">
+            <div className="grid max-w-2xl gap-1.5">
               <div className="flex items-baseline gap-3">
                 <input
                   ref={titleRef}
@@ -770,68 +823,79 @@ function AssignmentFormBody(props: BodyProps) {
             </div>
           </QuestionRow>
 
-          {/* 3. Instructions */}
-          <QuestionRow label="Instructions" htmlFor={descriptionId} hint="Optional">
-            <div className="grid gap-1.5">
-              <TextArea
-                ref={descriptionRef}
-                id={descriptionId}
-                rows={5}
-                maxLength={DESC_MAX}
-                value={description}
-                aria-invalid={Boolean(errors.description) || undefined}
-                aria-describedby={errors.description ? `${descriptionId}-error` : undefined}
-                onChange={(event) => {
-                  setDescription(event.target.value);
-                  if (errors.description) {
-                    setErrors((prev) => ({ ...prev, description: undefined }));
-                  }
-                }}
-                placeholder="Add questions, references or submission notes (submit on paper in class)."
-                className="field-sizing-content"
-              />
-              {description.length >= DESC_COUNTER_AT ? (
-                <span className="justify-self-end font-mono text-mono-xs text-muted tabular-nums">
-                  {`${description.length} / ${DESC_MAX}`}
-                </span>
-              ) : null}
-              {errors.description ? (
-                <InlineError id={`${descriptionId}-error`} message={errors.description} />
-              ) : null}
-            </div>
-          </QuestionRow>
-
-          {/* 4. Unit */}
-          <QuestionRow label="Unit" labelId={unitLabelId}>
-            <div
-              role="radiogroup"
-              aria-labelledby={unitLabelId}
-              className="grid border-t border-line"
+          {/* 3. Instructions & 4. Unit (side by side at 2xl) */}
+          <div className="grid grid-cols-1 2xl:grid-cols-12 2xl:items-start 2xl:gap-x-10 2xl:border-t 2xl:border-line">
+            <QuestionRow
+              label="Instructions"
+              htmlFor={descriptionId}
+              hint="Optional"
+              className="2xl:col-span-7 2xl:border-t-0"
             >
-              <UnitRadioRow
-                name="assignment-unit"
-                checked={unitId === null}
-                indexLabel="All"
-                title="Whole subject"
-                onSelect={() => setUnitId(null)}
-              />
-              {subjectUnits.map((unit) => (
-                <UnitRadioRow
-                  key={unit.id}
-                  name="assignment-unit"
-                  checked={unitId === unit.id}
-                  indexLabel={String(unit.order).padStart(2, "0")}
-                  title={unit.title}
-                  onSelect={() => setUnitId(unit.id)}
+              <div className="grid max-w-2xl gap-1.5">
+                <TextArea
+                  ref={descriptionRef}
+                  id={descriptionId}
+                  rows={5}
+                  maxLength={DESC_MAX}
+                  value={description}
+                  aria-invalid={Boolean(errors.description) || undefined}
+                  aria-describedby={errors.description ? `${descriptionId}-error` : undefined}
+                  onChange={(event) => {
+                    setDescription(event.target.value);
+                    if (errors.description) {
+                      setErrors((prev) => ({ ...prev, description: undefined }));
+                    }
+                  }}
+                  placeholder="Add questions, references or submission notes (submit on paper in class)."
+                  className="field-sizing-content"
                 />
-              ))}
-              {subjectUnits.length === 0 ? (
-                <p className="pt-2.5 text-hint text-muted">
-                  No syllabus units added for this subject yet.
-                </p>
-              ) : null}
-            </div>
-          </QuestionRow>
+                {description.length >= DESC_COUNTER_AT ? (
+                  <span className="justify-self-end font-mono text-mono-xs text-muted tabular-nums">
+                    {`${description.length} / ${DESC_MAX}`}
+                  </span>
+                ) : null}
+                {errors.description ? (
+                  <InlineError id={`${descriptionId}-error`} message={errors.description} />
+                ) : null}
+              </div>
+            </QuestionRow>
+
+            <QuestionRow
+              label="Unit"
+              labelId={unitLabelId}
+              className="2xl:col-span-5 2xl:flex-col 2xl:gap-3 2xl:border-t-0"
+              labelClassName="2xl:w-auto 2xl:pt-0"
+            >
+              <div
+                role="radiogroup"
+                aria-labelledby={unitLabelId}
+                className="grid max-w-2xl border-t border-line"
+              >
+                <UnitRadioRow
+                  name="assignment-unit"
+                  checked={unitId === null}
+                  indexLabel="All"
+                  title="Whole subject"
+                  onSelect={() => setUnitId(null)}
+                />
+                {subjectUnits.map((unit) => (
+                  <UnitRadioRow
+                    key={unit.id}
+                    name="assignment-unit"
+                    checked={unitId === unit.id}
+                    indexLabel={String(unit.order).padStart(2, "0")}
+                    title={unit.title}
+                    onSelect={() => setUnitId(unit.id)}
+                  />
+                ))}
+                {subjectUnits.length === 0 ? (
+                  <p className="pt-2.5 text-hint text-muted">
+                    No syllabus units added for this subject yet.
+                  </p>
+                ) : null}
+              </div>
+            </QuestionRow>
+          </div>
 
           {/* 5. Due */}
           <QuestionRow label="Due" labelId={dueLabelId} hint="IST">
@@ -858,7 +922,7 @@ function AssignmentFormBody(props: BodyProps) {
                 })}
               </div>
 
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <div className="grid max-w-md grid-cols-1 gap-2.5 sm:grid-cols-2">
                 <div className="grid gap-1">
                   <label
                     htmlFor={dueDateId}
@@ -964,10 +1028,10 @@ function AssignmentFormBody(props: BodyProps) {
             </div>
           </QuestionRow>
 
-          {/* Quiet footer: shortcut hint + Edit-mode delete */}
+          {/* Quiet footer: shortcut hint + Edit-mode delete (hidden at xl where sideFooter holds Delete) */}
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
             {mode === "edit" && initialEdit ? (
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3 xl:hidden">
                 <button
                   type="button"
                   disabled={busy || deleting || hasMarksRecorded}
@@ -998,22 +1062,6 @@ function AssignmentFormBody(props: BodyProps) {
             ) : null}
           </div>
         </form>
-
-        <AssignmentPreview
-          mode={mode}
-          initialNow={initialNowMs}
-          subjectCode={selectedSubject.subjectCode}
-          subjectName={selectedSubject.subjectName}
-          subjectShort={selectedSubject.subjectShort}
-          unitLabel={selectedUnitLabel}
-          givenBy={facultyName}
-          title={title}
-          description={description}
-          dueAtIso={previewDueIso}
-          maxMarks={previewMarks}
-          divisionNames={selectedDivisions.map((d) => d.name)}
-        />
-      </div>
 
       {/* Leave with unsaved changes confirmation */}
       <ConfirmDialog
@@ -1061,17 +1109,21 @@ function QuestionRow({
   htmlFor,
   labelId,
   hint,
+  className,
+  labelClassName,
   children,
 }: {
   label: string;
   htmlFor?: string;
   labelId?: string;
   hint?: string;
+  className?: string;
+  labelClassName?: string;
   children: ReactNode;
 }) {
   return (
-    <div className="grid gap-3 border-t border-line py-6 md:flex md:items-start md:gap-8">
-      <div className="grid gap-0.5 md:w-45 md:flex-none md:pt-1">
+    <div className={cx("grid gap-3 border-t border-line py-6 md:flex md:items-start md:gap-8", className)}>
+      <div className={cx("grid gap-0.5 md:w-45 md:flex-none md:pt-1", labelClassName)}>
         {htmlFor ? (
           <label htmlFor={htmlFor} className="text-field-label font-bold text-ink">
             {label}
