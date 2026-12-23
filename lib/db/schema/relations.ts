@@ -3,7 +3,7 @@ import { announcementReads, announcements } from "./announcements";
 import { assignmentDivisions, assignmentMarks, assignments } from "./assignments";
 import { departments, divisions, programs } from "./college";
 import { noteLinks, notes } from "./notes";
-import { studentElectives, students, users } from "./people";
+import { facultyTeaching, studentElectives, students, users } from "./people";
 import { pushLog, pushSubscriptions } from "./push";
 import { programSubjects, subjects, topics, units } from "./syllabus";
 
@@ -28,6 +28,7 @@ export const divisionsRelations = relations(divisions, ({ one, many }) => ({
     references: [programs.id],
   }),
   students: many(students),
+  facultyTeaching: many(facultyTeaching),
   assignmentDivisions: many(assignmentDivisions),
   announcements: many(announcements),
 }));
@@ -40,6 +41,7 @@ export const subjectsRelations = relations(subjects, ({ one, many }) => ({
   programSubjects: many(programSubjects),
   units: many(units),
   studentElectives: many(studentElectives),
+  facultyTeaching: many(facultyTeaching),
   assignments: many(assignments),
   announcements: many(announcements),
 }));
@@ -77,6 +79,7 @@ export const usersRelations = relations(users, ({ one, many }) => ({
     fields: [users.id],
     references: [students.userId],
   }),
+  facultyTeaching: many(facultyTeaching),
   notes: many(notes),
   createdAssignments: many(assignments),
   markedAssignments: many(assignmentMarks),
@@ -111,6 +114,21 @@ export const studentElectivesRelations = relations(studentElectives, ({ one }) =
   subject: one(subjects, {
     fields: [studentElectives.subjectId],
     references: [subjects.id],
+  }),
+}));
+
+export const facultyTeachingRelations = relations(facultyTeaching, ({ one }) => ({
+  user: one(users, {
+    fields: [facultyTeaching.userId],
+    references: [users.id],
+  }),
+  subject: one(subjects, {
+    fields: [facultyTeaching.subjectId],
+    references: [subjects.id],
+  }),
+  division: one(divisions, {
+    fields: [facultyTeaching.divisionId],
+    references: [divisions.id],
   }),
 }));
 
