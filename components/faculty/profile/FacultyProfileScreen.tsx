@@ -1,6 +1,5 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { cx } from "@/components/assignments/classes";
 import { splitTeacherName, step } from "@/components/faculty/format";
@@ -25,39 +24,43 @@ export type FacultyProfileScreenProps = {
 };
 
 /**
- * Teacher profile screen (`/faculty/profile`): full-width taught classes list
- * (2 columns at `xl` when multiple classes) paired with account details and sign out in the sidebar.
+ * Teacher profile screen (`/faculty/profile`): full-width account hairline strip
+ * (Email, Department, Classes), taught classes list (2 columns at `xl` when multiple classes),
+ * and Sign out action at the end.
  */
 export function FacultyProfileScreen({ faculty, signOutAction }: FacultyProfileScreenProps) {
   const { honorific, first, last } = splitTeacherName(faculty.name);
   const primaryTitle = [honorific, first].filter(Boolean).join(" ") || faculty.name;
   const multiColumn = faculty.teaching.length > 1;
 
-  const sideContent = (
-    <div className="grid min-w-0 gap-6">
-      <Section title="Account" className="border-t-0 pt-0">
-        <dl className="grid border-t border-line">
-          <AccountRow label="Email">
-            <span className="break-all">{faculty.email}</span>
-          </AccountRow>
-          <AccountRow label="Department">CSIT</AccountRow>
-        </dl>
-      </Section>
-
-      <form action={signOutAction}>
-        <SignOutSubmit />
-      </form>
-    </div>
-  );
-
   return (
-    <FacultyPage side={sideContent} sideLabel="Account">
+    <FacultyPage>
       <PageHead label="Teacher · CSIT" title={primaryTitle} muted={last || undefined} />
+
+      <dl
+        aria-label="Account"
+        style={step(1)}
+        className="stagger grid animate-fade-up grid-cols-2 gap-x-6 gap-y-4 border-y border-line py-4 md:grid-cols-12 md:gap-x-0 md:gap-y-0"
+      >
+        <div className="col-span-2 min-w-0 md:col-span-6 md:pr-6">
+          <dt className="font-mono text-label tracking-label text-muted uppercase">Email</dt>
+          <dd className="mt-1 text-row font-bold break-all text-ink">{faculty.email}</dd>
+        </div>
+        <div className="min-w-0 md:col-span-3 md:border-l md:border-line md:px-6">
+          <dt className="font-mono text-label tracking-label text-muted uppercase">Department</dt>
+          <dd className="mt-1 text-row font-bold text-ink">CSIT</dd>
+        </div>
+        <div className="min-w-0 border-l border-line pl-6 md:col-span-3 md:px-6">
+          <dt className="font-mono text-label tracking-label text-muted uppercase">Classes</dt>
+          <dd className="mt-1 text-row font-bold tabular-nums text-ink">{faculty.teaching.length}</dd>
+        </div>
+      </dl>
 
       <Section
         title="Classes"
         count={faculty.teaching.length}
         action={faculty.teaching.length > 0 ? { href: "/faculty/classes", label: "All classes" } : undefined}
+        className="border-t-0 pt-0"
       >
         {faculty.teaching.length === 0 ? (
           <EmptyState
@@ -71,7 +74,7 @@ export function FacultyProfileScreen({ faculty, signOutAction }: FacultyProfileS
                 key={`${cls.subjectId}-${cls.divisionId}`}
                 href={`/faculty/classes/${cls.subjectId}/${cls.divisionId}`}
                 columns="grid-cols-1"
-                style={step(index + 1)}
+                style={step(index + 2)}
                 className={cx(
                   "animate-lift delay-list",
                   index === 0 && "border-t border-line",
@@ -96,23 +99,28 @@ export function FacultyProfileScreen({ faculty, signOutAction }: FacultyProfileS
           </div>
         )}
       </Section>
-    </FacultyPage>
-  );
-}
 
-function AccountRow({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex items-center justify-between gap-3 border-b border-line py-2.5 text-small">
-      <dt className="flex-none text-muted">{label}</dt>
-      <dd className="min-w-0 text-right font-bold text-ink">{children}</dd>
-    </div>
+      <form
+        action={signOutAction}
+        style={step(Math.min(faculty.teaching.length + 2, 8))}
+        className="stagger animate-fade-up border-t border-line pt-6"
+      >
+        <SignOutSubmit />
+      </form>
+    </FacultyPage>
   );
 }
 
 function SignOutSubmit() {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" variant="ghost" size="wide" disabled={pending} aria-busy={pending}>
+    <Button
+      type="submit"
+      variant="ghost"
+      disabled={pending}
+      aria-busy={pending}
+      className="w-full md:w-auto"
+    >
       {pending ? "Signing out…" : "Sign out"}
     </Button>
   );

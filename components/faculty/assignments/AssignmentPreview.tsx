@@ -26,9 +26,9 @@ export type AssignmentPreviewProps = {
 function noop() {}
 
 /**
- * Live student preview ("Students will see"): renders the real student `AssignmentCard`
- * (inert, aria-hidden), followed by the student sheet's hairline metadata rows, instructions, and
- * the plain-English division notification note.
+ * Live student preview for the `SidePanel`: renders the real student `AssignmentCard`
+ * (inert, aria-hidden), followed by `Fact`-style hairline metadata rows, instructions,
+ * and the plain-English division notification note.
  */
 export function AssignmentPreview({
   mode,
@@ -66,53 +66,39 @@ export function AssignmentPreview({
   };
 
   return (
-    <div className="grid gap-6">
-      <div className="grid gap-3">
-        <span className="font-mono text-label tracking-label text-muted uppercase">
-          Students will see
-        </span>
-
-        <div inert aria-hidden="true" className="pointer-events-none break-words">
-          <AssignmentCard item={previewItem} now={now} n={0} onOpen={noop} />
-        </div>
+    <div className="grid gap-5">
+      <div inert aria-hidden="true" className="pointer-events-none rounded-lg bg-app p-2.5 break-words">
+        <AssignmentCard item={previewItem} now={now} n={0} onOpen={noop} />
       </div>
 
-      <dl className="grid border-t border-line">
-        <PreviewRow label="Subject">
-          <span className="break-words">{subjectName}</span>
-        </PreviewRow>
-        <PreviewRow label="Unit">
-          <span className="break-words">{unitLabel ?? "Whole subject"}</span>
-        </PreviewRow>
-        <PreviewRow label="Given by">
-          <span className="break-words">{givenBy}</span>
-        </PreviewRow>
-        <PreviewRow label="Max marks">
+      <dl className="grid gap-2 border-t border-line pt-4">
+        <Fact term="Subject">{subjectName}</Fact>
+        <Fact term="Unit">{unitLabel ?? "Whole subject"}</Fact>
+        <Fact term="Given by">{givenBy}</Fact>
+        <Fact term="Max marks">
           {maxMarks !== null ? <span className="tabular-nums">{maxMarks}</span> : "No marks"}
-        </PreviewRow>
+        </Fact>
       </dl>
 
       {trimmedDescription ? (
-        <div className="grid gap-1.5">
-          <span className="font-mono text-mono-xs tracking-label text-muted uppercase">
-            Instructions
-          </span>
-          <p className="text-copy whitespace-pre-line break-words text-ink">{trimmedDescription}</p>
+        <div className="grid gap-2 border-t border-line pt-4">
+          <h3 className="text-row font-bold text-ink">Instructions</h3>
+          <p className="text-small break-words whitespace-pre-line text-muted">{trimmedDescription}</p>
         </div>
       ) : null}
 
-      <p className="border-t border-line pt-3 text-fine text-muted">
+      <p className="border-t border-line pt-4 text-fine text-muted">
         {formatAudienceNote(divisionNames, mode)}
       </p>
     </div>
   );
 }
 
-function PreviewRow({ label, children }: { label: string; children: ReactNode }) {
+function Fact({ term, children }: { term: string; children: ReactNode }) {
   return (
-    <div className="flex items-start justify-between gap-3 border-b border-line py-2.25 text-small">
-      <dt className="flex-none text-muted">{label}</dt>
-      <dd className="min-w-0 text-right font-bold text-ink">{children}</dd>
+    <div className="flex items-baseline justify-between gap-3">
+      <dt className="flex-none text-hint font-semibold text-muted">{term}</dt>
+      <dd className="min-w-0 text-right text-small font-bold break-words text-ink">{children}</dd>
     </div>
   );
 }

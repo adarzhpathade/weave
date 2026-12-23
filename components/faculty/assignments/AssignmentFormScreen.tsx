@@ -25,6 +25,7 @@ import { ConfirmDialog } from "@/components/faculty/ui/ConfirmDialog";
 import { EmptyState } from "@/components/faculty/ui/EmptyState";
 import { FacultyPage } from "@/components/faculty/ui/FacultyPage";
 import { PageHead } from "@/components/faculty/ui/PageHead";
+import { SidePanel } from "@/components/faculty/ui/SidePanel";
 import { TextArea } from "@/components/faculty/ui/TextArea";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -159,8 +160,8 @@ function equalStringSets(a: readonly string[], b: readonly string[]): boolean {
 
 /**
  * Shared New (`/faculty/assignments/new`) and Edit (`/faculty/assignments/[assignmentId]/edit`)
- * assignment form with a sidebar live student preview, inline validation, Ctrl/Cmd+Enter
- * submit, and unsaved-changes protection.
+ * assignment form with a full-width two-column desktop layout, slide-out `SidePanel` live student
+ * preview, inline validation, Ctrl/Cmd+Enter submit, and unsaved-changes protection.
  */
 export function AssignmentFormScreen(props: AssignmentFormScreenProps) {
   const { mode, options } = props;
@@ -203,6 +204,8 @@ function AssignmentFormBody(props: BodyProps) {
 
   const router = useRouter();
   const formId = useId();
+  const previewPanelId = useId();
+  const previewButtonId = useId();
   const classLabelId = useId();
   const titleId = useId();
   const descriptionId = useId();
@@ -293,6 +296,7 @@ function AssignmentFormBody(props: BodyProps) {
   const [busy, setBusy] = useState(false);
 
   const [leaveTarget, setLeaveTarget] = useState<string | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -524,6 +528,9 @@ function AssignmentFormBody(props: BodyProps) {
     setServerError(null);
 
     if (Object.keys(nextErrors).length > 0) {
+      if (!window.matchMedia("(min-width: 768px)").matches) {
+        setPreviewOpen(false);
+      }
       focusFirstError(nextErrors);
       return;
     }
@@ -561,6 +568,9 @@ function AssignmentFormBody(props: BodyProps) {
         if (result.error.code === "MARKS_ABOVE_MAX") {
           setErrors((prev) => ({ ...prev, marks: result.error.message }));
         }
+        if (!window.matchMedia("(min-width: 768px)").matches) {
+          setPreviewOpen(false);
+        }
         window.requestAnimationFrame(() => {
           serverErrorRef.current?.focus({ preventScroll: true });
           serverErrorRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -573,6 +583,9 @@ function AssignmentFormBody(props: BodyProps) {
       router.refresh();
     } catch {
       setServerError("Something went wrong while saving. Check your connection and try again.");
+      if (!window.matchMedia("(min-width: 768px)").matches) {
+        setPreviewOpen(false);
+      }
       window.requestAnimationFrame(() => {
         serverErrorRef.current?.focus({ preventScroll: true });
         serverErrorRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -652,455 +665,471 @@ function AssignmentFormBody(props: BodyProps) {
     />
   );
 
-  const sideFooterNode = (
-    <div className="hidden gap-2.5 xl:grid">
-      <Button
-        variant="lime"
-        size="wide"
-        type="submit"
-        form={formId}
-        disabled={busy || deleting}
-        aria-busy={busy}
-      >
-        {busy ? <SpinnerIcon className="size-4 animate-spin" /> : null}
-        <span>{submitLabel}</span>
-      </Button>
-      {mode === "edit" && initialEdit ? (
-        <div className="grid gap-1.5">
-          <button
-            type="button"
-            disabled={busy || deleting || hasMarksRecorded}
-            onClick={() => {
-              setDeleteError(null);
-              setDeleteOpen(true);
-            }}
-            className="inline-flex h-10 w-full items-center justify-center rounded-pill border border-line bg-transparent px-4 text-small font-bold text-missing transition duration-fast hover:border-missing hover:bg-surface active:scale-95 disabled:pointer-events-none disabled:opacity-45"
-          >
-            Delete assignment
-          </button>
-          {hasMarksRecorded ? (
-            <p className="text-center text-hint text-muted">
-              {`${studentsText(initialEdit.markedCount)} already marked. Clear their marks before deleting.`}
-            </p>
-          ) : null}
-        </div>
-      ) : null}
-    </div>
-  );
-
   return (
-    <FacultyPage side={previewNode} sideLabel="Student preview" sideFooter={sideFooterNode}>
-      <div onClickCapture={handleHeadClickCapture}>
-        <PageHead
-          label={`Semester ${selectedSubject.semester} · Assignments`}
-          title={mode === "new" ? "New" : "Edit"}
-          muted="assignment"
-          back={{ href: LIST_HREF, label: "Back to assignments" }}
-          actions={
-            <>
-              <Button
-                variant="ghost"
-                disabled={busy || deleting}
-                onClick={() => requestLeave(LIST_HREF)}
+    <>
+      <FacultyPage>
+        <div onClickCapture={handleHeadClickCapture}>
+          <PageHead
+            label={`Semester ${selectedSubject.semester} · Assignments`}
+            title={mode === "new" ? "New" : "Edit"}
+            muted="assignment"
+            back={{ href: LIST_HREF, label: "Back to assignments" }}
+            actions={
+              <>
+                <Button
+                  variant="ghost"
+                  disabled={busy || deleting}
+                  onClick={() => requestLeave(LIST_HREF)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  id={previewButtonId}
+                  variant="outline"
+                  data-panel-trigger
+                  aria-expanded={previewOpen}
+                  aria-controls={previewPanelId}
+                  disabled={busy || deleting}
+                  onClick={() => setPreviewOpen((open) => !open)}
+                >
+                  Preview
+                </Button>
+                <Button
+                  variant="lime"
+                  type="submit"
+                  form={formId}
+                  disabled={busy || deleting}
+                  aria-busy={busy}
+                  className="hidden xl:inline-flex"
+                >
+                  {busy ? <SpinnerIcon className="size-4 animate-spin" /> : null}
+                  <span>{submitLabel}</span>
+                </Button>
+              </>
+            }
+          />
+        </div>
+
+        <div data-panel-trigger className="min-w-0">
+          <form
+            ref={formRef}
+            id={formId}
+            onSubmit={handleSubmit}
+            noValidate
+            style={step(1)}
+            className="stagger min-w-0 animate-fade-up"
+          >
+            {serverError ? (
+              <div
+                ref={serverErrorRef}
+                tabIndex={-1}
+                role="alert"
+                className="mb-5 flex items-start gap-2.5 rounded-sm border border-missing bg-surface px-4 py-3 text-small font-semibold text-ink before:mt-1.5 before:size-2 before:flex-none before:rounded-full before:bg-missing"
               >
-                Cancel
-              </Button>
+                <span>{serverError}</span>
+              </div>
+            ) : null}
+
+            <div className="grid grid-cols-1 xl:grid-cols-2 xl:items-start xl:gap-x-12">
+              <div className="min-w-0">
+                {/* 1. Class */}
+                <QuestionRow label="Class" labelId={classLabelId}>
+                  {mode === "new" ? (
+                    <div className="grid gap-4">
+                      <div className="grid gap-1.5">
+                        <ChoiceChips
+                          mode="single"
+                          label="Subject"
+                          labelledBy={classLabelId}
+                          options={subjectChoiceOptions}
+                          value={selectedSubject.subjectId}
+                          onChange={handleSubjectChange}
+                        />
+                        <span className="text-hint text-muted break-words">
+                          {`${selectedSubject.subjectName} · ${selectedSubject.subjectCode}`}
+                        </span>
+                      </div>
+
+                      <div ref={divisionsGroupRef} className="grid gap-2">
+                        <span className="font-mono text-mono-xs tracking-label text-muted uppercase">
+                          Divisions
+                        </span>
+                        <ChoiceChips
+                          mode="multi"
+                          label="Divisions"
+                          options={divisionChoiceOptions}
+                          value={divisionIds}
+                          onChange={handleDivisionsChange}
+                        />
+                        {errors.divisionIds ? <InlineError message={errors.divisionIds} /> : null}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="grid gap-2">
+                      <ClassTags
+                        colorIndex={selectedSubject.colorIndex}
+                        subjectShort={selectedSubject.subjectShort}
+                        divisions={selectedDivisions}
+                      />
+                      <span className="text-hint text-muted break-words">
+                        {`${selectedSubject.subjectName} · ${selectedSubject.subjectCode}`}
+                      </span>
+                      <span className="text-fine text-muted">Class can&apos;t be changed after posting.</span>
+                    </div>
+                  )}
+                </QuestionRow>
+
+                {/* 2. Title */}
+                <QuestionRow label="Title" htmlFor={titleId}>
+                  <div className="grid max-w-2xl gap-1.5">
+                    <div className="flex items-baseline gap-3">
+                      <input
+                        ref={titleRef}
+                        id={titleId}
+                        type="text"
+                        value={title}
+                        maxLength={TITLE_MAX}
+                        aria-invalid={Boolean(errors.title) || undefined}
+                        aria-describedby={errors.title ? `${titleId}-error` : undefined}
+                        onChange={(event) => {
+                          setTitle(event.target.value);
+                          if (errors.title) setErrors((prev) => ({ ...prev, title: undefined }));
+                        }}
+                        placeholder="What should students work on?"
+                        autoComplete="off"
+                        className="min-w-0 flex-1 border-b border-transparent bg-transparent py-1 text-title font-extrabold tracking-title text-ink transition-colors duration-fast outline-none placeholder:font-bold placeholder:text-muted/60 focus:border-ink aria-invalid:border-missing"
+                      />
+                      {title.length >= TITLE_COUNTER_AT ? (
+                        <span
+                          aria-live="polite"
+                          className={cx(
+                            "flex-none font-mono text-mono-xs tabular-nums",
+                            title.length >= TITLE_MAX ? "font-bold text-missing" : "text-muted",
+                          )}
+                        >
+                          {`${title.length} / ${TITLE_MAX}`}
+                        </span>
+                      ) : null}
+                    </div>
+                    {errors.title ? <InlineError id={`${titleId}-error`} message={errors.title} /> : null}
+                  </div>
+                </QuestionRow>
+
+                {/* 3. Instructions */}
+                <QuestionRow label="Instructions" htmlFor={descriptionId} hint="Optional">
+                  <div className="grid max-w-2xl gap-1.5">
+                    <TextArea
+                      ref={descriptionRef}
+                      id={descriptionId}
+                      rows={5}
+                      maxLength={DESC_MAX}
+                      value={description}
+                      aria-invalid={Boolean(errors.description) || undefined}
+                      aria-describedby={errors.description ? `${descriptionId}-error` : undefined}
+                      onChange={(event) => {
+                        setDescription(event.target.value);
+                        if (errors.description) {
+                          setErrors((prev) => ({ ...prev, description: undefined }));
+                        }
+                      }}
+                      placeholder="Add questions, references or submission notes (submit on paper in class)."
+                      className="field-sizing-content"
+                    />
+                    {description.length >= DESC_COUNTER_AT ? (
+                      <span className="justify-self-end font-mono text-mono-xs text-muted tabular-nums">
+                        {`${description.length} / ${DESC_MAX}`}
+                      </span>
+                    ) : null}
+                    {errors.description ? (
+                      <InlineError id={`${descriptionId}-error`} message={errors.description} />
+                    ) : null}
+                  </div>
+                </QuestionRow>
+              </div>
+
+              <div className="min-w-0">
+                {/* 4. Unit */}
+                <QuestionRow label="Unit" labelId={unitLabelId}>
+                  <div
+                    role="radiogroup"
+                    aria-labelledby={unitLabelId}
+                    className="grid max-w-2xl border-t border-line"
+                  >
+                    <UnitRadioRow
+                      name="assignment-unit"
+                      checked={unitId === null}
+                      indexLabel="All"
+                      title="Whole subject"
+                      onSelect={() => setUnitId(null)}
+                    />
+                    {subjectUnits.map((unit) => (
+                      <UnitRadioRow
+                        key={unit.id}
+                        name="assignment-unit"
+                        checked={unitId === unit.id}
+                        indexLabel={String(unit.order).padStart(2, "0")}
+                        title={unit.title}
+                        onSelect={() => setUnitId(unit.id)}
+                      />
+                    ))}
+                    {subjectUnits.length === 0 ? (
+                      <p className="pt-2.5 text-hint text-muted">
+                        No syllabus units added for this subject yet.
+                      </p>
+                    ) : null}
+                  </div>
+                </QuestionRow>
+
+                {/* 5. Due */}
+                <QuestionRow label="Due" labelId={dueLabelId} hint="IST">
+                  <div className="grid gap-3">
+                    <div role="group" aria-label="Quick due date" className="flex flex-wrap items-center gap-2">
+                      {quickDueChips.map((chip) => {
+                        const pressed = dueDate === chip.date;
+                        return (
+                          <button
+                            key={chip.label}
+                            type="button"
+                            aria-pressed={pressed}
+                            onClick={() => applyQuickDue(chip.offset)}
+                            className={cx(
+                              "inline-flex h-9 items-center rounded-pill border px-3.5 text-small font-bold transition-colors duration-fast active:scale-96",
+                              pressed
+                                ? "border-ink bg-ink text-app"
+                                : "border-line bg-surface text-muted hover:border-ink hover:text-ink",
+                            )}
+                          >
+                            {chip.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="grid max-w-md grid-cols-1 gap-2.5 sm:grid-cols-2">
+                      <div className="grid gap-1">
+                        <label
+                          htmlFor={dueDateId}
+                          className="font-mono text-mono-xs tracking-label text-muted uppercase"
+                        >
+                          Date
+                        </label>
+                        <Input
+                          ref={dueDateRef}
+                          id={dueDateId}
+                          type="date"
+                          value={dueDate}
+                          aria-invalid={Boolean(displayedDueError) || undefined}
+                          aria-describedby={displayedDueError ? `${dueDateId}-error` : undefined}
+                          onChange={(event) => {
+                            setDueDate(event.target.value);
+                            if (errors.due) setErrors((prev) => ({ ...prev, due: undefined }));
+                          }}
+                        />
+                      </div>
+
+                      <div className="grid gap-1">
+                        <label
+                          htmlFor={dueTimeId}
+                          className="font-mono text-mono-xs tracking-label text-muted uppercase"
+                        >
+                          Time (IST)
+                        </label>
+                        <Input
+                          ref={dueTimeRef}
+                          id={dueTimeId}
+                          type="time"
+                          value={dueTime}
+                          aria-invalid={Boolean(displayedDueError) || undefined}
+                          aria-describedby={displayedDueError ? `${dueDateId}-error` : undefined}
+                          onChange={(event) => {
+                            setDueTime(event.target.value);
+                            if (errors.due) setErrors((prev) => ({ ...prev, due: undefined }));
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    {duePreview ? (
+                      <p className="text-small font-semibold text-muted">{duePreview.text}</p>
+                    ) : null}
+
+                    {displayedDueError ? (
+                      <InlineError id={`${dueDateId}-error`} message={displayedDueError} />
+                    ) : null}
+                  </div>
+                </QuestionRow>
+
+                {/* 6. Marks */}
+                <QuestionRow label="Marks" labelId={marksLabelId}>
+                  <div className="grid gap-3">
+                    <ChoiceChips
+                      mode="single"
+                      label="Max marks"
+                      labelledBy={marksLabelId}
+                      options={MARKS_OPTIONS}
+                      value={marksChoice}
+                      onChange={(next) => {
+                        setMarksChoice(next);
+                        if (errors.marks) setErrors((prev) => ({ ...prev, marks: undefined }));
+                        if (next === "other") {
+                          window.requestAnimationFrame(() => otherMarksRef.current?.focus());
+                        }
+                      }}
+                    />
+
+                    {marksChoice === "other" ? (
+                      <div className="grid max-w-48 gap-1">
+                        <label
+                          htmlFor={otherMarksId}
+                          className="font-mono text-mono-xs tracking-label text-muted uppercase"
+                        >
+                          Out of (1–100)
+                        </label>
+                        <Input
+                          ref={otherMarksRef}
+                          id={otherMarksId}
+                          type="number"
+                          inputMode="numeric"
+                          min={1}
+                          max={100}
+                          step={1}
+                          value={otherMarks}
+                          placeholder="e.g. 25"
+                          aria-invalid={Boolean(errors.marks) || undefined}
+                          aria-describedby={errors.marks ? `${otherMarksId}-error` : undefined}
+                          onChange={(event) => {
+                            setOtherMarks(event.target.value);
+                            if (errors.marks) setErrors((prev) => ({ ...prev, marks: undefined }));
+                          }}
+                        />
+                      </div>
+                    ) : null}
+
+                    {errors.marks ? (
+                      <InlineError id={`${otherMarksId}-error`} message={errors.marks} />
+                    ) : null}
+                  </div>
+                </QuestionRow>
+              </div>
+            </div>
+
+            {/* Submit row below xl (at xl+ the lime submit sits in PageHead) */}
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6 xl:hidden">
               <Button
                 variant="lime"
                 type="submit"
-                form={formId}
                 disabled={busy || deleting}
                 aria-busy={busy}
-                className="xl:hidden"
+                className="w-full sm:w-auto"
               >
                 {busy ? <SpinnerIcon className="size-4 animate-spin" /> : null}
                 <span>{submitLabel}</span>
               </Button>
-            </>
-          }
-        />
-      </div>
-
-      <form
-        ref={formRef}
-        id={formId}
-        onSubmit={handleSubmit}
-        noValidate
-        style={step(1)}
-        className="stagger min-w-0 animate-fade-up"
-      >
-          {serverError ? (
-            <div
-              ref={serverErrorRef}
-              tabIndex={-1}
-              role="alert"
-              className="mb-5 flex items-start gap-2.5 rounded-sm border border-missing bg-surface px-4 py-3 text-small font-semibold text-ink before:mt-1.5 before:size-2 before:flex-none before:rounded-full before:bg-missing"
-            >
-              <span>{serverError}</span>
+              <span className="font-mono text-mono-xs text-muted">
+                {mode === "new" ? "Ctrl+Enter to post" : "Ctrl+Enter to save"}
+              </span>
             </div>
-          ) : null}
 
-          {/* 1. Class */}
-          <QuestionRow label="Class" labelId={classLabelId}>
             {mode === "new" ? (
-              <div className="grid gap-4">
-                <div className="grid gap-1.5">
-                  <ChoiceChips
-                    mode="single"
-                    label="Subject"
-                    labelledBy={classLabelId}
-                    options={subjectChoiceOptions}
-                    value={selectedSubject.subjectId}
-                    onChange={handleSubjectChange}
-                  />
-                  <span className="text-hint text-muted break-words">
-                    {`${selectedSubject.subjectName} · ${selectedSubject.subjectCode}`}
-                  </span>
-                </div>
-
-                <div ref={divisionsGroupRef} className="grid gap-2">
-                  <span className="font-mono text-mono-xs tracking-label text-muted uppercase">
-                    Divisions
-                  </span>
-                  <ChoiceChips
-                    mode="multi"
-                    label="Divisions"
-                    options={divisionChoiceOptions}
-                    value={divisionIds}
-                    onChange={handleDivisionsChange}
-                  />
-                  {errors.divisionIds ? <InlineError message={errors.divisionIds} /> : null}
-                </div>
+              <div className="hidden border-t border-line pt-5 xl:flex xl:items-center xl:justify-end">
+                <span className="font-mono text-mono-xs text-muted">Ctrl+Enter to post</span>
               </div>
-            ) : (
-              <div className="grid gap-2">
-                <ClassTags
-                  colorIndex={selectedSubject.colorIndex}
-                  subjectShort={selectedSubject.subjectShort}
-                  divisions={selectedDivisions}
-                />
-                <span className="text-hint text-muted break-words">
-                  {`${selectedSubject.subjectName} · ${selectedSubject.subjectCode}`}
-                </span>
-                <span className="text-fine text-muted">Class can&apos;t be changed after posting.</span>
-              </div>
-            )}
-          </QuestionRow>
-
-          {/* 2. Title */}
-          <QuestionRow label="Title" htmlFor={titleId}>
-            <div className="grid max-w-2xl gap-1.5">
-              <div className="flex items-baseline gap-3">
-                <input
-                  ref={titleRef}
-                  id={titleId}
-                  type="text"
-                  value={title}
-                  maxLength={TITLE_MAX}
-                  aria-invalid={Boolean(errors.title) || undefined}
-                  aria-describedby={errors.title ? `${titleId}-error` : undefined}
-                  onChange={(event) => {
-                    setTitle(event.target.value);
-                    if (errors.title) setErrors((prev) => ({ ...prev, title: undefined }));
-                  }}
-                  placeholder="What should students work on?"
-                  autoComplete="off"
-                  className="min-w-0 flex-1 border-b border-transparent bg-transparent py-1 text-title font-extrabold tracking-title text-ink transition-colors duration-fast outline-none placeholder:font-bold placeholder:text-muted/60 focus:border-ink aria-invalid:border-missing"
-                />
-                {title.length >= TITLE_COUNTER_AT ? (
-                  <span
-                    aria-live="polite"
-                    className={cx(
-                      "flex-none font-mono text-mono-xs tabular-nums",
-                      title.length >= TITLE_MAX ? "font-bold text-missing" : "text-muted",
-                    )}
-                  >
-                    {`${title.length} / ${TITLE_MAX}`}
-                  </span>
-                ) : null}
-              </div>
-              {errors.title ? <InlineError id={`${titleId}-error`} message={errors.title} /> : null}
-            </div>
-          </QuestionRow>
-
-          {/* 3. Instructions & 4. Unit (side by side at 2xl) */}
-          <div className="grid grid-cols-1 2xl:grid-cols-12 2xl:items-start 2xl:gap-x-10 2xl:border-t 2xl:border-line">
-            <QuestionRow
-              label="Instructions"
-              htmlFor={descriptionId}
-              hint="Optional"
-              className="2xl:col-span-7 2xl:border-t-0"
-            >
-              <div className="grid max-w-2xl gap-1.5">
-                <TextArea
-                  ref={descriptionRef}
-                  id={descriptionId}
-                  rows={5}
-                  maxLength={DESC_MAX}
-                  value={description}
-                  aria-invalid={Boolean(errors.description) || undefined}
-                  aria-describedby={errors.description ? `${descriptionId}-error` : undefined}
-                  onChange={(event) => {
-                    setDescription(event.target.value);
-                    if (errors.description) {
-                      setErrors((prev) => ({ ...prev, description: undefined }));
-                    }
-                  }}
-                  placeholder="Add questions, references or submission notes (submit on paper in class)."
-                  className="field-sizing-content"
-                />
-                {description.length >= DESC_COUNTER_AT ? (
-                  <span className="justify-self-end font-mono text-mono-xs text-muted tabular-nums">
-                    {`${description.length} / ${DESC_MAX}`}
-                  </span>
-                ) : null}
-                {errors.description ? (
-                  <InlineError id={`${descriptionId}-error`} message={errors.description} />
-                ) : null}
-              </div>
-            </QuestionRow>
-
-            <QuestionRow
-              label="Unit"
-              labelId={unitLabelId}
-              className="2xl:col-span-5 2xl:flex-col 2xl:gap-3 2xl:border-t-0"
-              labelClassName="2xl:w-auto 2xl:pt-0"
-            >
-              <div
-                role="radiogroup"
-                aria-labelledby={unitLabelId}
-                className="grid max-w-2xl border-t border-line"
-              >
-                <UnitRadioRow
-                  name="assignment-unit"
-                  checked={unitId === null}
-                  indexLabel="All"
-                  title="Whole subject"
-                  onSelect={() => setUnitId(null)}
-                />
-                {subjectUnits.map((unit) => (
-                  <UnitRadioRow
-                    key={unit.id}
-                    name="assignment-unit"
-                    checked={unitId === unit.id}
-                    indexLabel={String(unit.order).padStart(2, "0")}
-                    title={unit.title}
-                    onSelect={() => setUnitId(unit.id)}
-                  />
-                ))}
-                {subjectUnits.length === 0 ? (
-                  <p className="pt-2.5 text-hint text-muted">
-                    No syllabus units added for this subject yet.
-                  </p>
-                ) : null}
-              </div>
-            </QuestionRow>
-          </div>
-
-          {/* 5. Due */}
-          <QuestionRow label="Due" labelId={dueLabelId} hint="IST">
-            <div className="grid gap-3">
-              <div role="group" aria-label="Quick due date" className="flex flex-wrap items-center gap-2">
-                {quickDueChips.map((chip) => {
-                  const pressed = dueDate === chip.date;
-                  return (
-                    <button
-                      key={chip.label}
-                      type="button"
-                      aria-pressed={pressed}
-                      onClick={() => applyQuickDue(chip.offset)}
-                      className={cx(
-                        "inline-flex h-9 items-center rounded-pill border px-3.5 text-small font-bold transition-colors duration-fast active:scale-96",
-                        pressed
-                          ? "border-ink bg-ink text-app"
-                          : "border-line bg-surface text-muted hover:border-ink hover:text-ink",
-                      )}
-                    >
-                      {chip.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="grid max-w-md grid-cols-1 gap-2.5 sm:grid-cols-2">
-                <div className="grid gap-1">
-                  <label
-                    htmlFor={dueDateId}
-                    className="font-mono text-mono-xs tracking-label text-muted uppercase"
-                  >
-                    Date
-                  </label>
-                  <Input
-                    ref={dueDateRef}
-                    id={dueDateId}
-                    type="date"
-                    value={dueDate}
-                    aria-invalid={Boolean(displayedDueError) || undefined}
-                    aria-describedby={displayedDueError ? `${dueDateId}-error` : undefined}
-                    onChange={(event) => {
-                      setDueDate(event.target.value);
-                      if (errors.due) setErrors((prev) => ({ ...prev, due: undefined }));
-                    }}
-                  />
-                </div>
-
-                <div className="grid gap-1">
-                  <label
-                    htmlFor={dueTimeId}
-                    className="font-mono text-mono-xs tracking-label text-muted uppercase"
-                  >
-                    Time (IST)
-                  </label>
-                  <Input
-                    ref={dueTimeRef}
-                    id={dueTimeId}
-                    type="time"
-                    value={dueTime}
-                    aria-invalid={Boolean(displayedDueError) || undefined}
-                    aria-describedby={displayedDueError ? `${dueDateId}-error` : undefined}
-                    onChange={(event) => {
-                      setDueTime(event.target.value);
-                      if (errors.due) setErrors((prev) => ({ ...prev, due: undefined }));
-                    }}
-                  />
-                </div>
-              </div>
-
-              {duePreview ? (
-                <p className="text-small font-semibold text-muted">{duePreview.text}</p>
-              ) : null}
-
-              {displayedDueError ? (
-                <InlineError id={`${dueDateId}-error`} message={displayedDueError} />
-              ) : null}
-            </div>
-          </QuestionRow>
-
-          {/* 6. Marks */}
-          <QuestionRow label="Marks" labelId={marksLabelId}>
-            <div className="grid gap-3">
-              <ChoiceChips
-                mode="single"
-                label="Max marks"
-                labelledBy={marksLabelId}
-                options={MARKS_OPTIONS}
-                value={marksChoice}
-                onChange={(next) => {
-                  setMarksChoice(next);
-                  if (errors.marks) setErrors((prev) => ({ ...prev, marks: undefined }));
-                  if (next === "other") {
-                    window.requestAnimationFrame(() => otherMarksRef.current?.focus());
-                  }
-                }}
-              />
-
-              {marksChoice === "other" ? (
-                <div className="grid max-w-48 gap-1">
-                  <label
-                    htmlFor={otherMarksId}
-                    className="font-mono text-mono-xs tracking-label text-muted uppercase"
-                  >
-                    Out of (1–100)
-                  </label>
-                  <Input
-                    ref={otherMarksRef}
-                    id={otherMarksId}
-                    type="number"
-                    inputMode="numeric"
-                    min={1}
-                    max={100}
-                    step={1}
-                    value={otherMarks}
-                    placeholder="e.g. 25"
-                    aria-invalid={Boolean(errors.marks) || undefined}
-                    aria-describedby={errors.marks ? `${otherMarksId}-error` : undefined}
-                    onChange={(event) => {
-                      setOtherMarks(event.target.value);
-                      if (errors.marks) setErrors((prev) => ({ ...prev, marks: undefined }));
-                    }}
-                  />
-                </div>
-              ) : null}
-
-              {errors.marks ? (
-                <InlineError id={`${otherMarksId}-error`} message={errors.marks} />
-              ) : null}
-            </div>
-          </QuestionRow>
-
-          {/* Quiet footer: shortcut hint + Edit-mode delete (hidden at xl where sideFooter holds Delete) */}
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
-            {mode === "edit" && initialEdit ? (
-              <div className="flex flex-wrap items-center gap-3 xl:hidden">
-                <button
-                  type="button"
-                  disabled={busy || deleting || hasMarksRecorded}
-                  onClick={() => {
-                    setDeleteError(null);
-                    setDeleteOpen(true);
-                  }}
-                  className="inline-flex h-10 items-center justify-center rounded-pill border border-line bg-transparent px-4 text-small font-bold text-missing transition duration-fast hover:border-missing hover:bg-surface active:scale-95 disabled:pointer-events-none disabled:opacity-45"
-                >
-                  Delete assignment
-                </button>
-                {hasMarksRecorded ? (
-                  <span className="text-hint text-muted">
-                    {`${studentsText(initialEdit.markedCount)} already marked. Clear their marks before deleting.`}
-                  </span>
-                ) : null}
-              </div>
-            ) : (
-              <span className="font-mono text-mono-xs text-muted">
-                Ctrl+Enter to post
-              </span>
-            )}
-
-            {mode === "edit" ? (
-              <span className="font-mono text-mono-xs text-muted">
-                Ctrl+Enter to save
-              </span>
             ) : null}
-          </div>
-        </form>
 
-      {/* Leave with unsaved changes confirmation */}
-      <ConfirmDialog
-        open={leaveTarget !== null}
-        title="Discard unsaved changes?"
-        body="Your changes haven't been saved yet. If you leave now, they'll be lost."
-        confirmLabel="Discard changes"
-        cancelLabel="Keep editing"
-        tone="danger"
-        onConfirm={() => {
-          const nextHref = leaveTarget ?? LIST_HREF;
-          bypassUnloadRef.current = true;
-          setLeaveTarget(null);
-          router.push(nextHref);
-        }}
-        onCancel={() => setLeaveTarget(null)}
-      />
+            {/* Edit-mode Delete assignment: once at every width in its own hairline section */}
+            {mode === "edit" && initialEdit ? (
+              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    disabled={busy || deleting || hasMarksRecorded}
+                    onClick={() => {
+                      setDeleteError(null);
+                      setDeleteOpen(true);
+                    }}
+                    className="inline-flex h-10 items-center justify-center rounded-pill border border-line bg-transparent px-4 text-small font-bold text-missing transition duration-fast hover:border-missing hover:bg-surface active:scale-95 disabled:pointer-events-none disabled:opacity-45"
+                  >
+                    Delete assignment
+                  </button>
+                  {hasMarksRecorded ? (
+                    <p className="text-hint text-muted">
+                      {`${studentsText(initialEdit.markedCount)} already marked. Clear their marks before deleting.`}
+                    </p>
+                  ) : null}
+                </div>
 
-      {/* Delete assignment confirmation (Edit mode) */}
-      {mode === "edit" && initialEdit ? (
+                <span className="hidden font-mono text-mono-xs text-muted xl:inline">
+                  Ctrl+Enter to save
+                </span>
+              </div>
+            ) : null}
+          </form>
+        </div>
+
+        {/* Leave with unsaved changes confirmation */}
         <ConfirmDialog
-          open={deleteOpen}
-          title="Delete assignment"
-          body="Delete this assignment? Students will no longer see it."
-          confirmLabel="Delete assignment"
-          cancelLabel="Cancel"
+          open={leaveTarget !== null}
+          title="Discard unsaved changes?"
+          body="Your changes haven't been saved yet. If you leave now, they'll be lost."
+          confirmLabel="Discard changes"
+          cancelLabel="Keep editing"
           tone="danger"
-          busy={deleting}
-          error={deleteError}
-          onConfirm={handleConfirmDelete}
-          onCancel={() => {
-            if (!deleting) {
-              setDeleteOpen(false);
-              setDeleteError(null);
-            }
+          onConfirm={() => {
+            const nextHref = leaveTarget ?? LIST_HREF;
+            bypassUnloadRef.current = true;
+            setLeaveTarget(null);
+            router.push(nextHref);
           }}
+          onCancel={() => setLeaveTarget(null)}
         />
-      ) : null}
-    </FacultyPage>
+
+        {/* Delete assignment confirmation (Edit mode) */}
+        {mode === "edit" && initialEdit ? (
+          <ConfirmDialog
+            open={deleteOpen}
+            title="Delete assignment"
+            body="Delete this assignment? Students will no longer see it."
+            confirmLabel="Delete assignment"
+            cancelLabel="Cancel"
+            tone="danger"
+            busy={deleting}
+            error={deleteError}
+            onConfirm={handleConfirmDelete}
+            onCancel={() => {
+              if (!deleting) {
+                setDeleteOpen(false);
+                setDeleteError(null);
+              }
+            }}
+          />
+        ) : null}
+      </FacultyPage>
+
+      <SidePanel
+        id={previewPanelId}
+        open={previewOpen}
+        onClose={() => setPreviewOpen(false)}
+        label="Students will see"
+        title="Students will see"
+        contentKey="assignment-preview"
+        returnFocusId={previewButtonId}
+        footer={
+          <Button
+            variant="lime"
+            size="wide"
+            type="submit"
+            form={formId}
+            disabled={busy || deleting}
+            aria-busy={busy}
+          >
+            {busy ? <SpinnerIcon className="size-4 animate-spin" /> : null}
+            <span>{submitLabel}</span>
+          </Button>
+        }
+      >
+        {previewNode}
+      </SidePanel>
+    </>
   );
 }
 
@@ -1122,8 +1151,13 @@ function QuestionRow({
   children: ReactNode;
 }) {
   return (
-    <div className={cx("grid gap-3 border-t border-line py-6 md:flex md:items-start md:gap-8", className)}>
-      <div className={cx("grid gap-0.5 md:w-45 md:flex-none md:pt-1", labelClassName)}>
+    <div
+      className={cx(
+        "grid gap-3 border-t border-line py-6 md:flex md:items-start md:gap-8 xl:gap-6",
+        className,
+      )}
+    >
+      <div className={cx("grid gap-0.5 md:w-45 md:flex-none md:pt-1 xl:w-36", labelClassName)}>
         {htmlFor ? (
           <label htmlFor={htmlFor} className="text-field-label font-bold text-ink">
             {label}
