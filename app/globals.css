@@ -119,6 +119,18 @@
   --d-gcol: 220ms; /* columns appear left to right */
   --d-gstep: 22ms; /* stagger inside a column */
   --d-glead: 80ms; /* edges start just before their column */
+
+  /* faculty (desktop-first wide frame, marking grid, save bar, status picker) */
+  --w-faculty: 1344px;
+  --cols-faculty: minmax(0, 1fr) 22.5rem;
+  --cols-marking: minmax(0, 1fr) auto auto minmax(0, 14rem);
+  --cols-status-picker: 1fr 0.72fr 1.28fr;
+  --h-pill: 62px; /* NavPill h-15 (60px) + 2px border */
+  --h-savebar: 64px;
+  --w-savebar: 680px;
+  --w-status-picker: 19.5rem;
+  --w-status-picker-compact: 12.5rem;
+  --h-textarea: 120px;
 }
 
 /* Dark tokens apply via explicit data-theme="dark" or OS preference when not overridden to light.
@@ -306,6 +318,9 @@
 
   --container-column: var(--w-column);
   --container-pill: var(--w-pill);
+  /* faculty */
+  --container-faculty: var(--w-faculty);
+  --container-savebar: var(--w-savebar);
 
   --radius-xs: var(--r-xs);
   --radius-sm: var(--r-sm);
@@ -693,6 +708,35 @@
 }
 @utility min-h-editor-sheet {
   min-height: var(--h-editor-sheet);
+}
+
+/* ---------- faculty: wide desktop frame, marking grid, save bar, status picker ---------- */
+@utility grid-cols-faculty {
+  grid-template-columns: var(--cols-faculty);
+}
+@utility grid-cols-marking {
+  grid-template-columns: var(--cols-marking);
+}
+@utility grid-cols-status-picker {
+  grid-template-columns: var(--cols-status-picker);
+}
+@utility w-status-picker {
+  width: var(--w-status-picker);
+}
+@utility w-status-picker-compact {
+  width: var(--w-status-picker-compact);
+}
+@utility min-h-savebar {
+  min-height: var(--h-savebar);
+}
+@utility min-h-textarea {
+  min-height: var(--h-textarea);
+}
+@utility bottom-savebar {
+  bottom: calc(var(--s-dock) + var(--h-pill) + var(--s-dock) + env(safe-area-inset-bottom, 0px));
+}
+@utility pb-savebar {
+  padding-bottom: calc(var(--s-screen-bottom) + var(--h-savebar) + var(--s-dock) + env(safe-area-inset-bottom, 0px));
 }
 @utility ilink {
   font-weight: 700;

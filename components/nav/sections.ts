@@ -17,6 +17,15 @@ export type MenuItem = {
   subs?: MenuSub[];
 };
 
+/** Pre-resolved menu item accepted by `MenuPanel` for both student and faculty shells. */
+export type MenuPanelItem<Id extends string = string> = {
+  id: Id;
+  word: string;
+  meta?: string;
+  href?: string;
+  subs?: MenuSub[];
+};
+
 export const MENU: MenuItem[] = [
   { id: "home", word: "Home", meta: () => "Today", href: "/home" },
   {
