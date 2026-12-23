@@ -7,9 +7,9 @@ export type FacultyPageProps = {
   side?: ReactNode;
   /** Accessible label for the `<aside>` landmark. */
   sideLabel?: string;
-  /** Optional footer (e.g. primary action button) pinned at the bottom of the sidebar at `xl`. */
+  /** Optional footer (e.g. primary action button) pinned at the bottom of the sidebar. Only shown at `xl`; hidden below `xl`. */
   sideFooter?: ReactNode;
-  /** How `side` behaves below `xl`: `"stack"` (default, after `<main>`) or `"hidden"`. */
+  /** How `side` behaves below `xl`: `"stack"` (default, after `<main>`) or `"hidden"`. Without `side`, the aside is hidden below `xl`. */
   sideBelow?: "stack" | "hidden";
   /** Adds extra bottom clearance when the screen can show `SaveBar`. */
   saveBar?: boolean;
@@ -38,9 +38,10 @@ export function FacultyPage({
   className,
 }: FacultyPageProps) {
   const hasSide = Boolean(side) || Boolean(sideFooter);
-  const stackSideBelow = hasSide && sideBelow === "stack";
+  // Only `side` content is stacked below `<main>`; a footer-only aside never shows below `xl`.
+  const showSideBelow = Boolean(side) && sideBelow === "stack";
 
-  const mainBottomClass = stackSideBelow
+  const mainBottomClass = showSideBelow
     ? saveBar
       ? "pb-8 xl:pb-savebar-desktop"
       : "pb-8 xl:pb-12"
@@ -70,7 +71,7 @@ export function FacultyPage({
           aria-label={sideLabel}
           className={cx(
             "px-4.5 md:px-8 xl:fixed xl:top-sidebar-nav xl:right-0 xl:bottom-0 xl:z-20 xl:flex xl:w-sidebar xl:flex-col xl:border-l xl:border-line xl:bg-app xl:p-0",
-            sideBelow === "hidden" ? "hidden" : "block",
+            showSideBelow ? "block" : "hidden",
             asideBottomClass,
           )}
         >
@@ -83,7 +84,7 @@ export function FacultyPage({
           )}
 
           {sideFooter ? (
-            <div className="mt-6 border-t border-line pt-6 xl:mt-0 xl:flex-none xl:bg-app xl:px-7 xl:py-5">
+            <div className="hidden border-t border-line pt-6 xl:block xl:flex-none xl:bg-app xl:px-7 xl:py-5">
               {sideFooter}
             </div>
           ) : null}

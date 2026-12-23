@@ -1,8 +1,9 @@
 /* Weave service worker (hand-written).
    - precache the shell pages
    - network-first for pages, falling back to cache, then /offline
+   - teacher pages (/faculty and /faculty/...) are never cached: network only, then /offline
    - cache-first for /_next/static and fonts/images */
-const VERSION = "weave-v2";
+const VERSION = "weave-v3";
 const SHELL_CACHE = `${VERSION}-shell`;
 const ASSET_CACHE = `${VERSION}-assets`;
 // Only /offline is precached: "/" and "/login" redirect depending on the session,
@@ -26,6 +27,22 @@ self.addEventListener("activate", (event) => {
       .then(() => self.clients.claim()),
   );
 });
+
+// Teacher pages hold marks and class lists on shared staff computers, so they are never stored.
+function isFacultyPath(pathname) {
+  return pathname === "/faculty" || pathname.startsWith("/faculty/");
+}
+
+async function networkOnlyFacultyPage(request) {
+  try {
+    return await fetch(request);
+  } catch {
+    const cache = await caches.open(SHELL_CACHE);
+    const offline = await cache.match("/offline");
+    if (offline) return offline;
+    return new Response("Offline", { status: 503, headers: { "Content-Type": "text/plain" } });
+  }
+}
 
 function isStaticAsset(url, request) {
   return (
@@ -71,6 +88,10 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   if (request.mode === "navigate") {
+    if (isFacultyPath(url.pathname)) {
+      event.respondWith(networkOnlyFacultyPage(request));
+      return;
+    }
     event.respondWith(networkFirstPage(request));
   }
 });
