@@ -49,12 +49,10 @@ export type AnnouncementComposerProps = {
   onSubmit: () => void;
   /** Extension slot between the message textarea and the preview/post button for a later file attachment feature. */
   attachmentSlot?: ReactNode;
-  /** Optional HTML form id so an external `sideFooter` submit button can submit this form. */
+  /** Optional HTML form id so an external footer submit button can submit this form. */
   formId?: string;
-  /** Omits the inline submit button/hint when `sideFooter` renders them outside the scroll area. */
+  /** Omits the inline submit button/hint when the panel footer renders them outside the scroll area. */
   hideSubmit?: boolean;
-  /** Hides the top section divider/heading when rendered inside the mobile bottom sheet. */
-  embedded?: boolean;
 };
 
 export type AnnouncementComposerSubmitProps = {
@@ -68,7 +66,7 @@ export type AnnouncementComposerSubmitProps = {
 
 /**
  * Submit error banner, lime Post button and keyboard shortcut hint.
- * Rendered inline inside the mobile sheet or pinned in `FacultyPage`'s `sideFooter` on `xl`.
+ * Rendered inline or pinned in the composer `SidePanel` footer.
  */
 export function AnnouncementComposerSubmit({
   formId,
@@ -79,7 +77,7 @@ export function AnnouncementComposerSubmit({
   className,
 }: AnnouncementComposerSubmitProps) {
   return (
-    <div className={cx("gap-2", className ?? "grid")}>
+    <div className={cx("w-full gap-2", className ?? "grid")}>
       {submitError ? (
         <p
           role="alert"
@@ -101,8 +99,8 @@ export function AnnouncementComposerSubmit({
 }
 
 /**
- * Sticky desktop / sheet mobile announcement composer with pastel subject chips,
- * multi-division selection, live student bell preview on night background and Ctrl/Cmd+Enter submit.
+ * Announcement composer with pastel subject chips, multi-division selection,
+ * live student bell preview on night background and Ctrl/Cmd+Enter submit.
  */
 export function AnnouncementComposer({
   subjects,
@@ -125,7 +123,6 @@ export function AnnouncementComposer({
   attachmentSlot,
   formId,
   hideSubmit = false,
-  embedded = false,
 }: AnnouncementComposerProps) {
   const baseId = useId();
   const toLabelId = `${baseId}-to`;
@@ -195,15 +192,6 @@ export function AnnouncementComposer({
       aria-label="New announcement"
       className="grid gap-4"
     >
-      {!embedded ? (
-        <div className="flex items-baseline justify-between gap-2">
-          <h2 className="text-row font-bold text-ink">New announcement</h2>
-          <span className="truncate font-mono text-mono-xs tracking-label text-muted uppercase">
-            {selectedSubject.subjectCode}
-          </span>
-        </div>
-      ) : null}
-
       <div className="grid gap-2">
         <div className="flex items-baseline justify-between gap-2">
           <span id={toLabelId} className="text-field-label font-bold text-ink">

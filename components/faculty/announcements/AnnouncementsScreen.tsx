@@ -1,13 +1,13 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
+  useCallback,
   useEffect,
   useId,
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
   useTransition,
   type ReactNode,
 } from "react";
@@ -20,6 +20,7 @@ import { EmptyState } from "@/components/faculty/ui/EmptyState";
 import { FacultyPage } from "@/components/faculty/ui/FacultyPage";
 import { FilterChips, type FilterChipOption } from "@/components/faculty/ui/FilterChips";
 import { PageHead } from "@/components/faculty/ui/PageHead";
+import { SidePanel } from "@/components/faculty/ui/SidePanel";
 import { subjectBg } from "@/components/subjects/format";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/ui/icons";
@@ -29,10 +30,8 @@ import {
   AnnouncementComposerSubmit,
   type ComposerErrors,
 } from "./AnnouncementComposer";
-import { AnnouncementComposerSheet } from "./AnnouncementComposerSheet";
+import { AnnouncementPanel } from "./AnnouncementPanel";
 import { AnnouncementRow } from "./AnnouncementRow";
-import { PdfAttachmentRow } from "./PdfAttachmentRow";
-import { usePdfAttachment } from "./usePdfAttachment";
 import {
   BODY_MAX,
   TITLE_MAX,
@@ -41,9 +40,12 @@ import {
   getComposerSubmitLabel,
   groupAnnouncementsByDate,
   groupTeachingBySubject,
+  rowButtonId,
   type AnnouncementFilterKind,
   type ComposerKind,
 } from "./helpers";
+import { PdfAttachmentRow } from "./PdfAttachmentRow";
+import { usePdfAttachment } from "./usePdfAttachment";
 
 export type AnnouncementsScreenProps = {
   items: FacultyAnnouncement[];
@@ -59,26 +61,14 @@ type LiveAnnouncement = {
   text: string;
 };
 
-const DESKTOP_QUERY = "(min-width: 1280px)";
-
-function subscribeDesktop(onStoreChange: () => void): () => void {
-  const media = window.matchMedia(DESKTOP_QUERY);
-  media.addEventListener("change", onStoreChange);
-  return () => media.removeEventListener("change", onStoreChange);
-}
-
-function getDesktopSnapshot(): boolean {
-  return window.matchMedia(DESKTOP_QUERY).matches;
-}
-
-function getDesktopServerSnapshot(): boolean {
-  return true;
-}
+const LIST_PATH = "/faculty/announcements";
+const MESSAGE_PANEL_ID = "announcement-panel";
+const COMPOSER_PANEL_ID = "announcement-composer-panel";
 
 /**
  * Faculty Announcements screen (`/faculty/announcements`):
- * - Main column: full-width filter chips + posted announcements grouped by IST date ("Today", "This week", "Earlier")
- * - Sidebar at `xl` (bottom sheet below `xl`): composer with live student bell preview and pinned Post footer.
+ * full-width filterable list grouped by IST date ("Today", "This week", "Earlier")
+ * with floating `SidePanel` drawers from the right for reading/deleting and composing.
  */
 export function AnnouncementsScreen({
   items,
@@ -88,12 +78,8 @@ export function AnnouncementsScreen({
   attachmentSlot,
 }: AnnouncementsScreenProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [, startRefresh] = useTransition();
-  const isDesktop = useSyncExternalStore(
-    subscribeDesktop,
-    getDesktopSnapshot,
-    getDesktopServerSnapshot,
-  );
 
   const subjects = useMemo(() => groupTeachingBySubject(teaching), [teaching]);
   const initialSubject = subjects[0] ?? null;
@@ -118,16 +104,23 @@ export function AnnouncementsScreen({
   const [kindFilter, setKindFilter] = useState<AnnouncementFilterKind>("all");
   const [subjectFilter, setSubjectFilter] = useState<string | null>(null);
 
-  const [mobileSheetRequested, setMobileSheetRequested] = useState(openNew);
+  const [composerOpen, setComposerOpen] = useState(openNew);
+  const [openId, setOpenId] = useState<string | null>(() =>
+    openNew ? null : searchParams.get("open"),
+  );
+
   const [prevOpenNew, setPrevOpenNew] = useState(openNew);
   if (openNew !== prevOpenNew) {
     setPrevOpenNew(openNew);
     if (openNew) {
-      setMobileSheetRequested(true);
+      setOpenId(null);
+      setComposerOpen(true);
     }
   }
 
-  const [seenIds, setSeenIds] = useState<ReadonlySet<string>>(() => new Set(items.map((item) => item.id)));
+  const [seenIds, setSeenIds] = useState<ReadonlySet<string>>(
+    () => new Set(items.map((item) => item.id)),
+  );
   const [freshIds, setFreshIds] = useState<ReadonlySet<string>>(() => new Set());
   const [prevItems, setPrevItems] = useState(items);
   if (items !== prevItems) {
@@ -150,22 +143,15 @@ export function AnnouncementsScreen({
   const [liveStatus, setLiveStatus] = useState<LiveAnnouncement | null>(null);
 
   const composerFormId = useId();
-  const desktopTitleRef = useRef<HTMLInputElement>(null);
-  const sheetTitleRef = useRef<HTMLInputElement>(null);
+  const newButtonId = useId();
+  const newButtonRef = useRef<HTMLButtonElement>(null);
+  const titleInputRef = useRef<HTMLInputElement>(null);
   const liveSeqRef = useRef(0);
 
   function announce(text: string) {
     liveSeqRef.current += 1;
     setLiveStatus({ seq: liveSeqRef.current, text });
   }
-
-  // At `xl`, landing with `?new=1` moves focus straight into the sidebar composer's title field.
-  useEffect(() => {
-    if (!openNew || !isDesktop) return;
-    desktopTitleRef.current?.focus();
-  }, [openNew, isDesktop]);
-
-  const mobileSheetOpen = mobileSheetRequested && !isDesktop;
 
   const nowDate = useMemo(() => new Date(now), [now]);
   const subjectFilters = useMemo(() => buildSubjectFilters(teaching, items), [teaching, items]);
@@ -190,11 +176,115 @@ export function AnnouncementsScreen({
   );
 
   const visibleItems = useMemo(
-    () => (kindFilter === "all" ? itemsInSubject : itemsInSubject.filter((item) => item.kind === kindFilter)),
+    () =>
+      kindFilter === "all"
+        ? itemsInSubject
+        : itemsInSubject.filter((item) => item.kind === kindFilter),
     [itemsInSubject, kindFilter],
   );
 
-  const groups = useMemo(() => groupAnnouncementsByDate(visibleItems, nowDate), [visibleItems, nowDate]);
+  const groups = useMemo(
+    () => groupAnnouncementsByDate(visibleItems, nowDate),
+    [visibleItems, nowDate],
+  );
+
+  const groupEntries = useMemo(
+    () =>
+      groups.map((group, i) => ({
+        group,
+        startIndex: groups.slice(0, i).reduce((sum, g) => sum + g.items.length, 0),
+      })),
+    [groups],
+  );
+
+  const orderedItems = useMemo(
+    () => groups.flatMap((group) => group.items),
+    [groups],
+  );
+
+  const openItem = orderedItems.find((item) => item.id === openId) ?? null;
+  if (openId !== null && openItem === null) {
+    setOpenId(null);
+  }
+
+  const [shownItem, setShownItem] = useState<FacultyAnnouncement | null>(openItem);
+  if (openItem !== null && openItem !== shownItem) {
+    setShownItem(openItem);
+  }
+
+  // Strip `?new=1` right after opening so a page reload does not reopen the composer.
+  useEffect(() => {
+    if (!openNew) return;
+    const current = new URL(window.location.href);
+    if (!current.searchParams.has("new")) return;
+    current.searchParams.delete("new");
+    window.history.replaceState(null, "", current);
+  }, [openNew]);
+
+  // Mirror the open announcement id to `?open=<id>` without touching other parameters.
+  useEffect(() => {
+    const current = new URL(window.location.href);
+    if (current.pathname !== LIST_PATH || current.searchParams.get("open") === openId) return;
+    if (openId !== null) {
+      current.searchParams.set("open", openId);
+    } else {
+      current.searchParams.delete("open");
+    }
+    window.history.replaceState(null, "", current);
+  }, [openId]);
+
+  // Move focus into the composer title field once the panel opens (runs after SidePanel's open effect).
+  useEffect(() => {
+    if (!composerOpen) return;
+    titleInputRef.current?.focus({ preventScroll: true });
+  }, [composerOpen]);
+
+  // Up / Down step through visible announcement rows while the message panel is open.
+  useEffect(() => {
+    if (openId === null) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+        return;
+      }
+      const target = event.target;
+      if (!(target instanceof HTMLElement) || target.closest("[inert]")) return;
+      const onRow = target.hasAttribute("data-announcement-row");
+      if (!onRow && target.id !== MESSAGE_PANEL_ID && !target.hasAttribute("data-panel-nav")) {
+        return;
+      }
+
+      const index = orderedItems.findIndex((item) => item.id === openId);
+      const next = orderedItems[index + (event.key === "ArrowDown" ? 1 : -1)];
+      event.preventDefault();
+      if (index < 0 || !next) return;
+      setOpenId(next.id);
+      const button = document.getElementById(rowButtonId(next.id));
+      if (onRow) button?.focus({ preventScroll: true });
+      button?.scrollIntoView({ block: "nearest" });
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [openId, orderedItems]);
+
+  const closeMessagePanel = useCallback(() => setOpenId(null), []);
+
+  const closeComposerPanel = useCallback(() => {
+    if (posting) return;
+    setComposerOpen(false);
+  }, [posting]);
+
+  function handleToggleComposer() {
+    if (posting) return;
+    setOpenId(null);
+    setComposerOpen((current) => !current);
+  }
+
+  function handleToggleRow(id: string) {
+    if (posting) return;
+    setComposerOpen(false);
+    setOpenId((current) => (current === id ? null : id));
+  }
 
   function handleSubjectChange(nextSubjectId: string) {
     setSubjectId(nextSubjectId);
@@ -248,7 +338,7 @@ export function AnnouncementsScreen({
     if (nextErrors.divisions || nextErrors.title || nextErrors.body) {
       setErrors(nextErrors);
       if (nextErrors.title) {
-        (mobileSheetOpen ? sheetTitleRef.current : desktopTitleRef.current)?.focus();
+        titleInputRef.current?.focus();
       }
       return;
     }
@@ -287,14 +377,10 @@ export function AnnouncementsScreen({
       }
 
       announce("Posted.");
-
-      if (mobileSheetOpen) {
-        setMobileSheetRequested(false);
-      } else {
-        requestAnimationFrame(() => {
-          desktopTitleRef.current?.focus();
-        });
-      }
+      setComposerOpen(false);
+      requestAnimationFrame(() => {
+        newButtonRef.current?.focus({ preventScroll: true });
+      });
 
       startRefresh(() => {
         router.refresh();
@@ -323,12 +409,15 @@ export function AnnouncementsScreen({
 
       setDeleteTarget(null);
       setDeleteError(null);
+      setOpenId(null);
       announce("Announcement deleted.");
       startRefresh(() => {
         router.refresh();
       });
     } catch {
-      setDeleteError("Couldn't delete this announcement right now. Check your connection and try again.");
+      setDeleteError(
+        "Couldn't delete this announcement right now. Check your connection and try again.",
+      );
     } finally {
       setDeleting(false);
     }
@@ -374,206 +463,215 @@ export function AnnouncementsScreen({
     attachment.status === "uploading",
   );
 
-  const composerSharedProps = {
-    subjects,
-    subjectId: activeSubjectId,
-    divisionIds,
-    kind,
-    title,
-    body,
-    pending: posting,
-    uploading: attachment.status === "uploading",
-    attachmentFileName,
-    errors,
-    onSubjectChange: handleSubjectChange,
-    onDivisionsChange: handleDivisionsChange,
-    onKindChange: setKind,
-    onTitleChange: handleTitleChange,
-    onBodyChange: handleBodyChange,
-    onSubmit: handlePost,
-    attachmentSlot: resolvedAttachmentSlot,
-  };
-
-  const groupEntries = useMemo(
-    () =>
-      groups.map((group, i) => ({
-        group,
-        startIndex: groups.slice(0, i).reduce((sum, g) => sum + g.items.length, 0),
-      })),
-    [groups]
-  );
-
-  const side = !mobileSheetOpen ? (
-    <AnnouncementComposer
-      {...composerSharedProps}
-      formId={composerFormId}
-      hideSubmit
-      titleInputRef={desktopTitleRef}
-    />
-  ) : null;
-
-  const sideFooter =
-    subjects.length > 0 ? (
-      <AnnouncementComposerSubmit
-        formId={composerFormId}
-        label={submitLabel}
-        busy={submitBusy}
-        submitError={errors.submit}
-        className="hidden xl:grid"
-      />
-    ) : undefined;
-
   return (
-    <FacultyPage
-      side={side}
-      sideLabel="New announcement"
-      sideFooter={sideFooter}
-      sideBelow="hidden"
-    >
-      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-        {liveStatus ? <span key={liveStatus.seq}>{liveStatus.text}</span> : null}
-      </div>
+    <>
+      <FacultyPage>
+        <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+          {liveStatus ? <span key={liveStatus.seq}>{liveStatus.text}</span> : null}
+        </div>
 
-      <PageHead
-        label="Sent to your students' bell"
-        title="Announcements"
-        actions={
-          subjects.length > 0 ? (
-            <Button
-              variant="lime"
-              onClick={() => setMobileSheetRequested(true)}
-              className="xl:hidden"
+        <PageHead
+          label="Sent to your students' bell"
+          title="Announcements"
+          actions={
+            subjects.length > 0 ? (
+              <Button
+                ref={newButtonRef}
+                id={newButtonId}
+                variant="lime"
+                data-panel-trigger
+                aria-expanded={composerOpen}
+                aria-controls={COMPOSER_PANEL_ID}
+                onClick={handleToggleComposer}
+              >
+                <PlusIcon className="size-4" />
+                <span>New announcement</span>
+              </Button>
+            ) : undefined
+          }
+        />
+
+        <div className="grid min-w-0 gap-5">
+          {items.length > 0 ? (
+            <div
+              style={step(1)}
+              className="stagger flex animate-fade-up flex-col gap-2.5 border-y border-line py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
             >
-              <PlusIcon className="size-4" />
-              <span>New</span>
-            </Button>
+              <FilterChips
+                label="Filter announcements by kind"
+                options={kindOptions}
+                value={kindFilter}
+                onChange={setKindFilter}
+              />
+
+              {subjectFilters.length > 0 ? (
+                <div
+                  role="group"
+                  aria-label="Filter announcements by subject"
+                  className="no-scrollbar flex max-w-full flex-nowrap items-center gap-1.5 overflow-x-auto sm:flex-wrap"
+                >
+                  {subjectFilters.map((subject) => {
+                    const pressed = subjectFilter === subject.subjectId;
+                    return (
+                      <button
+                        key={subject.subjectId}
+                        type="button"
+                        aria-pressed={pressed}
+                        onClick={() =>
+                          setSubjectFilter((current) =>
+                            current === subject.subjectId ? null : subject.subjectId,
+                          )
+                        }
+                        className={cx(
+                          "inline-flex h-8.5 flex-none items-center gap-1.5 rounded-pill border px-3 text-hint font-bold whitespace-nowrap transition-colors duration-fast active:scale-96",
+                          pressed
+                            ? `border-transparent text-on-sub ${subjectBg(subject.colorIndex)}`
+                            : "border-line bg-surface text-muted hover:border-ink hover:text-ink",
+                        )}
+                      >
+                        {!pressed ? (
+                          <SubjectDot colorIndex={subject.colorIndex} className="size-2" />
+                        ) : null}
+                        <span>{subject.subjectShort}</span>
+                        <span className="font-mono text-mono-2xs tabular-nums opacity-65">
+                          {subject.count}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+
+          {items.length === 0 ? (
+            <EmptyState
+              title="Nothing posted yet."
+              body="Your first announcement goes straight to your students' bell."
+              action={
+                subjects.length > 0 ? (
+                  <Button
+                    variant="lime"
+                    data-panel-trigger
+                    aria-expanded={composerOpen}
+                    aria-controls={COMPOSER_PANEL_ID}
+                    onClick={handleToggleComposer}
+                  >
+                    <PlusIcon className="size-4" />
+                    <span>New announcement</span>
+                  </Button>
+                ) : undefined
+              }
+            />
+          ) : groups.length === 0 ? (
+            <EmptyState
+              title="No announcements match"
+              body="Try another filter or show everything you've posted."
+              action={
+                hasFiltersActive ? (
+                  <Button variant="ghost" onClick={resetFilters}>
+                    Show all
+                  </Button>
+                ) : undefined
+              }
+            />
+          ) : (
+            <div className="grid gap-7">
+              {groupEntries.map(({ group, startIndex }) => (
+                <section
+                  key={group.id}
+                  aria-labelledby={`announcements-group-${group.id}`}
+                  className="grid"
+                >
+                  <div className="flex items-baseline justify-between gap-3 border-b border-line pb-2">
+                    <h2
+                      id={`announcements-group-${group.id}`}
+                      className="font-mono text-label tracking-label text-muted uppercase"
+                    >
+                      {group.label}
+                    </h2>
+                    <span className="font-mono text-mono-xs text-muted tabular-nums">
+                      {group.items.length}
+                    </span>
+                  </div>
+
+                  <ul className="grid">
+                    {group.items.map((item, idx) => (
+                      <AnnouncementRow
+                        key={item.id}
+                        item={item}
+                        now={nowDate}
+                        index={startIndex + idx}
+                        isFresh={freshIds.has(item.id)}
+                        panelId={MESSAGE_PANEL_ID}
+                        open={item.id === openId}
+                        onToggle={() => handleToggleRow(item.id)}
+                      />
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          )}
+        </div>
+      </FacultyPage>
+
+      <AnnouncementPanel
+        id={MESSAGE_PANEL_ID}
+        open={openItem !== null}
+        announcement={shownItem}
+        now={now}
+        returnFocusId={shownItem ? rowButtonId(shownItem.id) : undefined}
+        onClose={closeMessagePanel}
+        onDelete={(target) => {
+          setDeleteError(null);
+          setDeleteTarget(target);
+        }}
+      />
+
+      <SidePanel
+        id={COMPOSER_PANEL_ID}
+        open={composerOpen}
+        onClose={closeComposerPanel}
+        label="New announcement"
+        title="New announcement"
+        contentKey="composer"
+        returnFocusId={posting ? undefined : newButtonId}
+        footer={
+          subjects.length > 0 ? (
+            <AnnouncementComposerSubmit
+              formId={composerFormId}
+              label={submitLabel}
+              busy={submitBusy}
+              submitError={errors.submit}
+              hintClassName="hidden md:block"
+            />
           ) : undefined
         }
-      />
-
-      <div className="grid min-w-0 gap-5">
-        {items.length > 0 ? (
-          <div
-            style={step(1)}
-            className="stagger flex animate-fade-up flex-col gap-2.5 border-y border-line py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
-          >
-            <FilterChips
-              label="Filter announcements by kind"
-              options={kindOptions}
-              value={kindFilter}
-              onChange={setKindFilter}
-            />
-
-            {subjectFilters.length > 0 ? (
-              <div
-                role="group"
-                aria-label="Filter announcements by subject"
-                className="no-scrollbar flex max-w-full flex-nowrap items-center gap-1.5 overflow-x-auto sm:flex-wrap"
-              >
-                {subjectFilters.map((subject) => {
-                  const pressed = subjectFilter === subject.subjectId;
-                  return (
-                    <button
-                      key={subject.subjectId}
-                      type="button"
-                      aria-pressed={pressed}
-                      onClick={() =>
-                        setSubjectFilter((current) =>
-                          current === subject.subjectId ? null : subject.subjectId,
-                        )
-                      }
-                      className={cx(
-                        "inline-flex h-8.5 flex-none items-center gap-1.5 rounded-pill border px-3 text-hint font-bold whitespace-nowrap transition-colors duration-fast active:scale-96",
-                        pressed
-                          ? `border-transparent text-on-sub ${subjectBg(subject.colorIndex)}`
-                          : "border-line bg-surface text-muted hover:border-ink hover:text-ink",
-                      )}
-                    >
-                      {!pressed ? <SubjectDot colorIndex={subject.colorIndex} className="size-2" /> : null}
-                      <span>{subject.subjectShort}</span>
-                      <span className="font-mono text-mono-2xs tabular-nums opacity-65">
-                        {subject.count}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            ) : null}
-          </div>
-        ) : null}
-
-        {items.length === 0 ? (
-          <EmptyState
-            title="Nothing posted yet."
-            body="Your first announcement goes straight to your students' bell."
-            action={
-              subjects.length > 0 ? (
-                <Button
-                  variant="lime"
-                  onClick={() => setMobileSheetRequested(true)}
-                  className="xl:hidden"
-                >
-                  <PlusIcon className="size-4" />
-                  <span>New announcement</span>
-                </Button>
-              ) : undefined
-            }
-          />
-        ) : groups.length === 0 ? (
-          <EmptyState
-            title="No announcements match"
-            body="Try another filter or show everything you've posted."
-            action={
-              hasFiltersActive ? (
-                <Button variant="ghost" onClick={resetFilters}>
-                  Show all
-                </Button>
-              ) : undefined
-            }
-          />
-        ) : (
-          <div className="grid gap-7">
-            {groupEntries.map(({ group, startIndex }) => (
-              <section key={group.id} aria-labelledby={`announcements-group-${group.id}`} className="grid">
-                <div className="flex items-baseline justify-between gap-3 border-b border-line pb-2">
-                  <h2
-                    id={`announcements-group-${group.id}`}
-                    className="font-mono text-label tracking-label text-muted uppercase"
-                  >
-                    {group.label}
-                  </h2>
-                  <span className="font-mono text-mono-xs text-muted tabular-nums">
-                    {group.items.length}
-                  </span>
-                </div>
-
-                <ul className="grid">
-                  {group.items.map((item, idx) => (
-                    <AnnouncementRow
-                      key={item.id}
-                      item={item}
-                      now={nowDate}
-                      index={startIndex + idx}
-                      isFresh={freshIds.has(item.id)}
-                      onDeleteRequest={(target) => {
-                        setDeleteError(null);
-                        setDeleteTarget(target);
-                      }}
-                    />
-                  ))}
-                </ul>
-              </section>
-            ))}
-          </div>
-        )}
-      </div>
-
-      <AnnouncementComposerSheet
-        {...composerSharedProps}
-        open={mobileSheetOpen}
-        onClose={() => setMobileSheetRequested(false)}
-        titleInputRef={sheetTitleRef}
-      />
+      >
+        <AnnouncementComposer
+          subjects={subjects}
+          subjectId={activeSubjectId}
+          divisionIds={divisionIds}
+          kind={kind}
+          title={title}
+          body={body}
+          pending={posting}
+          uploading={attachment.status === "uploading"}
+          attachmentFileName={attachmentFileName}
+          errors={errors}
+          titleInputRef={titleInputRef}
+          onSubjectChange={handleSubjectChange}
+          onDivisionsChange={handleDivisionsChange}
+          onKindChange={setKind}
+          onTitleChange={handleTitleChange}
+          onBodyChange={handleBodyChange}
+          onSubmit={handlePost}
+          attachmentSlot={resolvedAttachmentSlot}
+          formId={composerFormId}
+          hideSubmit
+        />
+      </SidePanel>
 
       <ConfirmDialog
         open={deleteTarget !== null}
@@ -590,6 +688,6 @@ export function AnnouncementsScreen({
           setDeleteError(null);
         }}
       />
-    </FacultyPage>
+    </>
   );
 }

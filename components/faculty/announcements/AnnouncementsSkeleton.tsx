@@ -2,73 +2,16 @@ import { FacultyPage } from "@/components/faculty/ui/FacultyPage";
 import { SkelBlock, SkelLine } from "@/components/faculty/ui/Skeleton";
 
 /**
- * Loading skeleton for `/faculty/announcements`, mirroring the full-width list
- * and sidebar composer + pinned Post footer layout.
+ * Loading skeleton for `/faculty/announcements`, mirroring the full-width PageHead
+ * (with "New announcement" button at every width), filter bar and grouped rows.
  */
 export function AnnouncementsSkeleton() {
-  const side = (
-    <div className="grid gap-4 border-t border-line pt-6">
-      <div className="flex items-center justify-between gap-2">
-        <SkelLine className="h-4 w-36" />
-        <SkelLine className="h-3 w-16" />
-      </div>
-
-      <div className="grid gap-2">
-        <SkelLine className="h-3.5 w-8" />
-        <div className="flex flex-wrap gap-2">
-          <SkelBlock className="h-9.5 w-18 rounded-pill" />
-          <SkelBlock className="h-9.5 w-18 rounded-pill" />
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <SkelBlock className="h-9.5 w-20 rounded-pill" />
-          <SkelBlock className="h-9.5 w-20 rounded-pill" />
-        </div>
-      </div>
-
-      <div className="grid gap-1.5">
-        <SkelLine className="h-3.5 w-12" />
-        <div className="flex flex-wrap gap-2">
-          <SkelBlock className="h-9.5 w-18 rounded-pill" />
-          <SkelBlock className="h-9.5 w-18 rounded-pill" />
-          <SkelBlock className="h-9.5 w-22 rounded-pill" />
-        </div>
-      </div>
-
-      <div className="grid gap-1.5">
-        <SkelLine className="h-3.5 w-12" />
-        <SkelBlock className="h-field w-full rounded-sm" />
-      </div>
-
-      <div className="grid gap-1.5">
-        <SkelLine className="h-3.5 w-16" />
-        <SkelBlock className="min-h-textarea w-full rounded-sm" />
-      </div>
-
-      <SkelBlock className="h-11 w-full rounded-sm" />
-      <SkelBlock className="h-26 w-full rounded-md" />
-    </div>
-  );
-
-  const sideFooter = (
-    <div className="hidden gap-2 xl:grid">
-      <SkelBlock className="h-button w-full rounded-pill" />
-      <SkelLine className="mx-auto h-3 w-28" />
-    </div>
-  );
-
   return (
-    <FacultyPage
-      busy
-      label="Loading announcements"
-      side={side}
-      sideLabel="New announcement"
-      sideFooter={sideFooter}
-      sideBelow="hidden"
-    >
+    <FacultyPage busy label="Loading announcements">
       <div className="grid gap-3">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <SkelLine className="h-3 w-48" />
-          <SkelBlock className="h-button w-24 rounded-pill xl:hidden" />
+          <SkelBlock className="h-button w-44 rounded-pill" />
         </div>
         <SkelLine className="h-12 w-72 max-w-full" />
       </div>
@@ -111,7 +54,7 @@ export function AnnouncementsSkeleton() {
                 </div>
               </div>
 
-              <div className="flex flex-none items-center gap-3 pl-15 sm:w-32 sm:flex-col sm:items-end sm:gap-1.5 sm:pl-0">
+              <div className="flex flex-none items-center gap-3 pl-15 sm:w-32 sm:flex-col sm:items-end sm:gap-1 sm:pl-0">
                 <SkelLine className="h-5 w-14" />
                 <SkelLine className="h-2.5 w-10" />
                 <SkelBlock className="h-1.5 w-24 rounded-pill" />
