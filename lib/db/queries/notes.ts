@@ -4,6 +4,7 @@ import { alias } from "drizzle-orm/pg-core";
 import type {
   NoteEditorData,
   NoteLinkChip,
+  NotePreviewLine,
   NotesPageData,
 } from "@/components/notes/types";
 import { db } from "@/lib/db";
@@ -21,7 +22,8 @@ import { getVisibleSubjectIds } from "./visibleSubjects";
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SUBJECT_COLOR_COUNT = 6;
-const EXCERPT_MAX_LENGTH = 140;
+const EXCERPT_MAX_LENGTH = 280;
+const PREVIEW_LINE_MAX_LENGTH = 120;
 
 type StudentContext = {
   studentId: string;
@@ -53,10 +55,13 @@ function stripMarkdownToExcerpt(markdown: string, maxLength = EXCERPT_MAX_LENGTH
     .replace(/^\s{0,3}#{1,6}\s+/gm, "")
     .replace(/^\s*>\s?/gm, "")
     .replace(/^\s*([-*+]|\d+\.)\s+/gm, "")
-    .replace(/^\s*[-*_]{3,}\s*$/gm, " ")
+    .replace(/^\s*[-*_]{3,}\s*$/gm, "")
     .replace(/[*_~]+/g, "")
     .replace(/\|/g, " ")
-    .replace(/\s+/g, " ")
+    .replace(/\r?\n+/g, " · ")
+    .replace(/(?:\s*·\s*)+/g, " · ")
+    .replace(/[ \t]+/g, " ")
+    .replace(/^ · | · $/g, "")
     .trim();
 
   if (plain.length <= maxLength) {
@@ -67,6 +72,73 @@ function stripMarkdownToExcerpt(markdown: string, maxLength = EXCERPT_MAX_LENGTH
   const lastSpace = sliced.lastIndexOf(" ");
   const cutoff = lastSpace > Math.floor(maxLength * 0.6) ? sliced.slice(0, lastSpace) : sliced;
   return `${cutoff.trimEnd()}…`;
+}
+
+function cleanInlineMarkdown(line: string): string {
+  const cleaned = line
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/\[\[([^[\]]+)\]\]/g, "$1")
+    .replace(/`([^`]*)`/g, "$1")
+    .replace(/^\s*>\s?/, "")
+    .replace(/[*_~]+/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (cleaned.length <= PREVIEW_LINE_MAX_LENGTH) {
+    return cleaned;
+  }
+
+  const sliced = cleaned.slice(0, PREVIEW_LINE_MAX_LENGTH);
+  const lastSpace = sliced.lastIndexOf(" ");
+  const cutoff = lastSpace > Math.floor(PREVIEW_LINE_MAX_LENGTH * 0.6) ? sliced.slice(0, lastSpace) : sliced;
+  return `${cutoff.trimEnd()}…`;
+}
+
+function extractNotePreview(markdown: string, maxLines = 5): NotePreviewLine[] {
+  const stripped = markdown
+    .replace(/\r\n?/g, "\n")
+    .replace(/^\s{0,3}#\s+[^\n]*\n?/, "")
+    .replace(/```[^\n]*\n?/g, "");
+
+  const out: NotePreviewLine[] = [];
+  for (const rawLine of stripped.split("\n")) {
+    const trimmed = rawLine.trim();
+    if (!trimmed || /^[-*_]{3,}$/.test(trimmed)) {
+      continue;
+    }
+
+    const headingMatch = /^#{1,6}\s+(.+)$/.exec(trimmed);
+    if (headingMatch) {
+      const text = cleanInlineMarkdown(headingMatch[1] ?? "");
+      if (text) {
+        out.push({ kind: "heading", text });
+      }
+    } else {
+      const bulletMatch = /^(?:[-*+]|\d+\.)\s+(.+)$/.exec(trimmed);
+      if (bulletMatch) {
+        const text = cleanInlineMarkdown(bulletMatch[1] ?? "");
+        if (text) {
+          out.push({ kind: "bullet", text });
+        }
+      } else {
+        const text = cleanInlineMarkdown(trimmed);
+        if (text) {
+          out.push({ kind: "text", text });
+        }
+      }
+    }
+
+    if (out.length >= maxLines) {
+      break;
+    }
+  }
+
+  if (out.length > 1 && out[out.length - 1]?.kind === "heading") {
+    out.pop();
+  }
+
+  return out;
 }
 
 async function resolveStudentContext(
@@ -372,6 +444,7 @@ export async function getNotesPage(
     id: row.id,
     title: row.title,
     excerpt: stripMarkdownToExcerpt(row.contentMd),
+    preview: extractNotePreview(row.contentMd),
     updatedAt: row.updatedAt.toISOString(),
     links: linksByNoteId.get(row.id) ?? [],
   }));

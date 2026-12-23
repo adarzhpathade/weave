@@ -10,14 +10,9 @@ import { formatNoteAge } from "./time";
 import type { NoteListItem, NotesPageData } from "./types";
 
 type Filter = "all" | "linked" | "free";
+type ViewMode = "wall" | "subjects";
 type SubjectOption = { code: string; colorIndex: number; count: number };
-type CardSize = "wide" | "tall" | "normal";
-
-const CARD_CHIPS: Record<CardSize, number> = {
-  wide: 4,
-  tall: 3,
-  normal: 2,
-};
+type SubjectGroup = { key: string; label: string; colorIndex: number | null; items: NoteListItem[] };
 
 function step(n: number): CSSProperties {
   return { "--n": n } as CSSProperties;
@@ -38,20 +33,51 @@ function noteSubjectCodes(item: NoteListItem): string[] {
   return Array.from(codes);
 }
 
-function cardSizeFor(item: NoteListItem, index: number, allowLead: boolean): CardSize {
-  if (allowLead && index === 0) return "wide";
-  const hasRichContent = item.excerpt.trim().length >= 90 || item.links.length >= 2;
-  if (!hasRichContent) return "normal";
-  if (index % 7 === 3) return "wide";
-  if (index % 5 === 2) return "tall";
-  return "normal";
+function primarySubject(item: NoteListItem): { code: string; colorIndex: number } | null {
+  for (const link of item.links) {
+    if (link.kind !== "topic") continue;
+    const code = link.label.split(" · ")[0]?.trim();
+    if (code) return { code, colorIndex: link.colorIndex };
+  }
+  return null;
 }
 
-// Responsive full-width "Your notes" screen with variable-sized note cards.
+function groupBySubject(items: NoteListItem[]): SubjectGroup[] {
+  const map = new Map<string, SubjectGroup>();
+  const free: NoteListItem[] = [];
+
+  for (const item of items) {
+    const subj = primarySubject(item);
+    if (!subj) {
+      free.push(item);
+      continue;
+    }
+    const existing = map.get(subj.code);
+    if (existing) {
+      existing.items.push(item);
+    } else {
+      map.set(subj.code, {
+        key: subj.code,
+        label: subj.code,
+        colorIndex: subj.colorIndex,
+        items: [item],
+      });
+    }
+  }
+
+  const groups = Array.from(map.values()).sort((a, b) => a.label.localeCompare(b.label));
+  if (free.length > 0) {
+    groups.push({ key: "__free__", label: "Free notes", colorIndex: null, items: free });
+  }
+  return groups;
+}
+
+// Responsive full-width "Your notes" screen: true Masonry wall + By subject view.
 export function NotesScreen({ data }: { data: NotesPageData }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const [subjectCode, setSubjectCode] = useState<string | null>(null);
+  const [view, setView] = useState<ViewMode>("wall");
   const searchId = useId();
   const now = new Date(data.now);
 
@@ -89,8 +115,10 @@ export function NotesScreen({ data }: { data: NotesPageData }) {
     return matches(item, needle);
   });
 
-  const isDefaultView = filter === "all" && !subjectCode && !needle && !data.filterTopic;
-  const allowLead = isDefaultView && visible.length > 1;
+  const subjectGroups = useMemo(
+    () => (view === "subjects" ? groupBySubject(visible) : []),
+    [view, visible],
+  );
 
   function resetFilters() {
     setQuery("");
@@ -152,7 +180,7 @@ export function NotesScreen({ data }: { data: NotesPageData }) {
         <>
           <div
             style={step(1)}
-            className="stagger flex animate-fade-up flex-col gap-2.5 border-y border-line py-3 md:flex-row md:items-center md:justify-between"
+            className="stagger flex animate-fade-up flex-col gap-2.5 border-y border-line py-3 lg:flex-row lg:items-center lg:justify-between"
           >
             <div className="flex flex-wrap items-center gap-1.5">
               <div role="group" aria-label="Filter notes" className="contents">
@@ -161,45 +189,91 @@ export function NotesScreen({ data }: { data: NotesPageData }) {
                 <FilterChip label="Free" count={counts.free} pressed={filter === "free"} onClick={() => setFilter("free")} />
               </div>
               {data.filterTopic ? <TopicFilterChip label={data.filterTopic.label} /> : null}
+              {subjects.length > 0 ? (
+                <div role="group" aria-label="Filter by subject" className="flex flex-wrap items-center gap-1.5 lg:ml-1.5 lg:border-l lg:border-line lg:pl-3">
+                  {subjects.map((subject) => (
+                    <SubjectFilterChip
+                      key={subject.code}
+                      subject={subject}
+                      pressed={subjectCode === subject.code}
+                      onClick={() => setSubjectCode((cur) => (cur === subject.code ? null : subject.code))}
+                    />
+                  ))}
+                </div>
+              ) : null}
             </div>
 
-            {subjects.length > 0 ? (
-              <div role="group" aria-label="Filter by subject" className="flex flex-wrap items-center gap-1.5">
-                {subjects.map((subject) => (
-                  <SubjectFilterChip
-                    key={subject.code}
-                    subject={subject}
-                    pressed={subjectCode === subject.code}
-                    onClick={() => setSubjectCode((cur) => (cur === subject.code ? null : subject.code))}
-                  />
-                ))}
-              </div>
-            ) : null}
+            <div role="group" aria-label="Notes layout" className="inline-flex self-start rounded-pill border border-line bg-surface p-0.75 lg:self-auto">
+              <button
+                type="button"
+                aria-pressed={view === "wall"}
+                onClick={() => setView("wall")}
+                className={cx(
+                  "h-7.5 rounded-pill px-3 text-toggle font-bold transition-colors duration-fast",
+                  view === "wall" ? "bg-ink text-app" : "bg-transparent text-muted hover:text-ink",
+                )}
+              >
+                Wall
+              </button>
+              <button
+                type="button"
+                aria-pressed={view === "subjects"}
+                onClick={() => setView("subjects")}
+                className={cx(
+                  "h-7.5 rounded-pill px-3 text-toggle font-bold transition-colors duration-fast",
+                  view === "subjects" ? "bg-ink text-app" : "bg-transparent text-muted hover:text-ink",
+                )}
+              >
+                By subject
+              </button>
+            </div>
           </div>
 
           {visible.length === 0 ? (
             <NoMatches query={query.trim()} onClear={resetFilters} />
+          ) : view === "wall" ? (
+            <div style={step(2)} className="stagger animate-fade-up">
+              <MasonryList items={visible} now={now} />
+            </div>
           ) : (
-            <ul className="grid grid-flow-dense grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {visible.map((item, i) => {
-                const size = cardSizeFor(item, i, allowLead);
-                const spanClass =
-                  size === "wide" ? "md:col-span-2" : size === "tall" ? "md:row-span-2" : "";
-                return (
-                  <li
-                    key={item.id}
-                    style={step(Math.min(2 + i, 8))}
-                    className={cx("stagger animate-fade-up", spanClass)}
-                  >
-                    <NoteCard item={item} size={size} now={now} />
-                  </li>
-                );
-              })}
-            </ul>
+            <div style={step(2)} className="stagger flex min-w-0 animate-fade-up flex-col gap-7">
+              {subjectGroups.map((group) => (
+                <section key={group.key} className="flex min-w-0 flex-col gap-3.5">
+                  <div className="flex items-center justify-between border-b border-line pb-2.5">
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        aria-hidden="true"
+                        className={cx(
+                          "size-2.5 flex-none rounded-full",
+                          group.colorIndex !== null ? subjectBg(group.colorIndex) : "border border-muted",
+                        )}
+                      />
+                      <h2 className="font-display text-title font-black tracking-title text-ink">{group.label}</h2>
+                    </div>
+                    <span className="font-mono text-mono-xs tracking-status text-muted uppercase">
+                      {group.items.length === 1 ? "1 note" : `${group.items.length} notes`}
+                    </span>
+                  </div>
+                  <MasonryList items={group.items} now={now} />
+                </section>
+              ))}
+            </div>
           )}
         </>
       )}
     </main>
+  );
+}
+
+function MasonryList({ items, now }: { items: NoteListItem[]; now: Date }) {
+  return (
+    <ul className="w-full columns-1 gap-4 md:columns-2 lg:columns-3 xl:columns-4">
+      {items.map((item, i) => (
+        <li key={item.id} className="mb-4 break-inside-avoid">
+          <NoteCard item={item} index={i} now={now} />
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -279,46 +353,59 @@ function linksMeta(count: number): string {
   return count === 1 ? "1 link" : `${count} links`;
 }
 
-// Clean surface note card with variable bento sizes and grounded border hover (no lift).
-function NoteCard({ item, size, now }: { item: NoteListItem; size: CardSize; now: Date }) {
-  const chips = item.links.slice(0, CARD_CHIPS[size]);
+// Neutral minimal surface note card hugging its structured content (no empty voids, no hover lift).
+function NoteCard({ item, index, now }: { item: NoteListItem; index: number; now: Date }) {
+  const maxLines = index % 3 === 0 ? 5 : 3;
+  const lines = item.preview.slice(0, maxLines);
+  const maxChips = index % 3 === 0 ? 3 : 2;
+  const chips = item.links.slice(0, maxChips);
   const extra = item.links.length - chips.length;
 
   return (
     <Link
       href={`/notes/${item.id}`}
-      className={cx(
-        "flex h-full flex-col gap-2.5 rounded-md border border-line bg-surface transition-colors duration-fast hover:border-ink active:scale-99",
-        size === "wide" ? "p-5 md:p-6" : "px-4.5 py-4",
-      )}
+      className="flex flex-col gap-2.5 rounded-md border border-line bg-surface px-4.5 py-4 transition-colors duration-fast hover:border-ink active:scale-99"
     >
       <span className="flex items-center justify-between gap-2 font-mono text-mono-xs tracking-status text-muted uppercase">
         <span>{formatNoteAge(new Date(item.updatedAt), now)}</span>
         <span>{linksMeta(item.links.length)}</span>
       </span>
 
-      <b
-        className={cx(
-          "font-extrabold tracking-row text-ink",
-          size === "wide" ? "font-display text-due tracking-title" : size === "tall" ? "text-lead font-extrabold" : "text-card-title",
-        )}
-      >
+      <b className="text-card-title leading-snug font-extrabold tracking-row text-ink">
         {item.title.trim() || "Untitled"}
       </b>
 
-      {item.excerpt.trim() ? (
-        <p
-          className={cx(
-            "text-excerpt leading-relaxed text-muted",
-            size === "wide" ? "line-clamp-3" : size === "tall" ? "line-clamp-6" : "line-clamp-2",
-          )}
-        >
-          {item.excerpt}
-        </p>
-      ) : null}
+      {lines.length > 0 ? (
+        <div className="grid gap-1.5">
+          {lines.map((line, i) => {
+            if (line.kind === "heading") {
+              return (
+                <p key={i} className="pt-0.5 text-hint font-extrabold tracking-snug text-ink/85">
+                  {line.text}
+                </p>
+              );
+            }
+            if (line.kind === "bullet") {
+              return (
+                <p key={i} className="flex items-start gap-2 text-excerpt leading-snug text-muted">
+                  <span aria-hidden="true" className="mt-1.5 size-1 flex-none rounded-full bg-muted/70" />
+                  <span className="line-clamp-2">{line.text}</span>
+                </p>
+              );
+            }
+            return (
+              <p key={i} className="line-clamp-3 text-excerpt leading-relaxed text-muted">
+                {line.text}
+              </p>
+            );
+          })}
+        </div>
+      ) : (
+        <p className="text-hint text-muted/70 italic">Empty draft — tap to write</p>
+      )}
 
       {chips.length > 0 ? (
-        <span className="mt-auto flex min-w-0 max-w-full flex-wrap items-center gap-1.5 pt-1.5">
+        <span className="flex min-w-0 max-w-full flex-wrap items-center gap-1.5 pt-1">
           {chips.map((link) => (
             <LinkChip key={linkKey(link)} link={link} />
           ))}
@@ -366,8 +453,19 @@ function NoMatches({ query, onClear }: { query: string; onClear: () => void }) {
   );
 }
 
-// Loading state for /notes (route loading.tsx). Same full-width variable grid as NotesScreen.
+// Loading state for /notes (route loading.tsx). Same full-width masonry frame as NotesScreen.
 export function NotesSkeleton() {
+  const cards = [
+    { lines: 4 },
+    { lines: 2 },
+    { lines: 5 },
+    { lines: 3 },
+    { lines: 4 },
+    { lines: 2 },
+    { lines: 3 },
+    { lines: 5 },
+  ];
+
   return (
     <main
       aria-busy="true"
@@ -387,24 +485,22 @@ export function NotesSkeleton() {
           </div>
         </div>
       </div>
-      <div className="flex gap-1.5 border-y border-line py-3">
-        <span className="skel h-8.5 w-18 rounded-pill" />
-        <span className="skel h-8.5 w-22 rounded-pill" />
-        <span className="skel h-8.5 w-18 rounded-pill" />
-      </div>
-      <div className="grid grid-flow-dense grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        <div className="grid gap-3 rounded-md border border-line bg-surface p-5 md:col-span-2">
-          <span className="skel h-2.5 w-28 rounded-sm" />
-          <span className="skel h-6 w-2/3 rounded-sm" />
-          <span className="skel h-3.5 w-full rounded-sm" />
-          <span className="skel h-3.5 w-4/5 rounded-sm" />
+      <div className="flex justify-between gap-2 border-y border-line py-3">
+        <div className="flex gap-1.5">
+          <span className="skel h-8.5 w-18 rounded-pill" />
+          <span className="skel h-8.5 w-22 rounded-pill" />
+          <span className="skel h-8.5 w-18 rounded-pill" />
         </div>
-        {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="grid gap-2.5 rounded-md border border-line bg-surface p-4.5">
+        <span className="skel h-9 w-36 rounded-pill" />
+      </div>
+      <div className="columns-1 gap-4 md:columns-2 lg:columns-3 xl:columns-4">
+        {cards.map((card, i) => (
+          <div key={i} className="mb-4 grid break-inside-avoid gap-2.5 rounded-md border border-line bg-surface px-4.5 py-4">
             <span className="skel h-2.5 w-24 rounded-sm" />
-            <span className="skel h-4 w-3/5 rounded-sm" />
-            <span className="skel h-3 w-full rounded-sm" />
-            <span className="skel h-3 w-4/5 rounded-sm" />
+            <span className="skel h-4 w-3/4 rounded-sm" />
+            {Array.from({ length: card.lines }, (_, l) => (
+              <span key={l} className={cx("skel h-3 rounded-sm", l === card.lines - 1 ? "w-3/5" : "w-full")} />
+            ))}
           </div>
         ))}
       </div>

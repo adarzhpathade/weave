@@ -8,10 +8,16 @@ export type LinkTarget = { kind: "topic"; topicId: string } | { kind: "note"; no
 
 export type ActionResult<T> = { ok: true; data: T } | { ok: false; error: { code: string; message: string } };
 
+export type NotePreviewLine =
+  | { kind: "heading"; text: string }
+  | { kind: "bullet"; text: string }
+  | { kind: "text"; text: string };
+
 export type NoteListItem = {
   id: string;
   title: string;
   excerpt: string;
+  preview: NotePreviewLine[];
   updatedAt: string /* ISO */;
   links: NoteLinkChip[];
 };
