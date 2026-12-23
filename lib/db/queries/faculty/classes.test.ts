@@ -43,6 +43,7 @@ vi.mock("@/lib/db/schema", () => ({
     assignmentId: "am.assignmentId",
     studentId: "am.studentId",
     status: "am.status",
+    marks: "am.marks",
   },
   assignments: { id: "a.id", subjectId: "a.subjectId", dueAt: "a.dueAt" },
   divisions: { id: "d.id" },
@@ -547,6 +548,90 @@ describe("faculty classes queries", () => {
         expect(row.notSubmitted).toBe(row.work.filter((w) => w.status === "not_submitted").length);
         expect(row.unmarked).toBe(row.work.filter((w) => w.status === null).length);
       }
+    });
+
+    it("computes division-only averageMarks and marksCount from submitted and late papers", async () => {
+      const nowIso = "2026-12-23T12:00:00.000Z";
+      const dueIso = "2026-12-20T12:00:00.000Z";
+
+      const multiDivGraded: FacultyAssignmentRow = {
+        id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1",
+        title: "Socket Lab",
+        subjectId: SUBJECT_CN,
+        subjectCode: "CSIT-501",
+        subjectName: "Computer Networking",
+        subjectShort: "CN",
+        colorIndex: 1,
+        unitLabel: null,
+        dueAt: dueIso,
+        maxMarks: 20,
+        divisions: [
+          { id: DIV_CSIT_1, name: "CSIT-1" },
+          { id: DIV_CSIT_2, name: "CSIT-2" },
+        ],
+        studentCount: 60,
+        submitted: 35,
+        late: 5,
+        notSubmitted: 2,
+        marked: 42,
+        state: "to_mark",
+        canEdit: false,
+        description: "",
+        // Combined average across CSIT-1 and CSIT-2 from getFacultyAssignments
+        averageMarks: 17.5,
+        marksCount: 40,
+      };
+
+      const multiDivUnmarkedHere: FacultyAssignmentRow = {
+        ...multiDivGraded,
+        id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2",
+        title: "DNS Lab",
+        // Marks exist in CSIT-1, but none in CSIT-2
+        averageMarks: 19,
+        marksCount: 25,
+      };
+
+      mockGetFacultyAssignments.mockResolvedValueOnce({
+        now: nowIso,
+        items: [multiDivGraded, multiDivUnmarkedHere],
+      });
+
+      selectQueue.push(
+        [
+          { studentId: "s1", fullName: "Aarav Patel", enrollmentNo: "23CSIT001" },
+          { studentId: "s2", fullName: "Diya Shah", enrollmentNo: "23CSIT002" },
+          { studentId: "s3", fullName: "Kabir Mehta", enrollmentNo: "23CSIT003" },
+          { studentId: "s4", fullName: "Meera Nair", enrollmentNo: "23CSIT004" },
+        ],
+        [],
+        [],
+        [
+          { assignmentId: multiDivGraded.id, studentId: "s1", status: "submitted", marks: 11 },
+          { assignmentId: multiDivGraded.id, studentId: "s2", status: "late", marks: 14 },
+          { assignmentId: multiDivGraded.id, studentId: "s3", status: "submitted", marks: null },
+          { assignmentId: multiDivGraded.id, studentId: "s4", status: "not_submitted", marks: 5 },
+          { assignmentId: multiDivUnmarkedHere.id, studentId: "s1", status: "submitted", marks: null },
+        ],
+      );
+
+      const detail = await getFacultyClassDetail(FACULTY, SUBJECT_CN, DIV_CSIT_2);
+      expect(detail).not.toBeNull();
+      if (!detail) return;
+
+      expect(mockSelect).toHaveBeenCalledTimes(4);
+      expect(selectedProjections[3]).toHaveProperty("marks");
+
+      expect(detail.assignments[0]).toMatchObject({
+        id: multiDivGraded.id,
+        marksCount: 2,
+        averageMarks: 12.5,
+      });
+
+      expect(detail.assignments[1]).toMatchObject({
+        id: multiDivUnmarkedHere.id,
+        marksCount: 0,
+        averageMarks: null,
+      });
     });
   });
 });

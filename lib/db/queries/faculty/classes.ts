@@ -357,6 +357,7 @@ export async function getFacultyClassDetail(
           assignmentId: assignmentMarks.assignmentId,
           studentId: assignmentMarks.studentId,
           status: assignmentMarks.status,
+          marks: assignmentMarks.marks,
         })
         .from(assignmentMarks)
         .innerJoin(assignments, eq(assignmentMarks.assignmentId, assignments.id))
@@ -452,12 +453,24 @@ export async function getFacultyClassDetail(
 
   const divisionMarksByAssignment = new Map<
     string,
-    { submitted: number; late: number; notSubmitted: number }
+    {
+      submitted: number;
+      late: number;
+      notSubmitted: number;
+      marksSum: number;
+      marksCount: number;
+    }
   >();
   for (const row of markRows) {
     let counts = divisionMarksByAssignment.get(row.assignmentId);
     if (!counts) {
-      counts = { submitted: 0, late: 0, notSubmitted: 0 };
+      counts = {
+        submitted: 0,
+        late: 0,
+        notSubmitted: 0,
+        marksSum: 0,
+        marksCount: 0,
+      };
       divisionMarksByAssignment.set(row.assignmentId, counts);
     }
     if (row.status === "submitted") {
@@ -466,6 +479,14 @@ export async function getFacultyClassDetail(
       counts.late += 1;
     } else {
       counts.notSubmitted += 1;
+    }
+    if (
+      (row.status === "submitted" || row.status === "late") &&
+      row.marks !== null &&
+      row.marks !== undefined
+    ) {
+      counts.marksSum += row.marks;
+      counts.marksCount += 1;
     }
   }
 
@@ -480,8 +501,12 @@ export async function getFacultyClassDetail(
         submitted: 0,
         late: 0,
         notSubmitted: 0,
+        marksSum: 0,
+        marksCount: 0,
       };
       const marked = counts.submitted + counts.late + counts.notSubmitted;
+      const averageMarks =
+        counts.marksCount > 0 ? counts.marksSum / counts.marksCount : null;
       const dueDate = new Date(item.dueAt);
 
       return {
@@ -491,6 +516,8 @@ export async function getFacultyClassDetail(
         late: counts.late,
         notSubmitted: counts.notSubmitted,
         marked,
+        averageMarks,
+        marksCount: counts.marksCount,
         state: assignmentState({
           dueAt: dueDate,
           now: nowDate,

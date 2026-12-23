@@ -15,7 +15,7 @@
 ### Queries & progress
 - `lib/db/queries/faculty/shared.ts` — added `takesSubject()`, `istToDate()`, `dateToIst()`, and `assignmentState()` shared helpers.
 - `lib/db/queries/faculty/assignments.ts` — added `getFacultyAssignments()`, `getMarkingData()`, `getAssignmentFormOptions()`, `getAssignmentForEdit()`, and marking/date validation helpers; assignments include `description`, `averageMarks`, and `marksCount`.
-- `lib/db/queries/faculty/classes.ts` — added `getFacultyClasses()` and `getFacultyClassDetail()` scoped via `takesSubject()` with aggregated progress only; class cards include `bands` and `lowestTopic`, and the class roster includes `work` (past-due assignment statuses).
+- `lib/db/queries/faculty/classes.ts` — added `getFacultyClasses()` and `getFacultyClassDetail()` scoped via `takesSubject()` with aggregated progress only; class cards include `bands` and `lowestTopic`, and the class roster includes `work` (past-due assignment statuses); `classAssignments` computes `averageMarks` and `marksCount` strictly for the requested division (submitted/late papers with marks, `null` when none).
 - `lib/db/queries/faculty/today.ts` — added `getFacultyToday()` composing the Today dashboard in parallel.
 - `lib/db/queries/faculty/announcements.ts` — added `getFacultyAnnouncements()` returning authored announcements with audience and read counts.
 - `lib/progress/class.ts` — added `computeClassProgress()` for pure class, unit, topic, and band aggregations.
@@ -50,6 +50,7 @@
 - `components/faculty/announcements/AnnouncementsScreen.tsx`, `AnnouncementPanel.tsx` & `AnnouncementScope.tsx` — filterable announcement list opening `AnnouncementPanel` for reading/deleting and the composer inside `SidePanel`, with shared `AnnouncementScope` badges.
 - `components/faculty/profile/FacultyProfileScreen.tsx` — full-width account strip, taught classes list (2 columns at `xl`), and sign-out action.
 - `components/faculty/ui/SidePanel.tsx` — floating right-hand panel (`420px` from `md` up, `12px` from edges, non-modal from `768px` and modal below, `duration-base` / `ease-out` slide, `animate-scrim-in` content swap, pinned footer).
+- `components/faculty/ui/useLeaveGuard.ts` — document capture-phase click guard preventing unsaved-change loss across floating menu and page links without stopping menu-close propagation; used by `MarkingScreen` and `AssignmentFormScreen` with next-frame confirm dialog opening and stacking above `SidePanel`.
 - `components/faculty/ui/*` — shared faculty UI primitives (`FacultyPage` full-width `<main>` frame, `PageHead`, `EmptyState`, `DataRow`, `FilterChips`, `ChoiceChips`, `SegmentedToggle`, `ClassTag`, `MarkBar`, `SaveBar`, `KeyHint`, `ConfirmDialog`, `Section`, `TextArea`).
 
 ### Service worker & offline (t23)

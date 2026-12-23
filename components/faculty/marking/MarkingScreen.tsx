@@ -10,7 +10,6 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
-  type MouseEvent,
 } from "react";
 import { cx } from "@/components/assignments/classes";
 import { CheckIcon, CloseIcon } from "@/components/assignments/icons";
@@ -24,6 +23,7 @@ import { FilterChips, type FilterChipOption } from "@/components/faculty/ui/Filt
 import { KeyHint } from "@/components/faculty/ui/KeyHint";
 import { PageHead } from "@/components/faculty/ui/PageHead";
 import { SaveBar } from "@/components/faculty/ui/SaveBar";
+import { useLeaveGuard } from "@/components/faculty/ui/useLeaveGuard";
 import { Button } from "@/components/ui/button";
 import { SearchIcon } from "@/components/ui/icons";
 import { saveMarks } from "@/lib/actions/facultyAssignments";
@@ -96,12 +96,14 @@ export function MarkingScreen({ initialData }: MarkingScreenProps) {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [savedNotice, setSavedNotice] = useState(false);
   const [pendingHref, setPendingHref] = useState<string | null>(null);
+  const [bypassed, setBypassed] = useState(false);
   const [focusIntent, setFocusIntent] = useState<FocusIntent | null>(null);
 
   const findInputRef = useRef<HTMLInputElement>(null);
   const rowHandlesRef = useRef<Map<string, RowHandle>>(new Map());
   const focusSeqRef = useRef(0);
   const savedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const leaveFrameRef = useRef<number | null>(null);
   const bypassBeforeUnloadRef = useRef(false);
 
   const visibleStudents = useMemo(() => getVisibleStudents(state), [state]);
@@ -159,6 +161,9 @@ export function MarkingScreen({ initialData }: MarkingScreenProps) {
     return () => {
       if (savedTimerRef.current !== null) {
         clearTimeout(savedTimerRef.current);
+      }
+      if (leaveFrameRef.current !== null) {
+        window.cancelAnimationFrame(leaveFrameRef.current);
       }
     };
   }, []);
@@ -605,32 +610,25 @@ export function MarkingScreen({ initialData }: MarkingScreenProps) {
     dispatch({ type: "DISCARD_ALL" });
   }
 
-  function handleHeaderLinkClick(event: MouseEvent<HTMLDivElement>) {
-    if (!hasUnsaved) return;
-    if (
-      event.defaultPrevented ||
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey
-    ) {
-      return;
+  const handleLeaveAttempt = useCallback((href: string) => {
+    if (leaveFrameRef.current !== null) {
+      window.cancelAnimationFrame(leaveFrameRef.current);
     }
-    const target = event.target instanceof Element ? event.target : null;
-    const anchor = target?.closest("a[href]");
-    if (!(anchor instanceof HTMLAnchorElement)) return;
-    const href = anchor.getAttribute("href");
-    if (!href || !href.startsWith("/")) return;
-    event.preventDefault();
-    setPendingHref(href);
-  }
+    // Defer opening one frame so FacultyShell clears `inert` as the menu closes.
+    leaveFrameRef.current = window.requestAnimationFrame(() => {
+      leaveFrameRef.current = null;
+      setPendingHref(href);
+    });
+  }, []);
+
+  useLeaveGuard(hasUnsaved && !bypassed, handleLeaveAttempt);
 
   function handleConfirmLeave() {
     const target = pendingHref;
     setPendingHref(null);
     if (!target) return;
     bypassBeforeUnloadRef.current = true;
+    setBypassed(true);
     router.push(target);
   }
 
@@ -689,7 +687,7 @@ export function MarkingScreen({ initialData }: MarkingScreenProps) {
   return (
     <>
       <FacultyPage saveBar>
-        <div onClickCapture={handleHeaderLinkClick} className="grid gap-1.5">
+        <div className="grid gap-1.5">
           <PageHead
             back={{ href: "/faculty/assignments", label: "Back to assignments" }}
             label={headLabel}
@@ -927,20 +925,6 @@ export function MarkingScreen({ initialData }: MarkingScreenProps) {
           </div>
         ) : null}
 
-        <ConfirmDialog
-          open={pendingHref !== null}
-          title="Leave without saving?"
-          body={
-            unsavedCount === 1
-              ? "You have 1 unsaved change. Leaving this page will discard it."
-              : `You have ${unsavedCount} unsaved changes. Leaving this page will discard them.`
-          }
-          confirmLabel="Discard and leave"
-          cancelLabel="Stay"
-          tone="danger"
-          onConfirm={handleConfirmLeave}
-          onCancel={() => setPendingHref(null)}
-        />
       </FacultyPage>
 
       <StudentPanel
@@ -963,6 +947,21 @@ export function MarkingScreen({ initialData }: MarkingScreenProps) {
         onMarksChange={handleMarksChange}
         onRemarkChange={handleRemarkChange}
         onRemarkBlur={handleRemarkBlur}
+      />
+
+      <ConfirmDialog
+        open={pendingHref !== null}
+        title="Leave without saving?"
+        body={
+          unsavedCount === 1
+            ? "You have 1 unsaved change. Leaving this page will discard it."
+            : `You have ${unsavedCount} unsaved changes. Leaving this page will discard them.`
+        }
+        confirmLabel="Discard and leave"
+        cancelLabel="Stay"
+        tone="danger"
+        onConfirm={handleConfirmLeave}
+        onCancel={() => setPendingHref(null)}
       />
     </>
   );

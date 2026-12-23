@@ -10,7 +10,6 @@ import {
   useRef,
   useState,
   type FormEvent,
-  type MouseEvent,
   type ReactNode,
 } from "react";
 import { cx } from "@/components/assignments/classes";
@@ -27,6 +26,7 @@ import { FacultyPage } from "@/components/faculty/ui/FacultyPage";
 import { PageHead } from "@/components/faculty/ui/PageHead";
 import { SidePanel } from "@/components/faculty/ui/SidePanel";
 import { TextArea } from "@/components/faculty/ui/TextArea";
+import { useLeaveGuard } from "@/components/faculty/ui/useLeaveGuard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SpinnerIcon } from "@/components/ui/icons";
@@ -225,6 +225,7 @@ function AssignmentFormBody(props: BodyProps) {
   const dueTimeRef = useRef<HTMLInputElement>(null);
   const otherMarksRef = useRef<HTMLInputElement>(null);
   const submittingRef = useRef(false);
+  const leaveFrameRef = useRef<number | null>(null);
   const bypassUnloadRef = useRef(false);
 
   const initialNowMs = Date.parse(options.now);
@@ -296,6 +297,7 @@ function AssignmentFormBody(props: BodyProps) {
   const [busy, setBusy] = useState(false);
 
   const [leaveTarget, setLeaveTarget] = useState<string | null>(null);
+  const [bypassed, setBypassed] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -426,6 +428,27 @@ function AssignmentFormBody(props: BodyProps) {
     setErrors((prev) => ({ ...prev, due: undefined }));
   }
 
+  useEffect(() => {
+    return () => {
+      if (leaveFrameRef.current !== null) {
+        window.cancelAnimationFrame(leaveFrameRef.current);
+      }
+    };
+  }, []);
+
+  const handleLeaveAttempt = useCallback((href: string) => {
+    if (leaveFrameRef.current !== null) {
+      window.cancelAnimationFrame(leaveFrameRef.current);
+    }
+    // Defer opening one frame so FacultyShell clears `inert` as the menu closes.
+    leaveFrameRef.current = window.requestAnimationFrame(() => {
+      leaveFrameRef.current = null;
+      setLeaveTarget(href);
+    });
+  }, []);
+
+  useLeaveGuard(isDirty && !busy && !deleting && !bypassed, handleLeaveAttempt);
+
   const requestLeave = useCallback(
     (href: string) => {
       if (busy || deleting) return;
@@ -437,20 +460,6 @@ function AssignmentFormBody(props: BodyProps) {
     },
     [busy, deleting, isDirty, router],
   );
-
-  function handleHeadClickCapture(event: MouseEvent<HTMLDivElement>) {
-    if (!isDirty || busy || deleting) return;
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
-      return;
-    }
-    const target = event.target as HTMLElement | null;
-    const anchor = target?.closest("a[href]");
-    if (!anchor) return;
-    const href = anchor.getAttribute("href");
-    if (!href) return;
-    event.preventDefault();
-    setLeaveTarget(href);
-  }
 
   function focusFirstError(nextErrors: FieldErrors) {
     if (nextErrors.divisionIds) {
@@ -579,6 +588,7 @@ function AssignmentFormBody(props: BodyProps) {
       }
 
       bypassUnloadRef.current = true;
+      setBypassed(true);
       router.push(LIST_HREF);
       router.refresh();
     } catch {
@@ -607,6 +617,7 @@ function AssignmentFormBody(props: BodyProps) {
         return;
       }
       bypassUnloadRef.current = true;
+      setBypassed(true);
       setDeleteOpen(false);
       router.push(LIST_HREF);
       router.refresh();
@@ -668,48 +679,46 @@ function AssignmentFormBody(props: BodyProps) {
   return (
     <>
       <FacultyPage>
-        <div onClickCapture={handleHeadClickCapture}>
-          <PageHead
-            label={`Semester ${selectedSubject.semester} · Assignments`}
-            title={mode === "new" ? "New" : "Edit"}
-            muted="assignment"
-            back={{ href: LIST_HREF, label: "Back to assignments" }}
-            actions={
-              <>
-                <Button
-                  variant="ghost"
-                  disabled={busy || deleting}
-                  onClick={() => requestLeave(LIST_HREF)}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  id={previewButtonId}
-                  variant="ghost"
-                  data-panel-trigger
-                  aria-expanded={previewOpen}
-                  aria-controls={previewPanelId}
-                  disabled={busy || deleting}
-                  onClick={() => setPreviewOpen((open) => !open)}
-                  className="hover:border-ink hover:bg-surface aria-expanded:border-ink aria-expanded:bg-surface"
-                >
-                  Preview
-                </Button>
-                <Button
-                  variant="lime"
-                  type="submit"
-                  form={formId}
-                  disabled={busy || deleting}
-                  aria-busy={busy}
-                  className="hidden xl:inline-flex"
-                >
-                  {busy ? <SpinnerIcon className="size-4 animate-spin" /> : null}
-                  <span>{submitLabel}</span>
-                </Button>
-              </>
-            }
-          />
-        </div>
+        <PageHead
+          label={`Semester ${selectedSubject.semester} · Assignments`}
+          title={mode === "new" ? "New" : "Edit"}
+          muted="assignment"
+          back={{ href: LIST_HREF, label: "Back to assignments" }}
+          actions={
+            <>
+              <Button
+                variant="ghost"
+                disabled={busy || deleting}
+                onClick={() => requestLeave(LIST_HREF)}
+              >
+                Cancel
+              </Button>
+              <Button
+                id={previewButtonId}
+                variant="ghost"
+                data-panel-trigger
+                aria-expanded={previewOpen}
+                aria-controls={previewPanelId}
+                disabled={busy || deleting}
+                onClick={() => setPreviewOpen((open) => !open)}
+                className="hover:border-ink hover:bg-surface aria-expanded:border-ink aria-expanded:bg-surface"
+              >
+                Preview
+              </Button>
+              <Button
+                variant="lime"
+                type="submit"
+                form={formId}
+                disabled={busy || deleting}
+                aria-busy={busy}
+                className="hidden xl:inline-flex"
+              >
+                {busy ? <SpinnerIcon className="size-4 animate-spin" /> : null}
+                <span>{submitLabel}</span>
+              </Button>
+            </>
+          }
+        />
 
         <div data-panel-trigger className="min-w-0">
           <form
@@ -1066,44 +1075,6 @@ function AssignmentFormBody(props: BodyProps) {
             ) : null}
           </form>
         </div>
-
-        {/* Leave with unsaved changes confirmation */}
-        <ConfirmDialog
-          open={leaveTarget !== null}
-          title="Discard unsaved changes?"
-          body="Your changes haven't been saved yet. If you leave now, they'll be lost."
-          confirmLabel="Discard changes"
-          cancelLabel="Keep editing"
-          tone="danger"
-          onConfirm={() => {
-            const nextHref = leaveTarget ?? LIST_HREF;
-            bypassUnloadRef.current = true;
-            setLeaveTarget(null);
-            router.push(nextHref);
-          }}
-          onCancel={() => setLeaveTarget(null)}
-        />
-
-        {/* Delete assignment confirmation (Edit mode) */}
-        {mode === "edit" && initialEdit ? (
-          <ConfirmDialog
-            open={deleteOpen}
-            title="Delete assignment"
-            body="Delete this assignment? Students will no longer see it."
-            confirmLabel="Delete assignment"
-            cancelLabel="Cancel"
-            tone="danger"
-            busy={deleting}
-            error={deleteError}
-            onConfirm={handleConfirmDelete}
-            onCancel={() => {
-              if (!deleting) {
-                setDeleteOpen(false);
-                setDeleteError(null);
-              }
-            }}
-          />
-        ) : null}
       </FacultyPage>
 
       <SidePanel
@@ -1130,6 +1101,45 @@ function AssignmentFormBody(props: BodyProps) {
       >
         {previewNode}
       </SidePanel>
+
+      {/* Leave with unsaved changes confirmation */}
+      <ConfirmDialog
+        open={leaveTarget !== null}
+        title="Discard unsaved changes?"
+        body="Your changes haven't been saved yet. If you leave now, they'll be lost."
+        confirmLabel="Discard changes"
+        cancelLabel="Keep editing"
+        tone="danger"
+        onConfirm={() => {
+          const nextHref = leaveTarget ?? LIST_HREF;
+          bypassUnloadRef.current = true;
+          setBypassed(true);
+          setLeaveTarget(null);
+          router.push(nextHref);
+        }}
+        onCancel={() => setLeaveTarget(null)}
+      />
+
+      {/* Delete assignment confirmation (Edit mode) */}
+      {mode === "edit" && initialEdit ? (
+        <ConfirmDialog
+          open={deleteOpen}
+          title="Delete assignment"
+          body="Delete this assignment? Students will no longer see it."
+          confirmLabel="Delete assignment"
+          cancelLabel="Cancel"
+          tone="danger"
+          busy={deleting}
+          error={deleteError}
+          onConfirm={handleConfirmDelete}
+          onCancel={() => {
+            if (!deleting) {
+              setDeleteOpen(false);
+              setDeleteError(null);
+            }
+          }}
+        />
+      ) : null}
     </>
   );
 }
