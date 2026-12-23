@@ -491,7 +491,7 @@ export function AnnouncementsScreen({
           }
         />
 
-        <div className="grid min-w-0 gap-5">
+        <div className="grid min-w-0 grid-cols-1 gap-5">
           {items.length > 0 ? (
             <div
               style={step(1)}
@@ -576,12 +576,12 @@ export function AnnouncementsScreen({
               }
             />
           ) : (
-            <div className="grid gap-7">
+            <div className="grid grid-cols-1 gap-7">
               {groupEntries.map(({ group, startIndex }) => (
                 <section
                   key={group.id}
                   aria-labelledby={`announcements-group-${group.id}`}
-                  className="grid"
+                  className="grid grid-cols-1"
                 >
                   <div className="flex items-baseline justify-between gap-3 border-b border-line pb-2">
                     <h2
@@ -595,7 +595,7 @@ export function AnnouncementsScreen({
                     </span>
                   </div>
 
-                  <ul className="grid">
+                  <ul className="grid grid-cols-1">
                     {group.items.map((item, idx) => (
                       <AnnouncementRow
                         key={item.id}

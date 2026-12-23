@@ -141,7 +141,7 @@ function nonNegInt(value: number): number {
 }
 
 /**
- * Aggregates sidebar totals across all taught classes, counting each division's
+ * Aggregates summary strip totals across all taught classes, counting each division's
  * student headcount only once even when a teacher teaches multiple subjects to it.
  */
 export function summarizeClasses(classes: readonly FacultyClassCard[]): ClassesSummary {
