@@ -33,22 +33,6 @@ export const FACULTY_MENU: readonly MenuPanelItem<FacultySectionId>[] = [
   },
 ];
 
-export type FacultySidebarNavItem = {
-  id: Exclude<FacultySectionId, "profile">;
-  label: string;
-  href: string;
-};
-
-/** Desktop right-sidebar navigation rows (single source of truth alongside `FACULTY_MENU`). */
-export const FACULTY_SIDEBAR_NAV: readonly FacultySidebarNavItem[] = [
-  { id: "today", label: "Today", href: "/faculty" },
-  { id: "classes", label: "Classes", href: "/faculty/classes" },
-  { id: "assignments", label: "Assignments", href: "/faculty/assignments" },
-  { id: "announcements", label: "Announcements", href: "/faculty/announcements" },
-];
-
-export const FACULTY_PROFILE_HREF = "/faculty/profile";
-
 function normalizePath(pathname: string): string {
   return pathname.replace(/\/+$/, "") || "/";
 }

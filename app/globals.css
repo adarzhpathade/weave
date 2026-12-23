@@ -120,9 +120,9 @@
   --d-gstep: 22ms; /* stagger inside a column */
   --d-glead: 80ms; /* edges start just before their column */
 
-  /* faculty (desktop-first full-width frame, right sidebar, marking grid, save bar, status picker) */
+  /* faculty (desktop-first full-width frame, right column, side panel, marking grid, save bar, status picker) */
   --w-sidebar: 376px;
-  --h-sidebar-nav: 236px;
+  --w-side-panel: 420px;
   --cols-faculty: minmax(0, 1fr) 22.5rem;
   --cols-marking: minmax(0, 1fr) auto auto minmax(0, 14rem);
   --cols-status-picker: 1fr 0.72fr 1.28fr;
@@ -720,14 +720,11 @@
 @utility right-sidebar {
   right: var(--w-sidebar);
 }
-@utility h-sidebar-nav {
-  height: var(--h-sidebar-nav);
+@utility w-side-panel {
+  width: var(--w-side-panel);
 }
-@utility top-sidebar-nav {
-  top: var(--h-sidebar-nav);
-}
-@utility pb-savebar-desktop {
-  padding-bottom: calc(var(--h-savebar) + 3rem);
+@utility top-dock {
+  top: calc(var(--s-dock) + env(safe-area-inset-top, 0px));
 }
 @utility grid-cols-faculty {
   grid-template-columns: var(--cols-faculty);

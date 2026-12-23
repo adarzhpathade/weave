@@ -261,6 +261,7 @@ export type AssignmentDivisionRowRaw = {
   unitTitle: string | null;
   divisionId: string;
   divisionName: string;
+  description?: string;
 };
 
 export type ClassAudienceCountRaw = {
@@ -274,6 +275,8 @@ export type AssignmentMarkCountsRaw = {
   submitted: number;
   late: number;
   notSubmitted: number;
+  marksCount?: number;
+  averageMarks?: number | null;
 };
 
 /**
@@ -299,13 +302,21 @@ export function buildFacultyAssignmentRows(
 
   const marksByAssignment = new Map<
     string,
-    { submitted: number; late: number; notSubmitted: number }
+    {
+      submitted: number;
+      late: number;
+      notSubmitted: number;
+      marksCount: number;
+      averageMarks: number | null;
+    }
   >();
   for (const row of markCounts) {
     marksByAssignment.set(row.assignmentId, {
       submitted: Number(row.submitted) || 0,
       late: Number(row.late) || 0,
       notSubmitted: Number(row.notSubmitted) || 0,
+      marksCount: Number(row.marksCount) || 0,
+      averageMarks: row.averageMarks ?? null,
     });
   }
 
@@ -318,6 +329,7 @@ export function buildFacultyAssignmentRows(
     createdAt: Date;
     unitOrder: number | null;
     unitTitle: string | null;
+    description: string;
     allDivisionIds: Set<string>;
     taughtDivisions: Map<string, { id: string; name: string }>;
   };
@@ -336,6 +348,7 @@ export function buildFacultyAssignmentRows(
         createdAt: row.createdAt,
         unitOrder: row.unitOrder,
         unitTitle: row.unitTitle,
+        description: row.description ?? "",
         allDivisionIds: new Set<string>(),
         taughtDivisions: new Map<string, { id: string; name: string }>(),
       };
@@ -375,6 +388,8 @@ export function buildFacultyAssignmentRows(
       submitted: 0,
       late: 0,
       notSubmitted: 0,
+      marksCount: 0,
+      averageMarks: null,
     };
     const marked = counts.submitted + counts.late + counts.notSubmitted;
     const canEdit =
@@ -410,6 +425,9 @@ export function buildFacultyAssignmentRows(
           studentCount,
         }),
         canEdit,
+        description: entry.description,
+        averageMarks: counts.averageMarks,
+        marksCount: counts.marksCount,
       },
     });
   }
@@ -446,6 +464,7 @@ export async function getFacultyAssignments(
         unitTitle: units.title,
         divisionId: divisions.id,
         divisionName: divisions.name,
+        description: assignments.description,
       })
       .from(assignments)
       .innerJoin(assignmentDivisions, eq(assignmentDivisions.assignmentId, assignments.id))
@@ -482,6 +501,8 @@ export async function getFacultyAssignments(
         submitted: sql<number>`count(*) filter (where ${assignmentMarks.status} = 'submitted')::int`,
         late: sql<number>`count(*) filter (where ${assignmentMarks.status} = 'late')::int`,
         notSubmitted: sql<number>`count(*) filter (where ${assignmentMarks.status} = 'not_submitted')::int`,
+        marksCount: sql<number>`count(${assignmentMarks.marks}) filter (where ${assignmentMarks.status} in ('submitted', 'late'))::int`,
+        averageMarks: sql<number | null>`avg(${assignmentMarks.marks}) filter (where ${assignmentMarks.status} in ('submitted', 'late'))::float8`,
       })
       .from(assignments)
       .innerJoin(assignmentDivisions, eq(assignmentDivisions.assignmentId, assignments.id))
@@ -608,8 +629,12 @@ export async function getMarkingData(
   let submitted = 0;
   let late = 0;
   let notSubmitted = 0;
+  const givenMarks: number[] = [];
 
   const markingStudents: MarkingStudent[] = rosterRows.map((row) => {
+    if ((row.status === "submitted" || row.status === "late") && row.marks !== null) {
+      givenMarks.push(row.marks);
+    }
     if (row.status === "submitted") {
       submitted += 1;
     } else if (row.status === "late") {
@@ -656,6 +681,11 @@ export async function getMarkingData(
       marked,
       state: assignmentState({ dueAt: first.dueAt, now, marked, studentCount }),
       canEdit,
+      averageMarks:
+        givenMarks.length > 0
+          ? givenMarks.reduce((sum, mark) => sum + mark, 0) / givenMarks.length
+          : null,
+      marksCount: givenMarks.length,
     },
     students: markingStudents,
   };

@@ -42,6 +42,9 @@ export type FacultyAssignmentRow = {
   marked: number; // submitted + late + notSubmitted
   state: AssignmentState; // done: all marked (and studentCount > 0) · open: due later · to_mark: past due, some unmarked
   canEdit: boolean; // teacher teaches the subject in EVERY division of the assignment
+  description: string; // full instructions, "" when none
+  averageMarks: number | null; // over this teacher's submitted/late papers that have marks
+  marksCount: number; // how many marks that average covers
 };
 
 export type FacultyAnnouncement = {
@@ -106,7 +109,7 @@ export type MarkingStudent = {
 };
 export type MarkingData = {
   now: string;
-  assignment: FacultyAssignmentRow & { description: string };
+  assignment: FacultyAssignmentRow;
   students: MarkingStudent[];
 };
 

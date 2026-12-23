@@ -232,6 +232,9 @@ describe("faculty classes queries", () => {
 
       // Multi-division assignment whose combined totals (60 students, 50 marked) must NOT leak into CSIT-2 (2 students)
       const sharedPastAssignment: FacultyAssignmentRow = {
+      description: "",
+      averageMarks: null,
+      marksCount: 0,
         id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
         title: "TCP Congestion Control",
         subjectId: SUBJECT_CN,
@@ -256,6 +259,9 @@ describe("faculty classes queries", () => {
       };
 
       const futureAssignment: FacultyAssignmentRow = {
+      description: "",
+      averageMarks: null,
+      marksCount: 0,
         id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2",
         title: "Routing Protocols Lab",
         subjectId: SUBJECT_CN,

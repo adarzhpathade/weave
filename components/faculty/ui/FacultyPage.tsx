@@ -3,7 +3,7 @@ import { cx } from "@/components/assignments/classes";
 
 export type FacultyPageProps = {
   children: ReactNode;
-  /** Page info rendered in the right sidebar at `xl` (and stacked below `<main>` on smaller screens unless `sideBelow="hidden"`). */
+  /** Page info rendered in the right column at `xl` (and stacked below `<main>` on smaller screens unless `sideBelow="hidden"`). */
   side?: ReactNode;
   /** Accessible label for the `<aside>` landmark. */
   sideLabel?: string;
@@ -21,10 +21,11 @@ export type FacultyPageProps = {
 };
 
 /**
- * Full-width frame for `/faculty` screens:
- * - Below `xl`: single column clearing the floating nav pill (with optional `side` stacked after `<main>`).
- * - At `xl` (>= 1280px): full-width `<main>` (32px left gutter, cleared of the 376px fixed right sidebar)
- *   plus a sibling fixed `<aside>` below `FacultySidebarNav` with its own scroll and optional pinned `sideFooter`.
+ * Full-width frame for `/faculty` screens, always clearing the floating nav pill:
+ * - Without `side`: `<main>` uses the full width (32px gutters from `md`).
+ * - With `side`: stacked after `<main>` below `xl`; at `xl` (>= 1280px) a full-height fixed right
+ *   `<aside>` with its own scroll and optional pinned `sideFooter`. `<main>` carries `data-side`
+ *   so `SaveBar` can centre itself on the remaining content area.
  */
 export function FacultyPage({
   children,
@@ -41,13 +42,14 @@ export function FacultyPage({
   // Only `side` content is stacked below `<main>`; a footer-only aside never shows below `xl`.
   const showSideBelow = Boolean(side) && sideBelow === "stack";
 
+  // With a stacked `side`, `<main>` only needs pill clearance at `xl`, where the aside leaves the flow.
   const mainBottomClass = showSideBelow
     ? saveBar
-      ? "pb-8 xl:pb-savebar-desktop"
-      : "pb-8 xl:pb-12"
+      ? "pb-8 xl:pb-savebar"
+      : "pb-8 xl:pb-screen"
     : saveBar
-      ? "pb-savebar xl:pb-savebar-desktop"
-      : "pb-screen xl:pb-12";
+      ? "pb-savebar"
+      : "pb-screen";
 
   const asideBottomClass = saveBar ? "pb-savebar xl:pb-0" : "pb-screen xl:pb-0";
 
@@ -56,8 +58,10 @@ export function FacultyPage({
       <main
         aria-busy={busy || undefined}
         aria-label={label}
+        data-side={hasSide ? "" : undefined}
         className={cx(
-          "flex w-full min-w-0 flex-1 flex-col px-4.5 pt-screen md:px-8 xl:pr-sidebar xl:pl-8",
+          "group/page flex w-full min-w-0 flex-1 flex-col px-4.5 pt-screen md:px-8",
+          hasSide && "xl:pr-sidebar",
           mainBottomClass,
         )}
       >
@@ -70,7 +74,7 @@ export function FacultyPage({
         <aside
           aria-label={sideLabel}
           className={cx(
-            "px-4.5 md:px-8 xl:fixed xl:top-sidebar-nav xl:right-0 xl:bottom-0 xl:z-20 xl:flex xl:w-sidebar xl:flex-col xl:border-l xl:border-line xl:bg-app xl:p-0",
+            "px-4.5 md:px-8 xl:fixed xl:top-0 xl:right-0 xl:bottom-0 xl:z-20 xl:flex xl:w-sidebar xl:flex-col xl:border-l xl:border-line xl:bg-app xl:p-0",
             showSideBelow ? "block" : "hidden",
             asideBottomClass,
           )}
@@ -89,12 +93,7 @@ export function FacultyPage({
             </div>
           ) : null}
         </aside>
-      ) : (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none hidden xl:fixed xl:top-sidebar-nav xl:right-0 xl:bottom-0 xl:z-10 xl:block xl:w-sidebar xl:border-l xl:border-line xl:bg-app"
-        />
-      )}
+      ) : null}
     </>
   );
 }

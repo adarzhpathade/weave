@@ -1,44 +1,10 @@
 import { FacultyPage } from "@/components/faculty/ui/FacultyPage";
 import { SkelBlock, SkelLine } from "@/components/faculty/ui/Skeleton";
 
-/** Loading skeleton for `/faculty/assignments`, matching PageHead, filter bar, grouped table and sidebar summary. */
+/** Loading skeleton for `/faculty/assignments`, matching PageHead, filter bar and grouped table. */
 export function AssignmentsListSkeleton() {
-  const sideSkeleton = (
-    <div className="grid gap-6">
-      <div className="grid gap-4">
-        <div className="grid gap-1.5">
-          <div className="flex items-baseline gap-3">
-            <SkelLine className="h-12 w-16" />
-            <SkelLine className="h-4 w-24" />
-          </div>
-          <SkelLine className="h-3 w-36" />
-        </div>
-
-        <div className="grid gap-1.5">
-          <SkelBlock className="h-2 w-full rounded-pill" />
-          <SkelLine className="h-3 w-52 max-w-full" />
-        </div>
-      </div>
-
-      <div className="grid gap-3 border-t border-line pt-6">
-        <SkelLine className="h-4 w-20" />
-        <div className="grid border-t border-line">
-          {[0, 1, 2].map((item) => (
-            <div key={item} className="grid gap-2 border-b border-line px-2 py-2.5">
-              <SkelLine className="h-3.5 w-48 max-w-full" />
-              <div className="flex items-center gap-2">
-                <SkelBlock className="h-6.5 w-24 rounded-pill" />
-                <SkelLine className="h-3 w-24" />
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-
   return (
-    <FacultyPage busy label="Loading assignments" side={sideSkeleton} sideLabel="Assignments summary">
+    <FacultyPage busy label="Loading assignments">
       <div className="grid gap-3">
         <div className="flex items-center justify-between gap-3">
           <SkelLine className="h-3 w-24" />

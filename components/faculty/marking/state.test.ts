@@ -36,6 +36,8 @@ function makeData(students: MarkingStudent[], maxMarks: number | null = 20): Mar
       id: "asgn-1",
       title: "CPU Scheduling Lab",
       description: "Implement FCFS and SJF in C.",
+      averageMarks: null,
+      marksCount: 0,
       subjectId: "sub-os",
       subjectCode: "CSIT-502",
       subjectName: "Operating Systems",

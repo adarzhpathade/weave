@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { cx } from "@/components/assignments/classes";
 import { step } from "@/components/faculty/format";
@@ -16,7 +16,7 @@ import { PageHead } from "@/components/faculty/ui/PageHead";
 import { subjectBg } from "@/components/subjects/format";
 import { Button } from "@/components/ui/button";
 import { ArrowIcon, PlusIcon, SearchIcon } from "@/components/ui/icons";
-import { AssignmentsListSide } from "./AssignmentsListSide";
+import { AssignmentPanel } from "./AssignmentPanel";
 import { ClassTags } from "./ClassTags";
 import { formatTableDue } from "./dates";
 
@@ -52,6 +52,13 @@ const COL_TITLE = "min-w-0 lg:flex-1";
 const COL_DUE = "min-w-0 lg:w-40 lg:flex-none 2xl:w-44";
 const COL_MARKED = "min-w-0 lg:w-40 lg:flex-none 2xl:w-48";
 const COL_ACTION = "lg:w-32 lg:flex-none";
+
+const LIST_PATH = "/faculty/assignments";
+const PANEL_ID = "assignment-panel";
+
+function rowButtonId(assignmentId: string): string {
+  return `assignment-row-${assignmentId}`;
+}
 
 const INK_LINK_BUTTON =
   "inline-flex h-button items-center justify-center gap-2 rounded-pill stroke-field border-transparent bg-ink px-5.5 text-button font-bold text-app whitespace-nowrap select-none transition duration-fast ease-out active:scale-95";
@@ -220,6 +227,55 @@ export function AssignmentsListScreen({
   }, [scopedItems, stateFilter]);
 
   const groups = useMemo(() => groupAssignments(visibleItems), [visibleItems]);
+  /** Rows in on-screen order (grouped and sorted). */
+  const orderedRows = useMemo(() => groups.flatMap((group) => group.rows), [groups]);
+
+  // The open row is local state mirrored to `?open=<id>`, so reload and Back bring the panel back.
+  const searchParams = useSearchParams();
+  const [openId, setOpenId] = useState<string | null>(() => searchParams.get("open"));
+  const openRow = orderedRows.find((row) => row.id === openId) ?? null;
+  // An unknown id, or a row that was filtered away, closes the panel for good.
+  if (openId !== null && openRow === null) setOpenId(null);
+
+  // Keeps the last row's details on screen while the panel slides out.
+  const [shownRow, setShownRow] = useState<FacultyAssignmentRow | null>(openRow);
+  if (openRow !== null && openRow !== shownRow) setShownRow(openRow);
+
+  // Also re-runs after a filter change, whose `router.replace` rebuilds the query without `open`.
+  // Filters come from state: the address bar can still hold the old ones while that replace is pending.
+  useEffect(() => {
+    const current = new URL(window.location.href);
+    if (current.pathname !== LIST_PATH || current.searchParams.get("open") === openId) return;
+    const url = new URL(buildFilterUrl(LIST_PATH, stateFilter, subjectFilter, query), current);
+    if (openId !== null) url.searchParams.set("open", openId);
+    window.history.replaceState(null, "", url);
+  }, [openId, searchParams, stateFilter, subjectFilter, query]);
+
+  const closePanel = useCallback(() => setOpenId(null), []);
+
+  // Up / Down step through the visible rows while the panel is open.
+  useEffect(() => {
+    if (openId === null) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const target = event.target;
+      if (!(target instanceof HTMLElement) || target.closest("[inert]")) return;
+      const onRow = target.hasAttribute("data-assignment-row");
+      if (!onRow && target.id !== PANEL_ID && !target.hasAttribute("data-panel-nav")) return;
+
+      const index = orderedRows.findIndex((row) => row.id === openId);
+      const next = orderedRows[index + (event.key === "ArrowDown" ? 1 : -1)];
+      event.preventDefault();
+      if (index < 0 || !next) return;
+      setOpenId(next.id);
+      const button = document.getElementById(rowButtonId(next.id));
+      if (onRow) button?.focus({ preventScroll: true });
+      button?.scrollIntoView({ block: "nearest" });
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [openId, orderedRows]);
 
   function handleStateChange(next: AssignmentStateFilter) {
     if (queryTimerRef.current !== null) {
@@ -267,10 +323,8 @@ export function AssignmentsListScreen({
     : "/faculty/assignments/new";
 
   return (
-    <FacultyPage
-      side={items.length > 0 ? <AssignmentsListSide items={items} now={now} /> : undefined}
-      sideLabel={items.length > 0 ? "Assignments summary" : undefined}
-    >
+    <>
+    <FacultyPage>
       <PageHead
         label={`Semester ${semester}`}
         title="Assignments"
@@ -405,6 +459,8 @@ export function AssignmentsListScreen({
                           row={row}
                           now={now}
                           index={Math.min(groupOffset + rowPosition, 10)}
+                          open={row.id === openId}
+                          onToggle={() => setOpenId((current) => (current === row.id ? null : row.id))}
                         />
                       ))}
                     </div>
@@ -416,6 +472,16 @@ export function AssignmentsListScreen({
         </>
       )}
     </FacultyPage>
+
+      <AssignmentPanel
+        id={PANEL_ID}
+        open={openRow !== null}
+        row={shownRow}
+        now={now}
+        returnFocusId={shownRow ? rowButtonId(shownRow.id) : undefined}
+        onClose={closePanel}
+      />
+    </>
   );
 }
 
@@ -423,10 +489,14 @@ function AssignmentTableRow({
   row,
   now,
   index,
+  open,
+  onToggle,
 }: {
   row: FacultyAssignmentRow;
   now: string;
   index: number;
+  open: boolean;
+  onToggle: () => void;
 }) {
   const due = formatTableDue(row.dueAt, now);
   const markingHref = `/faculty/assignments/${row.id}`;
@@ -436,7 +506,10 @@ function AssignmentTableRow({
     <DataRow
       columns={TABLE_COLUMNS}
       style={step(index)}
-      className="group relative animate-lift delay-list focus-within:bg-surface"
+      className={cx(
+        "group relative scroll-my-28 animate-lift delay-list focus-within:bg-surface",
+        open && "bg-surface",
+      )}
     >
       <div className={COL_CLASS}>
         <ClassTags
@@ -447,12 +520,18 @@ function AssignmentTableRow({
       </div>
 
       <div className={cx("grid gap-0.5", COL_TITLE)}>
-        <Link
-          href={markingHref}
-          className="line-clamp-2 max-w-prose rounded-xs text-row font-bold break-words text-ink after:absolute after:inset-0 after:rounded-sm"
+        <button
+          type="button"
+          id={rowButtonId(row.id)}
+          data-panel-trigger
+          data-assignment-row
+          aria-expanded={open}
+          aria-controls={PANEL_ID}
+          onClick={onToggle}
+          className="max-w-prose scroll-my-28 justify-self-start rounded-xs text-left text-row font-bold text-ink after:absolute after:inset-0 after:z-1 after:rounded-sm"
         >
-          {row.title}
-        </Link>
+          <span className="line-clamp-2 break-words">{row.title}</span>
+        </button>
         <span className="truncate text-hint text-muted">
           {row.unitLabel ?? "Whole subject"}
         </span>
@@ -484,6 +563,7 @@ function AssignmentTableRow({
         {row.canEdit ? (
           <Link
             href={editHref}
+            data-panel-trigger
             aria-label={`Edit ${row.title}`}
             className="relative z-10 inline-flex h-8 items-center rounded-pill px-2.5 text-hint font-bold text-muted transition duration-fast hover:bg-app hover:text-ink focus-visible:text-ink pointer-fine:opacity-0 pointer-fine:group-focus-within:opacity-100 pointer-fine:group-hover:opacity-100 pointer-fine:focus-visible:opacity-100"
           >
@@ -492,12 +572,14 @@ function AssignmentTableRow({
         ) : null}
 
         {row.state === "to_mark" ? (
-          <span
-            aria-hidden="true"
-            className="inline-flex h-8 flex-none items-center rounded-pill bg-lime px-3.5 text-hint font-extrabold text-on-lime transition-transform duration-fast ease-out group-hover:translate-x-0.5"
+          <Link
+            href={markingHref}
+            data-panel-trigger
+            aria-label={`Mark ${row.title}`}
+            className="relative z-10 inline-flex h-8 flex-none items-center rounded-pill bg-lime px-3.5 text-hint font-extrabold text-on-lime transition-transform duration-fast ease-out group-hover:translate-x-0.5 active:scale-95"
           >
             Mark
-          </span>
+          </Link>
         ) : (
           <ArrowIcon className="size-4 flex-none text-muted opacity-40 transition duration-fast ease-out group-focus-within:translate-x-1 group-focus-within:text-ink group-focus-within:opacity-100 group-hover:translate-x-1 group-hover:text-ink group-hover:opacity-100" />
         )}
