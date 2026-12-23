@@ -15,6 +15,7 @@ import type { FacultyClassRef } from "@/components/faculty/types";
 import { MenuPanel } from "@/components/nav/MenuPanel";
 import { NavPill } from "@/components/nav/NavPill";
 import { useFocusTrap } from "@/components/nav/useFocusTrap";
+import { FacultySidebarNav } from "./FacultySidebarNav";
 import { FACULTY_MENU, facultyClassesMeta, facultyPillLabel, facultySectionFromPath } from "./sections";
 
 export type FacultyShellContextValue = {
@@ -39,11 +40,12 @@ export type FacultyShellProps = {
 };
 
 const MENU_ID = "faculty-menu";
+const XL_MEDIA_QUERY = "(min-width: 1280px)";
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
- * Root client frame for all `/faculty` screens: floating bottom pill (current place, theme toggle,
- * lime Menu button), expandable menu panel, focus trap and automatic close on route change.
+ * Root client frame for all `/faculty` screens: desktop fixed right sidebar nav (`>= 1280px`),
+ * plus floating bottom pill + expandable menu panel below `xl`.
  */
 export function FacultyShell({ faculty, signOutAction, children }: FacultyShellProps) {
   const pathname = usePathname();
@@ -83,6 +85,21 @@ export function FacultyShell({ faculty, signOutAction, children }: FacultyShellP
     };
   }, [menuOpen]);
 
+  // Close the mobile menu immediately if the viewport grows to xl so inert/scroll-lock never linger.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const media = window.matchMedia(XL_MEDIA_QUERY);
+    if (media.matches) {
+      setMenuOpen(false);
+      return;
+    }
+    const onChange = (event: MediaQueryListEvent) => {
+      if (event.matches) setMenuOpen(false);
+    };
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, [menuOpen]);
+
   useFocusTrap(layerRef, menuOpen, close);
 
   const context = useMemo<FacultyShellContextValue>(
@@ -107,7 +124,9 @@ export function FacultyShell({ faculty, signOutAction, children }: FacultyShellP
         {children}
       </div>
 
-      <div ref={layerRef}>
+      <FacultySidebarNav facultyName={faculty.name} classCount={faculty.teaching.length} />
+
+      <div ref={layerRef} className="xl:hidden">
         <div
           aria-hidden="true"
           onClick={menuOpen ? close : undefined}
