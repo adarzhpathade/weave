@@ -16,11 +16,27 @@ export function MarkingSkeleton() {
         <SkelLine className="h-8 w-96 max-w-full" />
       </div>
 
-      <div className="grid gap-8 xl:grid-cols-faculty xl:items-start xl:gap-10 @7xl:gap-14">
-        <div className="order-2 grid min-w-0 gap-4 xl:order-1">
-          <SkelBlock className="h-14 w-full rounded-pill" />
+      <div className="grid gap-4 xl:grid-cols-faculty xl:items-start xl:gap-10 @7xl:gap-14">
+        <div className="flex flex-col gap-2.5 border-y border-line py-2.5 md:flex-row md:items-center md:gap-5 xl:hidden">
+          <div className="flex items-center justify-between gap-3 md:contents">
+            <div className="flex flex-none items-baseline gap-2 md:order-1">
+              <SkelLine className="h-8 w-10" />
+              <SkelLine className="h-3.5 w-20" />
+            </div>
+            <SkelBlock className="h-10 w-44 rounded-pill md:order-3 md:w-56 md:flex-none" />
+          </div>
+          <div className="grid gap-1.5 md:order-2 md:min-w-0 md:flex-1">
+            <SkelBlock className="h-2 w-full rounded-pill" />
+            <SkelLine className="h-3 w-52 max-w-full" />
+          </div>
+        </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="grid min-w-0 gap-4">
+          <div className="pt-1 pb-2">
+            <SkelBlock className="h-14 w-full rounded-pill" />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
             {[0, 1, 2, 3, 4].map((chip) => (
               <SkelBlock key={chip} className="h-8.5 w-24 rounded-pill" />
             ))}
@@ -46,7 +62,16 @@ export function MarkingSkeleton() {
           </div>
         </div>
 
-        <div className="order-1 grid gap-6 xl:order-2 xl:border-l xl:border-line xl:pl-10">
+        <div className="hidden gap-3 border-t border-line pt-4 lg:grid xl:hidden">
+          <SkelLine className="h-4 w-16" />
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {[0, 1, 2, 3, 4, 5].map((item) => (
+              <SkelLine key={item} className="h-5 w-28" />
+            ))}
+          </div>
+        </div>
+
+        <div className="hidden gap-6 xl:grid xl:border-l xl:border-line xl:pl-10">
           <div className="grid gap-4">
             <div className="flex items-baseline gap-3">
               <SkelLine className="h-14 w-20" />
@@ -59,7 +84,7 @@ export function MarkingSkeleton() {
             <SkelBlock className="h-button w-full rounded-pill" />
           </div>
 
-          <div className="hidden gap-3 border-t border-line pt-4 lg:grid">
+          <div className="grid gap-3 border-t border-line pt-4">
             <SkelLine className="h-4 w-16" />
             <div className="grid grid-cols-2 gap-3">
               {[0, 1, 2, 3, 4, 5].map((item) => (
