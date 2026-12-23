@@ -20,6 +20,7 @@ Installs like an app on Android and iOS, opens instantly, stays readable offline
   | Page navigations | Network-first (3 s timeout) → cached page → `/offline` |
   | Read APIs / RSC payloads for dashboard, notes, assignments | Stale-while-revalidate |
   | AI, auth, mutations | Network-only |
+- Teacher pages (`/faculty` and `/faculty/...`) are never cached, so they don't work offline (only `/offline` is shown).
 - Update flow: new SW waits; a toast "New version available — Refresh" calls `skipWaiting`.
 
 ## 3. Offline

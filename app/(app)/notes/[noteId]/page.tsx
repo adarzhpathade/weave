@@ -14,7 +14,7 @@ type NoteDetailPageProps = {
 async function NoteDetailContent({ params }: NoteDetailPageProps) {
   const [student, { noteId }] = await Promise.all([getSessionStudent(), params]);
   if (!student) {
-    redirect("/login");
+    redirect("/login?expired=1");
   }
 
   if (!isValidUuid(noteId)) {

@@ -67,3 +67,28 @@ export const studentElectives = pgTable(
     index("student_electives_subject_id_idx").on(table.subjectId),
   ],
 );
+
+export const facultyTeaching = pgTable(
+  "faculty_teaching",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    subjectId: uuid("subject_id")
+      .notNull()
+      .references(() => subjects.id, { onDelete: "restrict" }),
+    divisionId: uuid("division_id")
+      .notNull()
+      .references(() => divisions.id, { onDelete: "restrict" }),
+    ...timestamps,
+  },
+  (table) => [
+    uniqueIndex("faculty_teaching_user_subject_division_uidx").on(
+      table.userId,
+      table.subjectId,
+      table.divisionId,
+    ),
+    index("faculty_teaching_division_subject_idx").on(table.divisionId, table.subjectId),
+  ],
+);

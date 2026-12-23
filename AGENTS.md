@@ -57,6 +57,7 @@ Adding a major library needs the user's OK. Small utilities are fine if they cle
 app/                     routes (Server Components by default)
   (public)/              landing, login
   (app)/                 student PWA screens (floating menu pill + full-screen menu, notifications bell panel)
+  (faculty)/             teacher app: today, classes, assignments, marking, announcements (floating menu pill + expanding menu, slide-out row panels)
   api/                   streaming AI, uploads, push, cron
 components/
   ui/                    restyled primitives (Button, Card, Sheet, ...)
@@ -122,7 +123,7 @@ Status bands: Not started 0% · Low 1–39% · In progress 40–75% · Mastered 
   2. Build at the reference's exact viewport width first, then adapt to the other breakpoints.
   3. The orchestrator compares a Playwright screenshot with the reference side by side before accepting.
 - **Breakpoints:** mobile 360–430 px (primary, PWA), tablet 768 px, desktop 1280/1440 px.
-- **Navigation:** floating menu pill that opens a full-screen menu, plus a bell that opens the notifications panel. No tab bar; no sidebar.
+- **Navigation:** both student and teacher apps use the floating menu pill that opens the expanding menu at every width (no tab bar, no sidebar). Student app adds a bell that opens the notifications panel. Teacher app pages use the full width without a fixed column; clicking a row slides out a floating panel from the right (`components/faculty/ui/SidePanel.tsx`, 420 px, 12 px from the edges, non-modal from 768 px, modal below) with that row's info and actions (user decision 2026-12-23).
 - Every data view has **loading (skeleton), empty and error states**.
 - Fonts via `next/font/local` (files in `public/fonts/`); images via `next/image`.
 
@@ -227,7 +228,7 @@ Write `docs/changes/YYYY-MM-DD-<slug>.md` before ending (suffix `-2` if it exist
 ## 14. Don't
 
 - ❌ Online assignment submission or student uploads.
-- ❌ Radial graph view; semester switcher inside the graph; a sidebar.
+- ❌ Radial graph view; semester switcher inside the graph; a sidebar in either app (both student and teacher apps use the floating pill + expanding menu at every width).
 - ❌ Building "later" or "cut" features from `docs/PROJECT_OVERVIEW.md` before the core is finished (streaks, heatmaps, timetable, attendance, ...).
 - ❌ Collecting personal data beyond `docs/database_schema.md` (address, parents, DOB, Aadhaar, caste).
 - ❌ Showing a student's notes to anyone else.

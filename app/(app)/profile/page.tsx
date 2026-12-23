@@ -11,12 +11,12 @@ export const metadata = { title: "Profile" };
 async function ProfileContent() {
   const student = await getSessionStudent();
   if (!student) {
-    redirect("/login");
+    redirect("/login?expired=1");
   }
 
   const profile = await getProfile(student.studentId);
   if (!profile) {
-    redirect("/login");
+    redirect("/login?expired=1");
   }
 
   return <ProfileScreen data={profile} actions={{ updateNotify, signOut }} />;

@@ -15,7 +15,7 @@ type GraphSearchParams = Promise<{
 async function GraphContent({ searchParams }: { searchParams: GraphSearchParams }) {
   const student = await getSessionStudent();
   if (!student) {
-    redirect("/login");
+    redirect("/login?expired=1");
   }
 
   const params = await searchParams;

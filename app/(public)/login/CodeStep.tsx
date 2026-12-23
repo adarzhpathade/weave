@@ -13,7 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { ArrowIcon, SpinnerIcon } from "@/components/ui/icons";
 import { Input } from "@/components/ui/input";
-import { requestSignInCode, verifySignInCode } from "@/lib/actions/auth";
+import { requestSignInCode, verifySignInCode, type SignInRole } from "@/lib/actions/auth";
 
 const CODE_LENGTH = 6;
 const RESEND_COOLDOWN_SECONDS = 30;
@@ -22,7 +22,7 @@ const NETWORK_ERROR = "Couldn't reach Weave. Check your connection and try again
 
 type CodeStepProps = {
   email: string;
-  onSignedIn: () => void;
+  onSignedIn: (role: SignInRole) => void;
   onChangeEmail: () => void;
 };
 
@@ -64,7 +64,7 @@ export function CodeStep({ email, onSignedIn, onChangeEmail }: CodeStepProps) {
       try {
         const result = await verifySignInCode(email, value);
         if (result.ok) {
-          onSignedIn();
+          onSignedIn(result.data.role);
           return;
         }
         setError(result.error.message);

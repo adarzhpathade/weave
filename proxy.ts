@@ -4,6 +4,11 @@ import {
   SESSION_COOKIE_NAME,
   verifySessionToken,
 } from "@/lib/auth/cookie";
+import {
+  FACULTY_COOKIE_NAME,
+  hasValidFacultySessionFormat,
+  verifyFacultyToken,
+} from "@/lib/auth/facultyCookie";
 
 const PUBLIC_EXACT_PATHS = new Set([
   "/offline",
@@ -30,7 +35,7 @@ function isPublicAssetOrRoute(pathname: string): boolean {
   return STATIC_FILE_PATTERN.test(pathname);
 }
 
-function hasValidSessionCookie(request: NextRequest): boolean {
+function hasValidStudentCookie(request: NextRequest): boolean {
   const raw = request.cookies.get(SESSION_COOKIE_NAME)?.value;
   if (!raw) {
     return false;
@@ -42,8 +47,33 @@ function hasValidSessionCookie(request: NextRequest): boolean {
   return hasValidSessionFormat(raw);
 }
 
+function hasValidFacultyCookie(request: NextRequest): boolean {
+  const raw = request.cookies.get(FACULTY_COOKIE_NAME)?.value;
+  if (!raw) {
+    return false;
+  }
+  const secret = process.env.SESSION_SECRET?.trim();
+  if (secret) {
+    return verifyFacultyToken(raw, secret) !== null;
+  }
+  return hasValidFacultySessionFormat(raw);
+}
+
+function clearAuthCookies(response: NextResponse): NextResponse {
+  const clearOptions = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax" as const,
+    path: "/",
+    maxAge: 0,
+  };
+  response.cookies.set(SESSION_COOKIE_NAME, "", clearOptions);
+  response.cookies.set(FACULTY_COOKIE_NAME, "", clearOptions);
+  return response;
+}
+
 export function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const { pathname, searchParams } = request.nextUrl;
 
   // Browser/tool probes (e.g. Chrome devtools' /.well-known/appspecific/*.json) have no page here.
   // Answer 404 directly so they never fall into the app's catch-all route.
@@ -55,20 +85,51 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const isAuthenticated = hasValidSessionCookie(request);
+  const isFaculty = hasValidFacultyCookie(request);
+  const isStudent = hasValidStudentCookie(request);
+
+  if (pathname.startsWith("/api/files/")) {
+    if (isStudent || isFaculty) {
+      return NextResponse.next();
+    }
+    return new NextResponse(null, {
+      status: 401,
+      headers: { "Cache-Control": "private, no-store" },
+    });
+  }
 
   if (pathname === "/login" || pathname.startsWith("/login/")) {
-    if (isAuthenticated) {
+    // Layouts redirect to /login?expired=1 when a signed cookie no longer resolves in the DB.
+    // Show the login page and clear both cookies instead of bouncing back in a loop.
+    if (searchParams.get("expired") === "1") {
+      return clearAuthCookies(NextResponse.next());
+    }
+    if (isFaculty) {
+      return NextResponse.redirect(new URL("/faculty", request.url));
+    }
+    if (isStudent) {
       return NextResponse.redirect(new URL("/home", request.url));
     }
     return NextResponse.next();
   }
 
-  if (!isAuthenticated) {
+  if (pathname === "/faculty" || pathname.startsWith("/faculty/")) {
+    if (isFaculty) {
+      return NextResponse.next();
+    }
+    if (isStudent) {
+      return NextResponse.redirect(new URL("/home", request.url));
+    }
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
-  return NextResponse.next();
+  if (isStudent) {
+    return NextResponse.next();
+  }
+  if (isFaculty) {
+    return NextResponse.redirect(new URL("/faculty", request.url));
+  }
+  return NextResponse.redirect(new URL("/login", request.url));
 }
 
 export const config = {

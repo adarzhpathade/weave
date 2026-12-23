@@ -12,6 +12,7 @@ import {
   verifySessionToken,
   type SessionPayload,
 } from "./cookie";
+import { FACULTY_COOKIE_NAME } from "./facultyCookie";
 
 export type { SessionPayload };
 
@@ -45,12 +46,14 @@ function sessionCookieOptions(maxAge: number) {
 }
 
 /**
- * Sets the signed httpOnly `weave_session` cookie for 30 days.
+ * Sets the signed httpOnly `weave_session` cookie for 30 days and clears any
+ * faculty session cookie so only one role cookie is active at a time.
  */
 export async function createSession(studentId: string, userId: string): Promise<void> {
   const token = signSessionToken(studentId, userId, getSessionSecret());
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE_NAME, token, sessionCookieOptions(SESSION_MAX_AGE_SECONDS));
+  cookieStore.set(FACULTY_COOKIE_NAME, "", sessionCookieOptions(0));
 }
 
 /**

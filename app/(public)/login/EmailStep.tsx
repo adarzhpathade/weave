@@ -4,17 +4,17 @@ import { useId, useState, useTransition, type CSSProperties, type FormEvent } fr
 import { Button } from "@/components/ui/button";
 import { ArrowIcon, SpinnerIcon } from "@/components/ui/icons";
 import { Input } from "@/components/ui/input";
-import { requestSignInCode } from "@/lib/actions/auth";
+import { requestSignInCode, type SignInRole } from "@/lib/actions/auth";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const EMAIL_ERROR = "Enter your college email";
 const NETWORK_ERROR = "Couldn't reach Weave. Check your connection and try again.";
 
 type EmailStepProps = {
-  /** Email to prefill (kept when the student comes back from the code step). */
+  /** Email to prefill (kept when the user comes back from the code step). */
   initialEmail: string;
   onCodeSent: (email: string) => void;
-  onDemoSignedIn: () => void;
+  onDemoSignedIn: (role: SignInRole) => void;
 };
 
 function step(n: number): CSSProperties {
@@ -43,7 +43,7 @@ export function EmailStep({ initialEmail, onCodeSent, onDemoSignedIn }: EmailSte
           setError(result.error.message);
           return;
         }
-        if (result.data.demo) onDemoSignedIn();
+        if (result.data.demo) onDemoSignedIn(result.data.role);
         else onCodeSent(email);
       } catch (cause) {
         console.error("Sign-in request failed", cause);
@@ -104,7 +104,7 @@ export function EmailStep({ initialEmail, onCodeSent, onDemoSignedIn }: EmailSte
         )}
       </Button>
       <p style={step(5)} className="stagger animate-fade-up text-center text-hint opacity-50">
-        Only students on the department list can sign in.
+        Only students and teachers on the department list can sign in.
       </p>
     </form>
   );

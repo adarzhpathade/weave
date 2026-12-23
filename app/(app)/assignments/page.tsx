@@ -28,7 +28,7 @@ function parseOpenId(params: AssignmentsSearchParams): string | undefined {
 async function AssignmentsContent({ searchParams }: AssignmentsPageProps) {
   const student = await getSessionStudent();
   if (!student) {
-    redirect("/login");
+    redirect("/login?expired=1");
   }
 
   const [data, resolvedParams] = await Promise.all([
@@ -36,7 +36,7 @@ async function AssignmentsContent({ searchParams }: AssignmentsPageProps) {
     searchParams,
   ]);
   if (!data) {
-    redirect("/login");
+    redirect("/login?expired=1");
   }
 
   const openId = parseOpenId(resolvedParams);

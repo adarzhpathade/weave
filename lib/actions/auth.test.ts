@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { requestSignInCode, signIn, signOut, verifySignInCode } from "./auth";
+import {
+  requestSignInCode,
+  signIn,
+  signOut,
+  signOutFaculty,
+  verifySignInCode,
+} from "./auth";
 
 vi.mock("server-only", () => ({}));
 
@@ -28,6 +34,16 @@ vi.mock("@/lib/auth/session", () => ({
   destroySession: () => mockDestroySession(),
 }));
 
+const mockCreateFacultySession = vi.fn();
+const mockDestroyFacultySession = vi.fn();
+const mockGetFacultyUserByEmail = vi.fn();
+
+vi.mock("@/lib/auth/faculty", () => ({
+  createFacultySession: (userId: string) => mockCreateFacultySession(userId),
+  destroyFacultySession: () => mockDestroyFacultySession(),
+  getFacultyUserByEmail: (email: string) => mockGetFacultyUserByEmail(email),
+}));
+
 const mockGetStudentByEmail = vi.fn();
 const mockEnsureStudentUser = vi.fn();
 
@@ -51,15 +67,20 @@ vi.mock("@/lib/env", () => ({
 }));
 
 const DEMO_EMAIL = "demo.student@weave.test";
+const DEMO_FACULTY_EMAIL = "demo.faculty@weave.test";
 const ACTIVE_STUDENT_EMAIL = "student@example.com";
+const FACULTY_EMAIL = "prof.meera@weave.test";
 const STUDENT_ID = "11111111-1111-4111-8111-111111111111";
 const USER_ID = "22222222-2222-4222-8222-222222222222";
 const AUTH_USER_ID = "33333333-3333-4333-8333-333333333333";
+const FACULTY_USER_ID = "44444444-4444-4444-8444-444444444444";
 
 describe("auth actions", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     process.env.DEMO_STUDENT_EMAIL = DEMO_EMAIL;
+    delete process.env.DEMO_FACULTY_EMAIL;
+    mockGetFacultyUserByEmail.mockResolvedValue(null);
   });
 
   describe("requestSignInCode", () => {
@@ -75,15 +96,16 @@ describe("auth actions", () => {
       expect(mockSendEmailCode).not.toHaveBeenCalled();
     });
 
-    it("rejects email not found on the student list", async () => {
+    it("rejects email not found on either student or faculty list", async () => {
       mockGetStudentByEmail.mockResolvedValueOnce(null);
+      mockGetFacultyUserByEmail.mockResolvedValueOnce(null);
 
       const res = await requestSignInCode("unknown@example.com");
       expect(res).toEqual({
         ok: false,
         error: {
           code: "NOT_ON_LIST",
-          message: "This email isn't on the CSIT student list.",
+          message: "This email isn't on the department list.",
         },
       });
       expect(mockSendEmailCode).not.toHaveBeenCalled();
@@ -102,13 +124,13 @@ describe("auth actions", () => {
         ok: false,
         error: {
           code: "NOT_ON_LIST",
-          message: "This email isn't on the CSIT student list.",
+          message: "This email isn't on the department list.",
         },
       });
       expect(mockSendEmailCode).not.toHaveBeenCalled();
     });
 
-    it("demo email skips the code and creates a session directly", async () => {
+    it("demo student email skips the code and creates a student session directly", async () => {
       mockGetStudentByEmail.mockResolvedValueOnce({
         id: STUDENT_ID,
         userId: USER_ID,
@@ -120,7 +142,7 @@ describe("auth actions", () => {
       const res = await requestSignInCode(DEMO_EMAIL);
       expect(res).toEqual({
         ok: true,
-        data: { demo: true },
+        data: { demo: true, role: "student" },
       });
       expect(mockSendEmailCode).not.toHaveBeenCalled();
       expect(mockCreateSession).toHaveBeenCalledWith(STUDENT_ID, USER_ID);
@@ -138,9 +160,81 @@ describe("auth actions", () => {
       const res = await requestSignInCode(ACTIVE_STUDENT_EMAIL);
       expect(res).toEqual({
         ok: true,
-        data: { demo: false },
+        data: { demo: false, role: "student" },
       });
       expect(mockSendEmailCode).toHaveBeenCalledWith(ACTIVE_STUDENT_EMAIL);
+    });
+
+    it("demo faculty email skips the code when DEMO_FACULTY_EMAIL is set", async () => {
+      process.env.DEMO_FACULTY_EMAIL = DEMO_FACULTY_EMAIL;
+      mockGetStudentByEmail.mockResolvedValueOnce(null);
+      mockGetFacultyUserByEmail.mockResolvedValueOnce({
+        id: FACULTY_USER_ID,
+        email: DEMO_FACULTY_EMAIL,
+        name: "Prof. Meera Joshi",
+      });
+
+      const res = await requestSignInCode(DEMO_FACULTY_EMAIL);
+      expect(res).toEqual({
+        ok: true,
+        data: { demo: true, role: "faculty" },
+      });
+      expect(mockSendEmailCode).not.toHaveBeenCalled();
+      expect(mockCreateFacultySession).toHaveBeenCalledWith(FACULTY_USER_ID);
+    });
+
+    it("sends a code instead of demo sign-in when DEMO_FACULTY_EMAIL is unset or empty", async () => {
+      delete process.env.DEMO_FACULTY_EMAIL;
+      mockGetStudentByEmail.mockResolvedValueOnce(null);
+      mockGetFacultyUserByEmail.mockResolvedValueOnce({
+        id: FACULTY_USER_ID,
+        email: DEMO_FACULTY_EMAIL,
+        name: "Prof. Meera Joshi",
+      });
+      mockSendEmailCode.mockResolvedValueOnce({ ok: true });
+
+      const resUnset = await requestSignInCode(DEMO_FACULTY_EMAIL);
+      expect(resUnset).toEqual({
+        ok: true,
+        data: { demo: false, role: "faculty" },
+      });
+      expect(mockCreateFacultySession).not.toHaveBeenCalled();
+      expect(mockSendEmailCode).toHaveBeenCalledWith(DEMO_FACULTY_EMAIL);
+
+      process.env.DEMO_FACULTY_EMAIL = "   ";
+      mockGetStudentByEmail.mockResolvedValueOnce(null);
+      mockGetFacultyUserByEmail.mockResolvedValueOnce({
+        id: FACULTY_USER_ID,
+        email: DEMO_FACULTY_EMAIL,
+        name: "Prof. Meera Joshi",
+      });
+      mockSendEmailCode.mockResolvedValueOnce({ ok: true });
+
+      const resEmpty = await requestSignInCode(DEMO_FACULTY_EMAIL);
+      expect(resEmpty).toEqual({
+        ok: true,
+        data: { demo: false, role: "faculty" },
+      });
+      expect(mockCreateFacultySession).not.toHaveBeenCalled();
+    });
+
+    it("sends a code for a non-demo faculty user", async () => {
+      process.env.DEMO_FACULTY_EMAIL = DEMO_FACULTY_EMAIL;
+      mockGetStudentByEmail.mockResolvedValueOnce(null);
+      mockGetFacultyUserByEmail.mockResolvedValueOnce({
+        id: FACULTY_USER_ID,
+        email: FACULTY_EMAIL,
+        name: "Dr. Vikram Kulkarni",
+      });
+      mockSendEmailCode.mockResolvedValueOnce({ ok: true });
+
+      const res = await requestSignInCode(FACULTY_EMAIL);
+      expect(res).toEqual({
+        ok: true,
+        data: { demo: false, role: "faculty" },
+      });
+      expect(mockCreateFacultySession).not.toHaveBeenCalled();
+      expect(mockSendEmailCode).toHaveBeenCalledWith(FACULTY_EMAIL);
     });
 
     it("handles rate limiting when sending code", async () => {
@@ -214,15 +308,16 @@ describe("auth actions", () => {
       });
     });
 
-    it("rejects when student is not on the active list", async () => {
+    it("rejects when email is not on either student or faculty list", async () => {
       mockGetStudentByEmail.mockResolvedValueOnce(null);
+      mockGetFacultyUserByEmail.mockResolvedValueOnce(null);
 
       const res = await verifySignInCode(ACTIVE_STUDENT_EMAIL, "123456");
       expect(res).toEqual({
         ok: false,
         error: {
           code: "NOT_ON_LIST",
-          message: "This email isn't on the CSIT student list.",
+          message: "This email isn't on the department list.",
         },
       });
       expect(mockVerifyEmailCode).not.toHaveBeenCalled();
@@ -266,7 +361,7 @@ describe("auth actions", () => {
       });
     });
 
-    it("links user and creates session on valid code", async () => {
+    it("links student user and creates student session on valid code", async () => {
       mockGetStudentByEmail.mockResolvedValueOnce({
         id: STUDENT_ID,
         email: ACTIVE_STUDENT_EMAIL,
@@ -282,7 +377,7 @@ describe("auth actions", () => {
       const res = await verifySignInCode(ACTIVE_STUDENT_EMAIL, "123456");
       expect(res).toEqual({
         ok: true,
-        data: { studentId: STUDENT_ID },
+        data: { role: "student" },
       });
       expect(mockLinkStudentToAuthUser).toHaveBeenCalledWith(
         STUDENT_ID,
@@ -291,6 +386,50 @@ describe("auth actions", () => {
         "Active Student",
       );
       expect(mockCreateSession).toHaveBeenCalledWith(STUDENT_ID, USER_ID);
+    });
+
+    it("verifies faculty email code and creates session using existing users.id", async () => {
+      mockGetStudentByEmail.mockResolvedValueOnce(null);
+      mockGetFacultyUserByEmail.mockResolvedValueOnce({
+        id: FACULTY_USER_ID,
+        email: FACULTY_EMAIL,
+        name: "Prof. Meera Joshi",
+      });
+      mockVerifyEmailCode.mockResolvedValueOnce({
+        ok: true,
+        user: { id: AUTH_USER_ID, email: FACULTY_EMAIL.toUpperCase(), name: "Meera" },
+      });
+
+      const res = await verifySignInCode(FACULTY_EMAIL, "654321");
+      expect(res).toEqual({
+        ok: true,
+        data: { role: "faculty" },
+      });
+      expect(mockCreateFacultySession).toHaveBeenCalledWith(FACULTY_USER_ID);
+      expect(mockCreateSession).not.toHaveBeenCalled();
+    });
+
+    it("refuses faculty sign-in when verified email does not match requested email", async () => {
+      mockGetStudentByEmail.mockResolvedValueOnce(null);
+      mockGetFacultyUserByEmail.mockResolvedValueOnce({
+        id: FACULTY_USER_ID,
+        email: FACULTY_EMAIL,
+        name: "Prof. Meera Joshi",
+      });
+      mockVerifyEmailCode.mockResolvedValueOnce({
+        ok: true,
+        user: { id: AUTH_USER_ID, email: "other@weave.test", name: "Other" },
+      });
+
+      const res = await verifySignInCode(FACULTY_EMAIL, "654321");
+      expect(res).toEqual({
+        ok: false,
+        error: {
+          code: "SIGN_IN_FAILED",
+          message: "Couldn't sign you in right now. Please try again.",
+        },
+      });
+      expect(mockCreateFacultySession).not.toHaveBeenCalled();
     });
   });
 
@@ -341,6 +480,16 @@ describe("auth actions", () => {
       await signOut();
       expect(mockAuthSignOut).toHaveBeenCalled();
       expect(mockDestroySession).toHaveBeenCalled();
+      expect(mockRedirect).toHaveBeenCalledWith("/login");
+    });
+  });
+
+  describe("signOutFaculty", () => {
+    it("calls auth.signOut, destroyFacultySession, and redirects to /login", async () => {
+      mockAuthSignOut.mockResolvedValueOnce({});
+      await signOutFaculty();
+      expect(mockAuthSignOut).toHaveBeenCalled();
+      expect(mockDestroyFacultySession).toHaveBeenCalled();
       expect(mockRedirect).toHaveBeenCalledWith("/login");
     });
   });
