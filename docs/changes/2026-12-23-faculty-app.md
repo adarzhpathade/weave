@@ -53,6 +53,11 @@
 - `components/faculty/assignments/AssignmentsListSide.tsx` — page info for the assignments list in the right sidebar.
 - `components/faculty/classes/ClassDetailSide.tsx` — page info for the class detail in the right sidebar.
 
+### Service worker & offline (t23)
+- `public/sw.js` — `/faculty` and `/faculty/...` navigations are network-only and never written to or read from a cache (marks and class lists stay off shared staff computers); offline they show `/offline`. `VERSION` bumped to `weave-v3` so old caches holding teacher pages are deleted on activate.
+- `components/faculty/ui/FacultyPage.tsx` — the footer wrapper is `hidden xl:block` (its border and padding no longer leave a stray line below `xl`); a page with only `sideFooter` renders no aside below `xl`. The `xl` look is unchanged.
+- `docs/pwa.md` — one line: teacher pages are never cached.
+
 ### PDF attachments (announcements)
 - `lib/storage/{signer,presign,objects,validation}.ts` — private storage: SigV4 signing, presigned URLs, object checks (PDF magic bytes, max 20 MB), and a 60-second download link.
 - `lib/actions/facultyFiles.ts` — faculty PDF upload action.
