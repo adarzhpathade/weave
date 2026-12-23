@@ -43,7 +43,7 @@ export function LastAnnouncement({ announcement, now }: LastAnnouncementProps) {
 
   return (
     <div style={step(3)} className="stagger animate-fade-up">
-      <Section title="Last announcement" action={newAction}>
+      <Section title="Last announcement" action={newAction} className="pt-6">
         {announcement ? (
           <Link
             href="/faculty/announcements"

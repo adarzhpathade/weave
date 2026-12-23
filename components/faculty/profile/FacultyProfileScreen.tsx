@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useFormStatus } from "react-dom";
+import { cx } from "@/components/assignments/classes";
 import { splitTeacherName, step } from "@/components/faculty/format";
 import type { FacultyClassRef } from "@/components/faculty/types";
 import { ClassTag } from "@/components/faculty/ui/ClassTag";
@@ -24,74 +25,77 @@ export type FacultyProfileScreenProps = {
 };
 
 /**
- * Teacher profile screen (`/faculty/profile`): two-column desktop layout with taught classes
- * on the left and account details + sign out on the right.
+ * Teacher profile screen (`/faculty/profile`): full-width taught classes list
+ * (2 columns at `xl` when multiple classes) paired with account details and sign out in the sidebar.
  */
 export function FacultyProfileScreen({ faculty, signOutAction }: FacultyProfileScreenProps) {
   const { honorific, first, last } = splitTeacherName(faculty.name);
   const primaryTitle = [honorific, first].filter(Boolean).join(" ") || faculty.name;
+  const multiColumn = faculty.teaching.length > 1;
+
+  const sideContent = (
+    <div className="grid min-w-0 gap-6">
+      <Section title="Account" className="border-t-0 pt-0">
+        <dl className="grid border-t border-line">
+          <AccountRow label="Email">
+            <span className="break-all">{faculty.email}</span>
+          </AccountRow>
+          <AccountRow label="Department">CSIT</AccountRow>
+        </dl>
+      </Section>
+
+      <form action={signOutAction}>
+        <SignOutSubmit />
+      </form>
+    </div>
+  );
 
   return (
-    <FacultyPage>
+    <FacultyPage side={sideContent} sideLabel="Account">
       <PageHead label="Teacher · CSIT" title={primaryTitle} muted={last || undefined} />
 
-      <div className="grid gap-10 lg:grid-cols-faculty lg:items-start lg:gap-14">
-        <div className="min-w-0">
-          <Section
-            title="Classes"
-            count={faculty.teaching.length}
-            action={faculty.teaching.length > 0 ? { href: "/faculty/classes", label: "All classes" } : undefined}
-          >
-            {faculty.teaching.length === 0 ? (
-              <EmptyState
-                title="No classes assigned yet"
-                body="You don't teach any classes yet. Ask the department to add you."
-              />
-            ) : (
-              <div className="border-t border-line">
-                {faculty.teaching.map((cls, index) => (
-                  <DataRow
-                    key={`${cls.subjectId}-${cls.divisionId}`}
-                    href={`/faculty/classes/${cls.subjectId}/${cls.divisionId}`}
-                    columns="grid-cols-1"
-                    style={step(index + 1)}
-                    className="animate-lift delay-list"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
-                      <div className="flex min-w-0 items-center gap-3">
-                        <ClassTag
-                          colorIndex={cls.colorIndex}
-                          short={cls.subjectShort}
-                          division={cls.divisionName}
-                        />
-                        <span className="truncate text-row font-bold text-ink">{cls.subjectName}</span>
-                      </div>
-                      <span className="font-mono text-mono tracking-status whitespace-nowrap text-muted tabular-nums uppercase">
-                        {`${cls.subjectCode} · Sem ${cls.semester}`}
-                      </span>
-                    </div>
-                  </DataRow>
-                ))}
-              </div>
-            )}
-          </Section>
-        </div>
-
-        <aside className="grid gap-6 lg:sticky lg:top-8 lg:border-l lg:border-line lg:pl-10">
-          <Section title="Account">
-            <dl className="grid border-t border-line">
-              <AccountRow label="Email">
-                <span className="break-all">{faculty.email}</span>
-              </AccountRow>
-              <AccountRow label="Department">CSIT</AccountRow>
-            </dl>
-          </Section>
-
-          <form action={signOutAction}>
-            <SignOutSubmit />
-          </form>
-        </aside>
-      </div>
+      <Section
+        title="Classes"
+        count={faculty.teaching.length}
+        action={faculty.teaching.length > 0 ? { href: "/faculty/classes", label: "All classes" } : undefined}
+      >
+        {faculty.teaching.length === 0 ? (
+          <EmptyState
+            title="No classes assigned yet"
+            body="You don't teach any classes yet. Ask the department to add you."
+          />
+        ) : (
+          <div className={cx("grid grid-cols-1", multiColumn && "xl:grid-cols-2 xl:gap-x-8")}>
+            {faculty.teaching.map((cls, index) => (
+              <DataRow
+                key={`${cls.subjectId}-${cls.divisionId}`}
+                href={`/faculty/classes/${cls.subjectId}/${cls.divisionId}`}
+                columns="grid-cols-1"
+                style={step(index + 1)}
+                className={cx(
+                  "animate-lift delay-list",
+                  index === 0 && "border-t border-line",
+                  multiColumn && index === 1 && "xl:border-t xl:border-line",
+                )}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <ClassTag
+                      colorIndex={cls.colorIndex}
+                      short={cls.subjectShort}
+                      division={cls.divisionName}
+                    />
+                    <span className="truncate text-row font-bold text-ink">{cls.subjectName}</span>
+                  </div>
+                  <span className="font-mono text-mono tracking-status whitespace-nowrap text-muted tabular-nums uppercase">
+                    {`${cls.subjectCode} · Sem ${cls.semester}`}
+                  </span>
+                </div>
+              </DataRow>
+            ))}
+          </div>
+        )}
+      </Section>
     </FacultyPage>
   );
 }

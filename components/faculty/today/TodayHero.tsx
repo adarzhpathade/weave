@@ -137,7 +137,9 @@ function AllMarkedHero({
           <h2 className="font-display text-h2 leading-tight font-extrabold tracking-title text-on-night">
             All marked
           </h2>
-          <p className="text-small text-on-night/75">Every paper you collected is marked.</p>
+          <p className="max-w-prose text-small text-on-night/75">
+            Every paper you collected is marked.
+          </p>
         </div>
 
         <div className="flex flex-col gap-4 border-t border-night-line pt-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6">

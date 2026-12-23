@@ -62,7 +62,7 @@ export function UpcomingList({ items }: UpcomingListProps) {
                       </b>
                     </span>
 
-                    <div className="flex min-w-0 flex-1 flex-col gap-1.5 xl:flex-row xl:items-center xl:gap-3">
+                    <div className="flex min-w-0 flex-1 flex-col gap-1.5 md:flex-row md:items-center md:gap-3">
                       <span className="min-w-0 flex-1 truncate text-row font-bold text-ink">
                         {item.title}
                       </span>

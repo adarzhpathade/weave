@@ -23,17 +23,24 @@ function semesterLabel(data: FacultyTodayData): string {
 }
 
 /**
- * Faculty Today dashboard (`/faculty`): compact header with quick-create actions,
- * two-column desktop grid (`grid-cols-faculty` at >=1280px, narrowed side at 1024px,
- * single-column stack below 768px), marking hero, upcoming week, classes and last announcement.
+ * Faculty Today dashboard (`/faculty`): full-width main content (compact header with
+ * quick-create actions, greeting, dark marking hero, "Due this week" list) paired with
+ * `ClassTiles` and `LastAnnouncement` in the `FacultyPage` sidebar.
  */
 export function FacultyTodayScreen({ facultyName, data }: FacultyTodayScreenProps) {
   const nowDate = toDate(data.now);
   const displayName = greetingName(facultyName) || facultyName;
   const hasClasses = data.classes.length > 0;
 
+  const sideContent = hasClasses ? (
+    <div className="grid min-w-0 gap-6">
+      <ClassTiles classes={data.classes} />
+      <LastAnnouncement announcement={data.lastAnnouncement} now={data.now} />
+    </div>
+  ) : undefined;
+
   return (
-    <FacultyPage>
+    <FacultyPage side={sideContent} sideLabel="Classes and announcements">
       <header
         style={step(0)}
         className="stagger flex animate-fade-up flex-wrap items-center justify-between gap-3"
@@ -61,36 +68,25 @@ export function FacultyTodayScreen({ facultyName, data }: FacultyTodayScreenProp
         ) : null}
       </header>
 
-      {!hasClasses ? (
-        <div className="grid min-w-0 gap-6">
-          <h1
-            style={step(1)}
-            className="stagger animate-fade-up font-display text-greet font-extrabold tracking-display break-words text-ink"
-          >
-            <span className="text-muted">{greetingWord(nowDate)},</span>
-            <br />
-            <span>{displayName}</span>
-          </h1>
+      <div className="grid min-w-0 gap-6">
+        <h1
+          style={step(1)}
+          className="stagger animate-fade-up font-display text-greet font-extrabold tracking-display break-words text-ink"
+        >
+          <span className="text-muted">{greetingWord(nowDate)},</span>
+          <br />
+          <span>{displayName}</span>
+        </h1>
 
+        {!hasClasses ? (
           <div style={step(2)} className="stagger animate-fade-up">
             <EmptyState
               title="No classes assigned yet"
               body="You don't teach any classes yet. Ask the department to add you."
             />
           </div>
-        </div>
-      ) : (
-        <div className="grid gap-8 md:grid-cols-12 md:items-start md:gap-6 xl:grid-cols-faculty xl:gap-7">
-          <div className="grid min-w-0 gap-6 md:col-span-7 lg:col-span-8 xl:col-auto">
-            <h1
-              style={step(1)}
-              className="stagger animate-fade-up font-display text-greet font-extrabold tracking-display break-words text-ink"
-            >
-              <span className="text-muted">{greetingWord(nowDate)},</span>
-              <br />
-              <span>{displayName}</span>
-            </h1>
-
+        ) : (
+          <>
             <TodayHero
               toMark={data.toMark}
               assignmentsToMark={data.assignmentsToMark}
@@ -99,14 +95,9 @@ export function FacultyTodayScreen({ facultyName, data }: FacultyTodayScreenProp
             />
 
             <UpcomingList items={data.upcoming} />
-          </div>
-
-          <aside className="grid min-w-0 gap-6 md:sticky md:top-8 md:col-span-5 md:border-l md:border-line md:pl-6 lg:col-span-4 xl:col-auto xl:pl-7">
-            <ClassTiles classes={data.classes} />
-            <LastAnnouncement announcement={data.lastAnnouncement} now={data.now} />
-          </aside>
-        </div>
-      )}
+          </>
+        )}
+      </div>
     </FacultyPage>
   );
 }

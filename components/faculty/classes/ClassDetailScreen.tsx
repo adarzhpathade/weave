@@ -12,9 +12,10 @@ import { clampPercent, statusBand, subjectBg } from "@/components/subjects/forma
 import { BackIcon } from "@/components/subjects/icons";
 import { PlusIcon } from "@/components/ui/icons";
 import { ClassAssignmentsTab } from "./ClassAssignmentsTab";
+import { ClassDetailSide } from "./ClassDetailSide";
 import { ClassProgressTab } from "./ClassProgressTab";
 import { ClassStudentsTab } from "./ClassStudentsTab";
-import { CLASS_TAB_OPTIONS, type ClassTab, newAssignmentHref } from "./helpers";
+import { CLASS_TAB_OPTIONS, type ClassTab, findLowestTopic, newAssignmentHref } from "./helpers";
 
 export type ClassDetailScreenProps = {
   detail: FacultyClassDetail;
@@ -22,8 +23,9 @@ export type ClassDetailScreenProps = {
 };
 
 /**
- * `/faculty/classes/[subjectId]/[divisionId]` — pastel hero band (≤ 260px on desktop),
- * segmented Progress / Assignments / Students toggle synced with `?tab=`, and tab body.
+ * `/faculty/classes/[subjectId]/[divisionId]` — full-width pastel hero band,
+ * segmented Progress / Assignments / Students toggle synced with `?tab=`, full-width tab body,
+ * and persistent class progress summary + least-covered topic in the `FacultyPage` sidebar.
  */
 export function ClassDetailScreen({ detail, initialTab }: ClassDetailScreenProps) {
   const router = useRouter();
@@ -49,9 +51,19 @@ export function ClassDetailScreen({ detail, initialTab }: ClassDetailScreenProps
   const averagePercent = clampPercent(detail.averagePercent);
   const band = statusBand(averagePercent);
   const createHref = newAssignmentHref(detail.subjectId, detail.divisionId);
+  const lowestTopic = findLowestTopic(detail.units, detail.studentCount);
 
   return (
-    <FacultyPage>
+    <FacultyPage
+      side={
+        <ClassDetailSide
+          bands={detail.bands}
+          studentCount={detail.studentCount}
+          lowestTopic={lowestTopic}
+        />
+      }
+      sideLabel="Class progress summary"
+    >
       <header
         style={step(0)}
         className={cx(
@@ -133,7 +145,6 @@ export function ClassDetailScreen({ detail, initialTab }: ClassDetailScreenProps
         <ClassProgressTab
           key={`${detail.subjectId}-${detail.divisionId}`}
           units={detail.units}
-          bands={detail.bands}
           studentCount={detail.studentCount}
         />
       ) : tab === "assignments" ? (

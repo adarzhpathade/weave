@@ -1,10 +1,42 @@
 import { FacultyPage } from "@/components/faculty/ui/FacultyPage";
-import { SkelLine } from "@/components/faculty/ui/Skeleton";
+import { SkelBlock, SkelLine } from "@/components/faculty/ui/Skeleton";
 
-/** Loading skeleton for `/faculty/classes`, matching the 4-column folder grid. */
+/** Loading skeleton for `/faculty/classes`, matching the 4-column folder grid and summary sidebar. */
 export function ClassesSkeleton() {
+  const sideSkeleton = (
+    <div className="grid min-w-0 gap-6">
+      <div className="grid gap-4">
+        <SkelLine className="h-4 w-32" />
+        <div className="flex items-baseline gap-3">
+          <SkelBlock className="h-14 w-16 rounded-sm" />
+          <SkelLine className="h-4 w-24" />
+        </div>
+        <div className="grid border-t border-line">
+          {[0, 1].map((row) => (
+            <div key={row} className="flex min-h-11 items-center justify-between gap-3 border-b border-line py-2">
+              <SkelBlock className="h-6.5 w-24 rounded-pill" />
+              <SkelLine className="h-4 w-8" />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid gap-3 border-t border-line pt-6">
+        <SkelLine className="h-4 w-16" />
+        <div className="grid border-t border-line">
+          {[0, 1].map((row) => (
+            <div key={row} className="flex items-center justify-between gap-3 border-b border-line py-2.5">
+              <SkelLine className="h-3.5 w-28" />
+              <SkelLine className="h-4 w-8" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+
   return (
-    <FacultyPage busy label="Loading your classes">
+    <FacultyPage busy label="Loading your classes" side={sideSkeleton} sideLabel="Classes summary">
       <div className="grid gap-3">
         <SkelLine className="h-3 w-40" />
         <SkelLine className="h-12 w-64 max-w-full" />
@@ -14,7 +46,7 @@ export function ClassesSkeleton() {
         {[0, 1, 2, 3].map((card) => (
           <div
             key={card}
-            className="flex min-h-96 flex-col justify-between gap-6 rounded-scard border border-line bg-surface p-6 md:min-h-110"
+            className="flex min-h-96 flex-col justify-between gap-6 rounded-scard border border-line bg-surface p-6 md:min-h-110 xl:p-5 2xl:p-6"
           >
             <div className="grid gap-2.5">
               <SkelLine className="h-3 w-28" />
