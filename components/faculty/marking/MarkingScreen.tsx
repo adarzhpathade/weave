@@ -910,7 +910,7 @@ export function MarkingScreen({ initialData }: MarkingScreenProps) {
             aria-live="polite"
             className={cx(
               "fixed right-3 bottom-savebar left-3 z-30 mx-auto max-w-savebar animate-fade-up",
-              panelOpen && "xl:right-sidebar xl:left-3",
+              panelOpen && "xl:right-side-panel xl:left-3",
             )}
           >
             <div className="flex min-h-savebar items-center gap-3 rounded-lg border border-night-line bg-night px-4.5 py-2.5 text-on-night shadow-float">

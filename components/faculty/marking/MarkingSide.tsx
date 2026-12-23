@@ -1,9 +1,9 @@
 "use client";
 
+import { useId } from "react";
 import { cx } from "@/components/assignments/classes";
 import { KeyHint } from "@/components/faculty/ui/KeyHint";
 import { MarkBar } from "@/components/faculty/ui/MarkBar";
-import { Section } from "@/components/faculty/ui/Section";
 import type { MarkingStats } from "./state";
 
 export type MarkingCompactSummaryProps = {
@@ -54,8 +54,16 @@ export function MarkingKeys({
   maxMarks: number | null;
   className?: string;
 }) {
+  const headingId = useId();
+
   return (
-    <Section title="Keys" className={cx("hidden md:grid", className)}>
+    <section
+      aria-labelledby={headingId}
+      className={cx("hidden gap-3 border-t border-line pt-4 md:grid", className)}
+    >
+      <h3 id={headingId} className="text-row font-bold text-ink">
+        Keys
+      </h3>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-hint">
         <KeyRow keys={["/"]} label="Find" />
         <KeyRow keys={["↑", "↓"]} label="Move" />
@@ -66,7 +74,7 @@ export function MarkingKeys({
         <KeyRow keys={["Enter"]} label="Next paper" />
         <KeyRow keys={["Ctrl", "S"]} label="Save" />
       </dl>
-    </Section>
+    </section>
   );
 }
 

@@ -120,8 +120,7 @@
   --d-gstep: 22ms; /* stagger inside a column */
   --d-glead: 80ms; /* edges start just before their column */
 
-  /* faculty (desktop-first full-width frame, right column, side panel, marking grid, save bar, status picker) */
-  --w-sidebar: 376px;
+  /* faculty (desktop-first full-width frame, side panel, marking grid, save bar, status picker) */
   --w-side-panel: 420px;
   --cols-faculty: minmax(0, 1fr) 22.5rem;
   --cols-marking: minmax(0, 1fr) auto auto minmax(0, 14rem);
@@ -710,18 +709,12 @@
   min-height: var(--h-editor-sheet);
 }
 
-/* ---------- faculty: full-width frame, right sidebar, marking grid, save bar, status picker ---------- */
-@utility w-sidebar {
-  width: var(--w-sidebar);
-}
-@utility pr-sidebar {
-  padding-right: calc(var(--w-sidebar) + 2rem);
-}
-@utility right-sidebar {
-  right: var(--w-sidebar);
-}
+/* ---------- faculty: full-width frame, side panel, marking grid, save bar, status picker ---------- */
 @utility w-side-panel {
   width: var(--w-side-panel);
+}
+@utility right-side-panel {
+  right: calc(var(--w-side-panel) + 2 * var(--s-dock));
 }
 @utility top-dock {
   top: calc(var(--s-dock) + env(safe-area-inset-top, 0px));
