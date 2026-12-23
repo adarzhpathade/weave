@@ -16,9 +16,16 @@ export type FacultyClassRef = {
   semester: number; // 5
 };
 
+export type ClassLowestTopic = {
+  title: string;
+  coveredPercent: number;
+};
+
 export type FacultyClassCard = FacultyClassRef & {
   studentCount: number;
   averagePercent: number; // 0–100, class average of Subject %
+  bands: Record<ProgressStatusBand, number>; // number of students per band
+  lowestTopic: ClassLowestTopic | null; // least-covered topic (< 60%), null when none
   openAssignments: number; // due in the future
   papersToMark: number; // unmarked papers on past-due assignments
 };
@@ -80,6 +87,12 @@ export type ClassUnitProgress = {
   averagePercent: number;
   topics: ClassTopicProgress[];
 };
+export type ClassRosterWorkItem = {
+  assignmentId: string;
+  title: string;
+  dueAt: string; // ISO
+  status: MarkStatus | null; // null = not marked yet
+};
 export type ClassRosterRow = {
   studentId: string;
   fullName: string;
@@ -88,10 +101,10 @@ export type ClassRosterRow = {
   late: number;
   notSubmitted: number;
   unmarked: number; // over this class's past-due assignments
+  work: ClassRosterWorkItem[]; // past-due assignments for this class, newest first
 };
 export type FacultyClassDetail = FacultyClassCard & {
   now: string;
-  bands: Record<ProgressStatusBand, number>; // number of students per band
   units: ClassUnitProgress[];
   assignments: FacultyAssignmentRow[];
   roster: ClassRosterRow[]; // by enrollment no.

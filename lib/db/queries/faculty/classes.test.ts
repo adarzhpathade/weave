@@ -169,9 +169,9 @@ describe("faculty classes queries", () => {
         ],
         // 2. units + topics
         [
-          { subjectId: SUBJECT_CN, unitId: "u1", topicId: "t1" },
-          { subjectId: SUBJECT_CN, unitId: "u1", topicId: "t2" },
-          { subjectId: SUBJECT_OS, unitId: "u2", topicId: "t3" },
+          { subjectId: SUBJECT_CN, unitId: "u1", topicId: "t1", topicTitle: "TCP" },
+          { subjectId: SUBJECT_CN, unitId: "u1", topicId: "t2", topicTitle: "UDP" },
+          { subjectId: SUBJECT_OS, unitId: "u2", topicId: "t3", topicTitle: "Paging" },
         ],
         // 3. covered (studentId, topicId) pairs
         [
@@ -199,6 +199,13 @@ describe("faculty classes queries", () => {
           ...CLASS_CN_2,
           studentCount: 2,
           averagePercent: 50, // s1 = 100%, s2 = 0% -> 50%
+          bands: {
+            not_started: 1,
+            low: 0,
+            in_progress: 0,
+            mastered: 1,
+          },
+          lowestTopic: { title: "TCP", coveredPercent: 50 },
           openAssignments: 1,
           papersToMark: 1, // 2 students - 1 marked on a1
         },
@@ -206,10 +213,53 @@ describe("faculty classes queries", () => {
           ...CLASS_OS_1,
           studentCount: 1,
           averagePercent: 0,
+          bands: {
+            not_started: 1,
+            low: 0,
+            in_progress: 0,
+            mastered: 0,
+          },
+          lowestTopic: { title: "Paging", coveredPercent: 0 },
           openAssignments: 0,
           papersToMark: 1, // 1 student - 0 marked on a3
         },
       ]);
+    });
+
+    it("sets lowestTopic to null when every topic has at least 60% coverage or class is empty", async () => {
+      selectQueue.push(
+        [
+          { subjectId: SUBJECT_CN, divisionId: DIV_CSIT_2, studentId: "s1" },
+          { subjectId: SUBJECT_CN, divisionId: DIV_CSIT_2, studentId: "s2" },
+        ],
+        [
+          { subjectId: SUBJECT_CN, unitId: "u1", topicId: "t1", topicTitle: "TCP" },
+          { subjectId: SUBJECT_OS, unitId: "u2", topicId: "t2", topicTitle: "Paging" },
+        ],
+        [
+          { studentId: "s1", topicId: "t1" },
+          { studentId: "s2", topicId: "t1" },
+        ],
+        [],
+        [],
+      );
+
+      const cards = await getFacultyClasses(FACULTY);
+
+      expect(cards[0]?.bands).toEqual({
+        not_started: 0,
+        low: 0,
+        in_progress: 0,
+        mastered: 2,
+      });
+      expect(cards[0]?.lowestTopic).toBeNull();
+      expect(cards[1]?.bands).toEqual({
+        not_started: 0,
+        low: 0,
+        in_progress: 0,
+        mastered: 0,
+      });
+      expect(cards[1]?.lowestTopic).toBeNull();
     });
   });
 
@@ -358,6 +408,10 @@ describe("faculty classes queries", () => {
         in_progress: 1,
         mastered: 0,
       });
+      expect(detail.lowestTopic).toEqual({
+        title: "UDP",
+        coveredPercent: 0,
+      });
       expect(detail.roster).toEqual([
         {
           studentId: "s1",
@@ -367,6 +421,14 @@ describe("faculty classes queries", () => {
           late: 0,
           notSubmitted: 0,
           unmarked: 0,
+          work: [
+            {
+              assignmentId: sharedPastAssignment.id,
+              title: "TCP Congestion Control",
+              dueAt: pastDueIso,
+              status: "submitted",
+            },
+          ],
         },
         {
           studentId: "s2",
@@ -376,6 +438,14 @@ describe("faculty classes queries", () => {
           late: 1,
           notSubmitted: 0,
           unmarked: 0,
+          work: [
+            {
+              assignmentId: sharedPastAssignment.id,
+              title: "TCP Congestion Control",
+              dueAt: pastDueIso,
+              status: "late",
+            },
+          ],
         },
       ]);
 
@@ -383,6 +453,100 @@ describe("faculty classes queries", () => {
       const allKeys = collectAllKeys(detail);
       const noteKeys = allKeys.filter((key) => key.toLowerCase().includes("note"));
       expect(noteKeys).toEqual([]);
+    });
+
+    it("orders roster work newest first with null for unmarked past-due assignments and matching counts", async () => {
+      const nowIso = "2026-12-23T12:00:00.000Z";
+      const olderPastIso = "2026-12-10T12:00:00.000Z";
+      const newerPastIso = "2026-12-20T12:00:00.000Z";
+      const futureIso = "2026-12-28T12:00:00.000Z";
+
+      const makeRow = (id: string, title: string, dueAt: string): FacultyAssignmentRow => ({
+        id,
+        title,
+        subjectId: SUBJECT_CN,
+        subjectCode: "CSIT-501",
+        subjectName: "Computer Networking",
+        subjectShort: "CN",
+        colorIndex: 1,
+        unitLabel: null,
+        dueAt,
+        maxMarks: 10,
+        divisions: [{ id: DIV_CSIT_2, name: "CSIT-2" }],
+        studentCount: 2,
+        submitted: 0,
+        late: 0,
+        notSubmitted: 0,
+        marked: 0,
+        state: "to_mark",
+        canEdit: true,
+        description: "",
+        averageMarks: null,
+        marksCount: 0,
+      });
+
+      mockGetFacultyAssignments.mockResolvedValueOnce({
+        now: nowIso,
+        items: [
+          makeRow("a-older", "Older Sheet", olderPastIso),
+          makeRow("a-future", "Upcoming Sheet", futureIso),
+          makeRow("a-newer", "Newer Sheet", newerPastIso),
+        ],
+      });
+
+      selectQueue.push(
+        [
+          { studentId: "s1", fullName: "Aarav Patel", enrollmentNo: "23CSIT001" },
+          { studentId: "s2", fullName: "Diya Shah", enrollmentNo: "23CSIT002" },
+        ],
+        [],
+        [],
+        [
+          { assignmentId: "a-older", studentId: "s1", status: "not_submitted" },
+          { assignmentId: "a-newer", studentId: "s1", status: "submitted" },
+          { assignmentId: "a-older", studentId: "s2", status: "late" },
+        ],
+      );
+
+      const detail = await getFacultyClassDetail(FACULTY, SUBJECT_CN, DIV_CSIT_2);
+      expect(detail).not.toBeNull();
+      if (!detail) return;
+
+      expect(detail.roster).toEqual([
+        {
+          studentId: "s1",
+          fullName: "Aarav Patel",
+          enrollmentNo: "23CSIT001",
+          submitted: 1,
+          late: 0,
+          notSubmitted: 1,
+          unmarked: 0,
+          work: [
+            { assignmentId: "a-newer", title: "Newer Sheet", dueAt: newerPastIso, status: "submitted" },
+            { assignmentId: "a-older", title: "Older Sheet", dueAt: olderPastIso, status: "not_submitted" },
+          ],
+        },
+        {
+          studentId: "s2",
+          fullName: "Diya Shah",
+          enrollmentNo: "23CSIT002",
+          submitted: 0,
+          late: 1,
+          notSubmitted: 0,
+          unmarked: 1,
+          work: [
+            { assignmentId: "a-newer", title: "Newer Sheet", dueAt: newerPastIso, status: null },
+            { assignmentId: "a-older", title: "Older Sheet", dueAt: olderPastIso, status: "late" },
+          ],
+        },
+      ]);
+
+      for (const row of detail.roster) {
+        expect(row.submitted).toBe(row.work.filter((w) => w.status === "submitted").length);
+        expect(row.late).toBe(row.work.filter((w) => w.status === "late").length);
+        expect(row.notSubmitted).toBe(row.work.filter((w) => w.status === "not_submitted").length);
+        expect(row.unmarked).toBe(row.work.filter((w) => w.status === null).length);
+      }
     });
   });
 });

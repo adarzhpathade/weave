@@ -1,152 +1,190 @@
+"use client";
+
 import Link from "next/link";
+import { useCallback, useState } from "react";
 import { cx } from "@/components/assignments/classes";
-import { papersText, step } from "@/components/faculty/format";
+import { step } from "@/components/faculty/format";
 import type { FacultyClassCard } from "@/components/faculty/types";
-import { ClassTag } from "@/components/faculty/ui/ClassTag";
 import { EmptyState } from "@/components/faculty/ui/EmptyState";
 import { FacultyPage } from "@/components/faculty/ui/FacultyPage";
 import { PageHead } from "@/components/faculty/ui/PageHead";
 import { clampPercent, statusBand, subjectBg } from "@/components/subjects/format";
 import { ArrowIcon } from "@/components/ui/icons";
-import { classesHeaderLabel, summarizeClasses, type ClassesSummary } from "./helpers";
+import { ClassPanel } from "./ClassPanel";
+import { classesHeaderLabel, summarizeClasses } from "./helpers";
 
 export type ClassesScreenProps = {
   classes: FacultyClassCard[];
 };
 
+const PANEL_ID = "class-panel";
+
+function classCardKey(cls: Pick<FacultyClassCard, "subjectId" | "divisionId">): string {
+  return `${cls.subjectId}:${cls.divisionId}`;
+}
+
+function classCardButtonId(subjectId: string, divisionId: string): string {
+  return `class-card-${subjectId}-${divisionId}`;
+}
+
 /**
- * `/faculty/classes` — taught classes standing side by side like folders on a desk
- * (4 equal columns at `xl` filling the full width) paired with `Classes summary` in the sidebar.
+ * `/faculty/classes` — full-width summary strip + 4-column pastel class cards.
+ * Clicking a card opens `ClassPanel` from the right; the card's arrow links straight to the class page.
  */
 export function ClassesScreen({ classes }: ClassesScreenProps) {
   const summary = classes.length > 0 ? summarizeClasses(classes) : null;
 
+  const [openKey, setOpenKey] = useState<string | null>(null);
+  const openClass = classes.find((cls) => classCardKey(cls) === openKey) ?? null;
+  if (openKey !== null && openClass === null) {
+    setOpenKey(null);
+  }
+
+  // Keeps the last selected class on screen while the panel slides out.
+  const [shownClass, setShownClass] = useState<FacultyClassCard | null>(openClass);
+  if (openClass !== null && openClass !== shownClass) {
+    setShownClass(openClass);
+  }
+
+  const closePanel = useCallback(() => setOpenKey(null), []);
+
   return (
-    <FacultyPage
-      side={summary ? <ClassesSummarySide summary={summary} /> : undefined}
-      sideLabel="Classes summary"
-    >
-      <PageHead label={classesHeaderLabel(classes)} title="Your" muted="classes" />
+    <>
+      <FacultyPage>
+        <PageHead label={classesHeaderLabel(classes)} title="Your" muted="classes" />
 
-      {classes.length === 0 ? (
-        <EmptyState
-          title="No classes assigned yet"
-          body="You don't teach any classes yet. Ask the department to add you."
-        />
-      ) : (
-        <ul
-          aria-label="Your classes"
-          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-        >
-          {classes.map((cls, index) => (
-            <ClassFolderCard key={`${cls.subjectId}-${cls.divisionId}`} cls={cls} index={index} />
-          ))}
-        </ul>
-      )}
-    </FacultyPage>
-  );
-}
+        {summary ? (
+          <dl
+            style={step(1)}
+            aria-label="Classes summary"
+            className="stagger grid animate-fade-up grid-cols-2 gap-x-4 gap-y-4 border-y border-line py-4 sm:grid-cols-3 sm:gap-0"
+          >
+            <div className="min-w-0 sm:pr-6">
+              <dt className="font-mono text-label tracking-label text-muted uppercase">
+                Papers to mark
+              </dt>
+              <dd className="mt-1 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                <span className="font-display text-count font-extrabold tracking-display text-ink tabular-nums">
+                  {summary.papersToMark}
+                </span>
+                {summary.papersToMark === 0 ? (
+                  <span className="inline-flex items-center gap-1.5 text-hint font-bold text-ink before:size-2 before:rounded-full before:bg-lime">
+                    All marked
+                  </span>
+                ) : null}
+              </dd>
+            </div>
 
-function ClassesSummarySide({ summary }: { summary: ClassesSummary }) {
-  return (
-    <div className="grid min-w-0 gap-6">
-      <section aria-labelledby="classes-summary-heading" className="grid gap-4">
-        <h2 id="classes-summary-heading" className="text-row font-bold text-ink">
-          Classes summary
-        </h2>
+            <div className="min-w-0 border-l border-line pl-4 sm:px-6">
+              <dt className="font-mono text-label tracking-label text-muted uppercase">
+                Students
+              </dt>
+              <dd className="mt-1 font-display text-count font-extrabold tracking-display text-ink tabular-nums">
+                {summary.studentsTotal}
+              </dd>
+            </div>
 
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <span className="font-display text-greet font-extrabold tracking-display text-ink tabular-nums">
-            {summary.papersToMark}
-          </span>
-          {summary.papersToMark === 0 ? (
-            <span className="inline-flex items-center gap-2 text-small font-bold text-ink before:size-2 before:rounded-full before:bg-lime">
-              All marked
-            </span>
-          ) : (
-            <span className="text-small font-semibold text-muted">
-              {summary.papersToMark === 1 ? "paper to mark" : "papers to mark"}
-            </span>
-          )}
-        </div>
+            <div className="col-span-2 min-w-0 border-t border-line pt-3 sm:col-span-1 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6">
+              <dt className="font-mono text-label tracking-label text-muted uppercase">
+                Open assignments
+              </dt>
+              <dd className="mt-1 font-display text-count font-extrabold tracking-display text-ink tabular-nums">
+                {summary.openAssignments}
+              </dd>
+            </div>
+          </dl>
+        ) : null}
 
-        {summary.pendingClasses.length > 0 ? (
-          <ul aria-label="Classes with papers to mark" className="grid border-t border-line">
-            {summary.pendingClasses.map((cls) => {
-              const count = Math.max(0, Math.round(cls.papersToMark));
+        {classes.length === 0 ? (
+          <EmptyState
+            title="No classes assigned yet"
+            body="You don't teach any classes yet. Ask the department to add you."
+          />
+        ) : (
+          <ul
+            aria-label="Your classes"
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+          >
+            {classes.map((cls, index) => {
+              const key = classCardKey(cls);
+              const isOpen = key === openKey;
               return (
-                <li key={`${cls.subjectId}-${cls.divisionId}`} className="border-b border-line">
-                  <Link
-                    href={`/faculty/classes/${cls.subjectId}/${cls.divisionId}?tab=assignments`}
-                    aria-label={`${cls.subjectName}, ${cls.divisionName}, ${papersText(count)} to mark`}
-                    className="group -mx-2 flex min-h-11 items-center justify-between gap-3 rounded-sm px-2 py-2 transition-colors duration-fast hover:bg-surface focus-visible:bg-surface"
-                  >
-                    <ClassTag
-                      colorIndex={cls.colorIndex}
-                      short={cls.subjectShort}
-                      division={cls.divisionName}
-                    />
-                    <span className="flex flex-none items-center gap-1.5 font-mono text-small font-bold text-ink tabular-nums">
-                      <span>{count}</span>
-                      <ArrowIcon className="size-3.5 text-muted opacity-40 transition duration-fast ease-out group-hover:translate-x-0.5 group-hover:text-ink group-hover:opacity-100 group-focus-visible:translate-x-0.5 group-focus-visible:text-ink group-focus-visible:opacity-100" />
-                    </span>
-                  </Link>
-                </li>
+                <ClassFolderCard
+                  key={key}
+                  cls={cls}
+                  index={index}
+                  open={isOpen}
+                  onToggle={() => setOpenKey((current) => (current === key ? null : key))}
+                />
               );
             })}
           </ul>
-        ) : null}
-      </section>
+        )}
+      </FacultyPage>
 
-      <section aria-labelledby="classes-totals-heading" className="grid gap-3 border-t border-line pt-6">
-        <h3 id="classes-totals-heading" className="text-row font-bold text-ink">
-          Totals
-        </h3>
-        <dl className="grid border-t border-line">
-          <div className="flex items-center justify-between gap-3 border-b border-line py-2.5 text-small">
-            <dt className="text-muted">Students</dt>
-            <dd className="font-display text-row font-extrabold text-ink tabular-nums">
-              {summary.studentsTotal}
-            </dd>
-          </div>
-          <div className="flex items-center justify-between gap-3 border-b border-line py-2.5 text-small">
-            <dt className="text-muted">Open assignments</dt>
-            <dd className="font-display text-row font-extrabold text-ink tabular-nums">
-              {summary.openAssignments}
-            </dd>
-          </div>
-        </dl>
-      </section>
-    </div>
+      <ClassPanel
+        id={PANEL_ID}
+        open={openClass !== null}
+        cls={shownClass}
+        returnFocusId={
+          shownClass ? classCardButtonId(shownClass.subjectId, shownClass.divisionId) : undefined
+        }
+        onClose={closePanel}
+      />
+    </>
   );
 }
 
-function ClassFolderCard({ cls, index }: { cls: FacultyClassCard; index: number }) {
+function ClassFolderCard({
+  cls,
+  index,
+  open,
+  onToggle,
+}: {
+  cls: FacultyClassCard;
+  index: number;
+  open: boolean;
+  onToggle: () => void;
+}) {
   const percent = clampPercent(cls.averagePercent);
   const band = statusBand(percent);
+  const classHref = `/faculty/classes/${cls.subjectId}/${cls.divisionId}`;
 
   return (
     <li style={step(index)} className="min-w-0 animate-lift delay-list">
-      <Link
-        href={`/faculty/classes/${cls.subjectId}/${cls.divisionId}`}
+      <div
         className={cx(
-          "group relative flex h-full min-h-96 min-w-0 flex-col justify-between gap-6 rounded-scard p-6 text-on-sub transition-transform duration-base ease-spring hover:-translate-y-2 hover:shadow-float focus-visible:-translate-y-2 focus-visible:shadow-float md:min-h-110 xl:p-5 2xl:p-6",
+          "group relative flex h-full min-h-96 min-w-0 flex-col justify-between gap-6 rounded-scard p-6 text-on-sub transition-transform duration-base ease-spring hover:-translate-y-2 hover:shadow-float focus-within:-translate-y-2 focus-within:shadow-float md:min-h-110 xl:p-5 2xl:p-6",
           subjectBg(cls.colorIndex),
+          open && "-translate-y-2 shadow-float ring-2 ring-ink",
         )}
       >
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute top-5 right-5 grid size-10 scale-90 place-items-center rounded-full bg-night text-on-night opacity-0 transition duration-base ease-spring group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100"
+        <Link
+          href={classHref}
+          data-panel-trigger
+          aria-label={`Open ${cls.subjectName}, ${cls.divisionName}`}
+          className="absolute top-5 right-5 z-10 grid size-10 place-items-center rounded-full bg-night text-on-night transition-transform duration-base ease-spring hover:scale-105 focus-visible:scale-105 active:scale-95"
         >
           <ArrowIcon className="size-4.5" />
-        </span>
+        </Link>
 
         <div className="grid gap-2 pr-12">
           <span className="truncate font-mono text-mono font-medium tracking-status uppercase opacity-70">
             {`${cls.subjectCode} · ${cls.subjectShort}`}
           </span>
           <h2 className="font-display text-card-name font-extrabold tracking-row break-words">
-            {cls.subjectName}
+            <button
+              type="button"
+              id={classCardButtonId(cls.subjectId, cls.divisionId)}
+              data-panel-trigger
+              aria-expanded={open}
+              aria-controls={PANEL_ID}
+              aria-label={`${cls.subjectName}, ${cls.divisionName} summary`}
+              onClick={onToggle}
+              className="rounded-xs text-left after:absolute after:inset-0 after:z-1 after:rounded-scard"
+            >
+              {cls.subjectName}
+            </button>
           </h2>
         </div>
 
@@ -190,7 +228,7 @@ function ClassFolderCard({ cls, index }: { cls: FacultyClassCard; index: number 
             </div>
           </dl>
         </div>
-      </Link>
+      </div>
     </li>
   );
 }
