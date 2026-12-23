@@ -26,7 +26,7 @@ export type AssignmentPreviewProps = {
 function noop() {}
 
 /**
- * Sticky right-hand live preview ("Students will see"): renders the real student `AssignmentCard`
+ * Live student preview ("Students will see"): renders the real student `AssignmentCard`
  * (inert, aria-hidden), followed by the student sheet's hairline metadata rows, instructions, and
  * the plain-English division notification note.
  */
@@ -66,10 +66,7 @@ export function AssignmentPreview({
   };
 
   return (
-    <aside
-      aria-label="Student preview"
-      className="grid gap-5 lg:sticky lg:top-8 lg:border-l lg:border-line lg:pl-10"
-    >
+    <div className="grid gap-6">
       <div className="grid gap-3">
         <span className="font-mono text-label tracking-label text-muted uppercase">
           Students will see
@@ -107,7 +104,7 @@ export function AssignmentPreview({
       <p className="border-t border-line pt-3 text-fine text-muted">
         {formatAudienceNote(divisionNames, mode)}
       </p>
-    </aside>
+    </div>
   );
 }
 

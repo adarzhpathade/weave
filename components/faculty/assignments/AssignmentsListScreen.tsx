@@ -16,6 +16,7 @@ import { PageHead } from "@/components/faculty/ui/PageHead";
 import { subjectBg } from "@/components/subjects/format";
 import { Button } from "@/components/ui/button";
 import { ArrowIcon, PlusIcon, SearchIcon } from "@/components/ui/icons";
+import { AssignmentsListSide } from "./AssignmentsListSide";
 import { ClassTags } from "./ClassTags";
 import { formatTableDue } from "./dates";
 
@@ -44,7 +45,13 @@ type AssignmentGroup = {
   rows: FacultyAssignmentRow[];
 };
 
-const TABLE_COLUMNS = "grid-cols-1 lg:grid-cols-12";
+const TABLE_COLUMNS = "grid-cols-1 lg:flex lg:items-center lg:gap-x-4";
+
+const COL_CLASS = "min-w-0 lg:w-36 lg:flex-none 2xl:w-44";
+const COL_TITLE = "min-w-0 lg:flex-1";
+const COL_DUE = "min-w-0 lg:w-40 lg:flex-none 2xl:w-44";
+const COL_MARKED = "min-w-0 lg:w-40 lg:flex-none 2xl:w-48";
+const COL_ACTION = "lg:w-32 lg:flex-none";
 
 const INK_LINK_BUTTON =
   "inline-flex h-button items-center justify-center gap-2 rounded-pill stroke-field border-transparent bg-ink px-5.5 text-button font-bold text-app whitespace-nowrap select-none transition duration-fast ease-out active:scale-95";
@@ -260,7 +267,10 @@ export function AssignmentsListScreen({
     : "/faculty/assignments/new";
 
   return (
-    <FacultyPage>
+    <FacultyPage
+      side={items.length > 0 ? <AssignmentsListSide items={items} now={now} /> : undefined}
+      sideLabel={items.length > 0 ? "Assignments summary" : undefined}
+    >
       <PageHead
         label={`Semester ${semester}`}
         title="Assignments"
@@ -363,11 +373,11 @@ export function AssignmentsListScreen({
           ) : (
             <div className="grid gap-7">
               <DataHead columns={TABLE_COLUMNS} className="hidden lg:flex">
-                <span className="lg:col-span-2">Class</span>
-                <span className="lg:col-span-4">Assignment</span>
-                <span className="lg:col-span-2">Due</span>
-                <span className="lg:col-span-2">Marked</span>
-                <span className="text-right lg:col-span-2">Action</span>
+                <span className={COL_CLASS}>Class</span>
+                <span className={COL_TITLE}>Assignment</span>
+                <span className={COL_DUE}>Due</span>
+                <span className={COL_MARKED}>Marked</span>
+                <span className={cx("text-right", COL_ACTION)}>Action</span>
               </DataHead>
 
               {groups.map((group, groupIndex) => {
@@ -428,7 +438,7 @@ function AssignmentTableRow({
       style={step(index)}
       className="group relative animate-lift delay-list focus-within:bg-surface"
     >
-      <div className="min-w-0 lg:col-span-2">
+      <div className={COL_CLASS}>
         <ClassTags
           colorIndex={row.colorIndex}
           subjectShort={row.subjectShort}
@@ -436,10 +446,10 @@ function AssignmentTableRow({
         />
       </div>
 
-      <div className="grid min-w-0 gap-0.5 lg:col-span-4">
+      <div className={cx("grid gap-0.5", COL_TITLE)}>
         <Link
           href={markingHref}
-          className="line-clamp-2 rounded-xs text-row font-bold break-words text-ink after:absolute after:inset-0 after:rounded-sm"
+          className="line-clamp-2 max-w-prose rounded-xs text-row font-bold break-words text-ink after:absolute after:inset-0 after:rounded-sm"
         >
           {row.title}
         </Link>
@@ -448,7 +458,7 @@ function AssignmentTableRow({
         </span>
       </div>
 
-      <div className="grid min-w-0 gap-0.5 lg:col-span-2">
+      <div className={cx("grid gap-0.5", COL_DUE)}>
         <span className="truncate text-small font-semibold text-ink tabular-nums">
           {due.primary}
         </span>
@@ -457,7 +467,7 @@ function AssignmentTableRow({
         ) : null}
       </div>
 
-      <div className="flex min-w-0 items-center gap-2.5 lg:col-span-2">
+      <div className={cx("flex items-center gap-2.5", COL_MARKED)}>
         <MarkBar
           submitted={row.submitted}
           late={row.late}
@@ -470,7 +480,7 @@ function AssignmentTableRow({
         </span>
       </div>
 
-      <div className="flex items-center justify-end gap-2.5 lg:col-span-2">
+      <div className={cx("flex items-center justify-end gap-2.5", COL_ACTION)}>
         {row.canEdit ? (
           <Link
             href={editHref}
