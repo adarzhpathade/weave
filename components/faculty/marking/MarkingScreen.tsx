@@ -27,7 +27,7 @@ import { Button } from "@/components/ui/button";
 import { SearchIcon } from "@/components/ui/icons";
 import { saveMarks } from "@/lib/actions/facultyAssignments";
 import { MarkingRow, type RowHandle, type RowShortcutKey } from "./MarkingRow";
-import { MarkingSide } from "./MarkingSide";
+import { MarkingCompactSummary, MarkingDetails, MarkingSide } from "./MarkingSide";
 import {
   buildDirtyPayload,
   chunkSavePayload,
@@ -636,10 +636,16 @@ export function MarkingScreen({ initialData }: MarkingScreenProps) {
         {notDueUntil ? <p className="text-small text-muted">{notDueUntil}</p> : null}
       </div>
 
-      <div className="grid gap-8 xl:grid-cols-faculty xl:items-start xl:gap-10 @7xl:gap-14">
+      <div className="grid gap-4 xl:grid-cols-faculty xl:items-start xl:gap-10 @7xl:gap-14">
+        <MarkingCompactSummary
+          stats={scopedStats}
+          activeDivisionName={activeDivisionName}
+          onFillRemaining={handleFillRemaining}
+        />
+
         <section
           aria-label="Student marks"
-          className="@container order-2 grid min-w-0 content-start gap-4 xl:order-1"
+          className="@container grid min-w-0 content-start gap-4"
         >
           {state.serverRows.length === 0 ? (
             <EmptyState
@@ -804,13 +810,18 @@ export function MarkingScreen({ initialData }: MarkingScreenProps) {
           )}
         </section>
 
+        <MarkingDetails
+          stats={scopedStats}
+          maxMarks={maxMarks}
+          description={assignment.description}
+        />
+
         <MarkingSide
           stats={scopedStats}
           maxMarks={maxMarks}
           activeDivisionName={activeDivisionName}
           description={assignment.description}
           onFillRemaining={handleFillRemaining}
-          className="order-1 xl:order-2"
         />
       </div>
 
