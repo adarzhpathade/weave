@@ -133,3 +133,55 @@ export function newAssignmentHref(subjectId: string, divisionId: string): string
   });
   return `/faculty/assignments/new?${params.toString()}`;
 }
+
+export type ClassesSummary = {
+  papersToMark: number;
+  studentsTotal: number;
+  openAssignments: number;
+  pendingClasses: FacultyClassCard[];
+};
+
+function nonNegInt(value: number): number {
+  return Number.isFinite(value) ? Math.max(0, Math.round(value)) : 0;
+}
+
+/**
+ * Aggregates sidebar totals across all taught classes, counting each division's
+ * student headcount only once even when a teacher teaches multiple subjects to it.
+ */
+export function summarizeClasses(classes: readonly FacultyClassCard[]): ClassesSummary {
+  let papersToMark = 0;
+  let openAssignments = 0;
+  const studentsByDivision = new Map<string, number>();
+  const pendingClasses: FacultyClassCard[] = [];
+
+  for (const cls of classes) {
+    const toMark = nonNegInt(cls.papersToMark);
+    const open = nonNegInt(cls.openAssignments);
+    const students = nonNegInt(cls.studentCount);
+
+    papersToMark += toMark;
+    openAssignments += open;
+
+    const existing = studentsByDivision.get(cls.divisionId) ?? 0;
+    if (students > existing) {
+      studentsByDivision.set(cls.divisionId, students);
+    }
+
+    if (toMark > 0) {
+      pendingClasses.push(cls);
+    }
+  }
+
+  let studentsTotal = 0;
+  for (const count of studentsByDivision.values()) {
+    studentsTotal += count;
+  }
+
+  return {
+    papersToMark,
+    studentsTotal,
+    openAssignments,
+    pendingClasses,
+  };
+}

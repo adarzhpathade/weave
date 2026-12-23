@@ -21,6 +21,7 @@ export function ClassTiles({ classes }: ClassTilesProps) {
         title="Classes"
         count={classes.length}
         action={{ href: "/faculty/classes", label: "See all" }}
+        className="border-t-0 pt-0"
       >
         <ul className="grid gap-2">
           {classes.map((cls, index) => {

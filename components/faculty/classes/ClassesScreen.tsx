@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { cx } from "@/components/assignments/classes";
-import { step } from "@/components/faculty/format";
+import { papersText, step } from "@/components/faculty/format";
 import type { FacultyClassCard } from "@/components/faculty/types";
+import { ClassTag } from "@/components/faculty/ui/ClassTag";
 import { EmptyState } from "@/components/faculty/ui/EmptyState";
 import { FacultyPage } from "@/components/faculty/ui/FacultyPage";
 import { PageHead } from "@/components/faculty/ui/PageHead";
 import { clampPercent, statusBand, subjectBg } from "@/components/subjects/format";
 import { ArrowIcon } from "@/components/ui/icons";
-import { classesHeaderLabel } from "./helpers";
+import { classesHeaderLabel, summarizeClasses, type ClassesSummary } from "./helpers";
 
 export type ClassesScreenProps = {
   classes: FacultyClassCard[];
@@ -15,11 +16,16 @@ export type ClassesScreenProps = {
 
 /**
  * `/faculty/classes` — taught classes standing side by side like folders on a desk
- * (4 equal columns at 1440px, 3 at 1024px, 1 on phone).
+ * (4 equal columns at `xl` filling the full width) paired with `Classes summary` in the sidebar.
  */
 export function ClassesScreen({ classes }: ClassesScreenProps) {
+  const summary = classes.length > 0 ? summarizeClasses(classes) : null;
+
   return (
-    <FacultyPage>
+    <FacultyPage
+      side={summary ? <ClassesSummarySide summary={summary} /> : undefined}
+      sideLabel="Classes summary"
+    >
       <PageHead label={classesHeaderLabel(classes)} title="Your" muted="classes" />
 
       {classes.length === 0 ? (
@@ -41,16 +47,90 @@ export function ClassesScreen({ classes }: ClassesScreenProps) {
   );
 }
 
+function ClassesSummarySide({ summary }: { summary: ClassesSummary }) {
+  return (
+    <div className="grid min-w-0 gap-6">
+      <section aria-labelledby="classes-summary-heading" className="grid gap-4">
+        <h2 id="classes-summary-heading" className="text-row font-bold text-ink">
+          Classes summary
+        </h2>
+
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span className="font-display text-greet font-extrabold tracking-display text-ink tabular-nums">
+            {summary.papersToMark}
+          </span>
+          {summary.papersToMark === 0 ? (
+            <span className="inline-flex items-center gap-2 text-small font-bold text-ink before:size-2 before:rounded-full before:bg-lime">
+              All marked
+            </span>
+          ) : (
+            <span className="text-small font-semibold text-muted">
+              {summary.papersToMark === 1 ? "paper to mark" : "papers to mark"}
+            </span>
+          )}
+        </div>
+
+        {summary.pendingClasses.length > 0 ? (
+          <ul aria-label="Classes with papers to mark" className="grid border-t border-line">
+            {summary.pendingClasses.map((cls) => {
+              const count = Math.max(0, Math.round(cls.papersToMark));
+              return (
+                <li key={`${cls.subjectId}-${cls.divisionId}`} className="border-b border-line">
+                  <Link
+                    href={`/faculty/classes/${cls.subjectId}/${cls.divisionId}?tab=assignments`}
+                    aria-label={`${cls.subjectName}, ${cls.divisionName}, ${papersText(count)} to mark`}
+                    className="group -mx-2 flex min-h-11 items-center justify-between gap-3 rounded-sm px-2 py-2 transition-colors duration-fast hover:bg-surface focus-visible:bg-surface"
+                  >
+                    <ClassTag
+                      colorIndex={cls.colorIndex}
+                      short={cls.subjectShort}
+                      division={cls.divisionName}
+                    />
+                    <span className="flex flex-none items-center gap-1.5 font-mono text-small font-bold text-ink tabular-nums">
+                      <span>{count}</span>
+                      <ArrowIcon className="size-3.5 text-muted opacity-40 transition duration-fast ease-out group-hover:translate-x-0.5 group-hover:text-ink group-hover:opacity-100 group-focus-visible:translate-x-0.5 group-focus-visible:text-ink group-focus-visible:opacity-100" />
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
+      </section>
+
+      <section aria-labelledby="classes-totals-heading" className="grid gap-3 border-t border-line pt-6">
+        <h3 id="classes-totals-heading" className="text-row font-bold text-ink">
+          Totals
+        </h3>
+        <dl className="grid border-t border-line">
+          <div className="flex items-center justify-between gap-3 border-b border-line py-2.5 text-small">
+            <dt className="text-muted">Students</dt>
+            <dd className="font-display text-row font-extrabold text-ink tabular-nums">
+              {summary.studentsTotal}
+            </dd>
+          </div>
+          <div className="flex items-center justify-between gap-3 border-b border-line py-2.5 text-small">
+            <dt className="text-muted">Open assignments</dt>
+            <dd className="font-display text-row font-extrabold text-ink tabular-nums">
+              {summary.openAssignments}
+            </dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+  );
+}
+
 function ClassFolderCard({ cls, index }: { cls: FacultyClassCard; index: number }) {
   const percent = clampPercent(cls.averagePercent);
   const band = statusBand(percent);
 
   return (
-    <li style={step(index)} className="animate-lift delay-list">
+    <li style={step(index)} className="min-w-0 animate-lift delay-list">
       <Link
         href={`/faculty/classes/${cls.subjectId}/${cls.divisionId}`}
         className={cx(
-          "group relative flex h-full min-h-96 flex-col justify-between gap-6 rounded-scard p-6 text-on-sub transition-transform duration-base ease-spring hover:-translate-y-2 hover:shadow-float focus-visible:-translate-y-2 focus-visible:shadow-float md:min-h-110",
+          "group relative flex h-full min-h-96 min-w-0 flex-col justify-between gap-6 rounded-scard p-6 text-on-sub transition-transform duration-base ease-spring hover:-translate-y-2 hover:shadow-float focus-visible:-translate-y-2 focus-visible:shadow-float md:min-h-110 xl:p-5 2xl:p-6",
           subjectBg(cls.colorIndex),
         )}
       >

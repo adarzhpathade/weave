@@ -7,22 +7,18 @@ import type { ClassUnitProgress } from "@/components/faculty/types";
 import { EmptyState } from "@/components/faculty/ui/EmptyState";
 import { Section } from "@/components/faculty/ui/Section";
 import { clampPercent } from "@/components/subjects/format";
-import type { ProgressStatusBand } from "@/lib/progress";
-import { BAND_ROWS, findLowestTopic } from "./helpers";
 
 export type ClassProgressTabProps = {
   units: ClassUnitProgress[];
-  bands: Record<ProgressStatusBand, number>;
   studentCount: number;
 };
 
 /**
- * Progress tab on class detail: hairline unit accordion with topic coverage bars
- * ("TEACH AGAIN?" under 30%) on the left, and class-level status band totals on the right.
+ * Progress tab on class detail: full-width hairline unit accordion with topic coverage bars
+ * ("TEACH AGAIN?" under 30%).
  */
-export function ClassProgressTab({ units, bands, studentCount }: ClassProgressTabProps) {
+export function ClassProgressTab({ units, studentCount }: ClassProgressTabProps) {
   const [openUnits, setOpenUnits] = useState<Set<string>>(() => new Set(units[0] ? [units[0].id] : []));
-  const lowestTopic = findLowestTopic(units, studentCount);
 
   function toggleUnit(unitId: string) {
     setOpenUnits((prev) => {
@@ -34,80 +30,27 @@ export function ClassProgressTab({ units, bands, studentCount }: ClassProgressTa
   }
 
   return (
-    <div className="grid gap-10 lg:grid-cols-faculty lg:items-start lg:gap-14">
-      <div className="min-w-0">
-        <Section title="Units" count={units.length}>
-          {lowestTopic !== null ? (
-            <p className="text-small text-muted">
-              Least covered:{" "}
-              <strong className="font-extrabold text-ink">{lowestTopic.title}</strong>{" "}
-              <span className="tabular-nums">{`(${clampPercent(lowestTopic.coveredPercent)}% of the class)`}</span>
-            </p>
-          ) : null}
-
-          {units.length === 0 ? (
-            <EmptyState
-              title="No syllabus units yet"
-              body="Units and topics appear here once the department adds the syllabus for this subject."
+    <Section title="Units" count={units.length}>
+      {units.length === 0 ? (
+        <EmptyState
+          title="No syllabus units yet"
+          body="Units and topics appear here once the department adds the syllabus for this subject."
+        />
+      ) : (
+        <ul aria-label="Units" className="border-t border-line">
+          {units.map((unit, index) => (
+            <UnitAccordionRow
+              key={unit.id}
+              unit={unit}
+              index={index}
+              studentCount={studentCount}
+              open={openUnits.has(unit.id)}
+              onToggle={() => toggleUnit(unit.id)}
             />
-          ) : (
-            <ul aria-label="Units" className="border-t border-line">
-              {units.map((unit, index) => (
-                <UnitAccordionRow
-                  key={unit.id}
-                  unit={unit}
-                  index={index}
-                  studentCount={studentCount}
-                  open={openUnits.has(unit.id)}
-                  onToggle={() => toggleUnit(unit.id)}
-                />
-              ))}
-            </ul>
-          )}
-        </Section>
-      </div>
-
-      <aside className="grid gap-4 lg:sticky lg:top-8 lg:border-l lg:border-line lg:pl-10">
-        <Section title="Where the class stands">
-          <dl className="grid border-t border-line">
-            {BAND_ROWS.map((band) => {
-              const count = bands[band.key];
-              const share =
-                studentCount > 0 ? Math.min(100, Math.round((count / studentCount) * 100)) : 0;
-
-              return (
-                <div key={band.key} className="grid gap-2 border-b border-line py-3">
-                  <div className="flex items-baseline justify-between gap-3">
-                    <dt className="text-small font-bold text-ink">{band.label}</dt>
-                    <dd
-                      className={cx(
-                        "font-display text-row tabular-nums",
-                        count === 0 ? "font-semibold text-muted" : "font-extrabold text-ink",
-                      )}
-                    >
-                      {count}
-                      <span className="sr-only">{count === 1 ? " student" : " students"}</span>
-                    </dd>
-                  </div>
-                  <div
-                    role="img"
-                    aria-label={`${band.label}: ${count} of ${studentCount} students (${share}%)`}
-                    className="h-2 w-full overflow-hidden rounded-pill bg-line"
-                  >
-                    <span
-                      style={{ width: `${share}%` }}
-                      className={cx("block h-full origin-left animate-grow rounded-pill", band.barTone)}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </dl>
-
-          <p className="text-hint text-muted">Totals only. Students&apos; notes stay private.</p>
-        </Section>
-      </aside>
-    </div>
+          ))}
+        </ul>
+      )}
+    </Section>
   );
 }
 
@@ -142,7 +85,7 @@ function UnitAccordionRow({ unit, index, studentCount, open, onToggle }: UnitAcc
           </span>
           <span
             aria-hidden="true"
-            className="hidden h-2 w-44 flex-none overflow-hidden rounded-pill bg-line md:block xl:w-56"
+            className="hidden h-2 w-44 flex-none overflow-hidden rounded-pill bg-line md:block md:w-56 xl:w-72"
           >
             <span
               style={{ width: `${unitPercent}%` }}
@@ -201,7 +144,7 @@ function UnitAccordionRow({ unit, index, studentCount, open, onToggle }: UnitAcc
                       ) : null}
                       <span
                         aria-hidden="true"
-                        className="hidden h-1.5 w-28 flex-none overflow-hidden rounded-pill bg-line sm:block xl:w-36"
+                        className="hidden h-1.5 w-28 flex-none overflow-hidden rounded-pill bg-line sm:block sm:w-32 xl:w-44"
                       >
                         <span
                           style={{ width: `${topicPercent}%` }}
