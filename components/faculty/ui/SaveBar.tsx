@@ -45,9 +45,7 @@ export function SaveBar({
         aria-hidden={!visible}
         className={cx(
           "fixed right-3 bottom-savebar left-3 z-30 mx-auto max-w-savebar transition duration-base ease-spring",
-          besidePanel
-            ? "xl:right-sidebar xl:left-3"
-            : "xl:group-data-side/page:right-sidebar xl:group-data-side/page:left-0",
+          besidePanel && "xl:right-side-panel xl:left-3",
           visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0",
         )}
       >

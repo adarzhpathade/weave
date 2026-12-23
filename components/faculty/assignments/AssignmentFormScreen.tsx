@@ -685,12 +685,13 @@ function AssignmentFormBody(props: BodyProps) {
                 </Button>
                 <Button
                   id={previewButtonId}
-                  variant="outline"
+                  variant="ghost"
                   data-panel-trigger
                   aria-expanded={previewOpen}
                   aria-controls={previewPanelId}
                   disabled={busy || deleting}
                   onClick={() => setPreviewOpen((open) => !open)}
+                  className="hover:border-ink hover:bg-surface aria-expanded:border-ink aria-expanded:bg-surface"
                 >
                   Preview
                 </Button>
