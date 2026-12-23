@@ -31,7 +31,7 @@ before the next one starts. Scope is the **core** in `PROJECT_OVERVIEW.md`; extr
 
 ## Phase 3 — Department-ready
 - [ ] 3.1 Admin CSV import (student list, syllabus + program semester plan); move divisions to the next semester
-- [ ] 3.2 Faculty web panel: create assignments, mark status + marks, upload material, class progress
+- [x] 3.2 Faculty web panel: create assignments, mark status + marks, upload material, class progress
 - [ ] 3.3 Hardening: security review, rate limits, error logging, backups
 - [ ] 3.4 Load test (k6, 200 VUs) + Lighthouse + a11y pass
 - [ ] 3.5 Pilot with one division; collect feedback

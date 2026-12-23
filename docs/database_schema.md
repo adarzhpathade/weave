@@ -35,6 +35,7 @@ subject in a different `semester`, and CY's extra subjects simply have no CSIT r
 | `users` | Anyone who can log in | `id` (= Neon Auth user id), `email` (unique), `name`, `role` enum (`student` / `faculty` / `admin`), `image_url` (nullable) |
 | `students` | The department's student list (CSV) — exists **before** the student signs in | `id`, `user_id` (nullable, unique → `users`, set null), `email` (unique), `full_name`, `enrollment_no` (unique — the only college ID we store), `division_id` (→ `divisions`, restrict), `phone` (nullable), `status` enum (`active` / `inactive`), `notify_deadline`, `notify_new_assignment`, `notify_status` (booleans, default `true`) |
 | `student_electives` | The elective option a student picked per group | `id`, `student_id` (→ `students`, cascade), `program_id` (→ `programs`, restrict), `elective_group`, `subject_id` (→ `subjects`, restrict) — unique `(student_id, elective_group)` |
+| `faculty_teaching` | Which subject + division pairs a faculty member teaches | `id`, `user_id` (→ `users`, cascade), `subject_id` (→ `subjects`, restrict), `division_id` (→ `divisions`, restrict) — unique `(user_id, subject_id, division_id)` |
 
 **Sign-in gate:** after Neon Auth signs someone in, the app looks up `students.email`. Found → link `user_id`, show onboarding.
 Not found → sign out with "Ask your department to add you". This also limits the app to the college without relying on the email domain.
@@ -117,6 +118,7 @@ erDiagram
 - `units (subject_id, order)` unique; `topics (unit_id, order)` unique
 - `users (email)` unique; `students (email)` unique, `students (user_id)` unique, `students (enrollment_no)` unique, `students (division_id)`
 - `student_electives (student_id, elective_group)` unique (covers `student_id` prefix lookups), `student_electives (subject_id)`
+- `faculty_teaching (user_id, subject_id, division_id)` unique, `faculty_teaching (division_id, subject_id)`
 - `notes (owner_id, updated_at desc)`, GIN on `notes (search_vector)`
 - `note_links (note_id, topic_id)` unique, `note_links (note_id, target_note_id)` unique, `note_links (topic_id)`, `note_links (target_note_id)`
 - `assignments (subject_id, due_at)`, `assignment_divisions (assignment_id, division_id)` unique, `assignment_divisions (division_id)`, `assignment_marks (assignment_id, student_id)` unique, `assignment_marks (student_id)`
@@ -133,5 +135,5 @@ erDiagram
 - CSIT-2 sem 5 demo content: 6 assignments (3 upcoming within 7 days, 3 past with mixed `submitted`/`late`/`not_submitted` marks), 4 announcements (CN class test moved to Friday, Unit 3 slides uploaded, No lectures on Monday, Assignment 3 posted; 2 unread), and 5 notes for Aarav Sharma (including `"Round Robin vs priority"`) with topic links and a note-to-note link.
 
 ## Later tables (added in their phase, not in v1)
-- **Phase 3 (faculty):** `faculty_teaching` (faculty, subject, division), `resources` (uploaded files in the `materials` bucket).
+- **Phase 3 (faculty):** `resources` (uploaded files in the `materials` bucket). (`faculty_teaching` is now in `lib/db/schema/people.ts`.)
 - **Phase 4 (extras):** `resource_chunks` + `note_chunks` (pgvector embeddings), `quizzes`, `quiz_attempts`, `ai_conversations`, `ai_messages`, `ai_usage`.

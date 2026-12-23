@@ -57,6 +57,7 @@ Adding a major library needs the user's OK. Small utilities are fine if they cle
 app/                     routes (Server Components by default)
   (public)/              landing, login
   (app)/                 student PWA screens (floating menu pill + full-screen menu, notifications bell panel)
+  (faculty)/             teacher app: today, classes, assignments, marking, announcements
   api/                   streaming AI, uploads, push, cron
 components/
   ui/                    restyled primitives (Button, Card, Sheet, ...)
