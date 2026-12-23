@@ -122,7 +122,7 @@ footer{padding-top:40px;padding-bottom:40px;color:var(--muted);font-size:14px}
 </main>
 
 <footer>
-  Weave &middot; Team DevZ &middot; CSIT department, Acropolis Institute of Technology and Research, Indore.<br>
+  Weave &middot; Team DevZ &middot; CSIT department, Acropolis Institute of Technology and Research, Indore. &middot; Guide: Prof. Shweta Gupta &middot; Coordinators: Prof. Chanchal Bansal, Prof. Nidhi Nigam<br>
   Simplified on purpose: the real database has 19 tables (it also keeps users, push subscriptions, announcements, student electives, reminders and more). In the database a note belongs to the student's login account, here it is shown as the student's note to keep it simple.
 </footer>
 
@@ -140,7 +140,7 @@ const ENT=[
  {id:'pro',t:'Program',g:'college',x:200,y:140,table:'programs',what:'A degree program of the department. There are two: CSIT and CY (Cyber Security).',
   attrs:[['id',50,90,1,'Unique ID of the program.'],['name',50,190,0,'Name of the program (its code is CSIT or CY).']]},
  {id:'div',t:'Division',g:'college',x:200,y:330,table:'divisions',what:'One class group of a program, for one admission year, for example CSIT-1, CSIT-2 or CY. Each division is in one semester (3 to 8) at a time.',
-  attrs:[['id',40,290,1,'Unique ID of the division.'],['name',40,345,0,'Name such as CSIT-1.'],['semester',70,400,0,'The semester the division is in now (3 to 8).']]},
+  attrs:[['id',40,290,1,'Unique ID of the division.'],['name',40,345,0,'Name such as CSIT-1.'],['current_semester',100,395,0,'The semester the division is in now (3 to 8).']]},
  {id:'stu',t:'Student',g:'people',x:200,y:520,table:'students',what:'A student on the department list. Only students on this list can sign in. The row is linked to a login the first time the student signs in.',
   attrs:[['id',40,480,1,'Unique ID of the student.'],['name',40,535,0,'Full name.'],['enrollment_no',80,600,0,'College enrollment number. It is unique.']]},
  {id:'sub',t:'Subject',g:'syllabus',x:720,y:140,table:'subjects',what:'A subject is defined once, with its units and topics. Each program then places it into a semester of its own plan.',

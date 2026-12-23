@@ -22,6 +22,7 @@ const eslintConfig = defineConfig([
     "test-results/**",
     "lib/db/migrations/**",
     "logs/**",
+    "docs/academic/**", // render scripts for the documents, not app code
   ]),
 ]);
 

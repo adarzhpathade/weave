@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weave: Minor Project Report (Team DevZ)</title>
+<style>
+@page { size: A4; margin: 25mm 20mm 25mm 25mm; }
+@page cover { size: A4; margin: 0; }
+html, body { margin: 0; padding: 0; background: #fff; color: #000; }
+body {
+  font-family: "Times New Roman", Times, "Liberation Serif", serif;
+  font-size: 12pt;
+  line-height: 1.5;
+  text-align: justify;
+  hyphens: auto;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+p { margin: 0 0 8pt; orphans: 3; widows: 3; }
+ul, ol { margin: 0 0 8pt 0; padding-left: 22pt; }
+li { margin-bottom: 3pt; }
+b, strong { font-weight: bold; }
+i, em { font-style: italic; }
+a { color: #000; text-decoration: none; }
+
+/* Cover and front pages */
+section.cover { page: cover; height: 285mm; overflow: hidden; text-align: center; padding-top: 0; position: relative; }
+section.cover .c-inst { font-size: 14pt; font-weight: bold; margin-top: 14mm; line-height: 1.35; }
+section.cover .c-dept { font-size: 12pt; margin-top: 3mm; }
+section.cover .c-title { font-size: 19pt; font-weight: bold; margin: 16mm 10mm 8mm; line-height: 1.3; }
+section.cover .c-sub { font-size: 12pt; font-style: italic; margin-bottom: 14mm; }
+section.cover .c-label { font-size: 11pt; margin: 0; }
+section.cover .c-names { font-size: 12.5pt; margin: 10mm 0 2mm; line-height: 1.6; }
+section.cover .c-names span { display: inline-block; min-width: 92mm; text-align: left; }
+section.cover .c-line { display: inline-block; width: 40mm; border-bottom: 0.6pt solid #000; height: 0; margin-left: 4mm; vertical-align: baseline; }
+section.cover .c-guide { font-size: 12pt; margin-top: 12mm; line-height: 1.6; }
+section.cover .c-session { font-size: 12pt; margin-top: 10mm; font-weight: bold; }
+
+.page-front { break-before: page; }
+h1.nonum { text-align: center; font-size: 16pt; font-weight: bold; margin: 0 0 18pt; line-height: 1.3; break-before: page; break-after: avoid; }
+h1.chap { text-align: center; font-size: 16pt; font-weight: bold; margin: 0 0 20pt; line-height: 1.3; break-before: page; break-after: avoid; }
+h1.app { text-align: center; font-size: 16pt; font-weight: bold; margin: 0 0 18pt; break-before: page; break-after: avoid; }
+h1.chap .chapno { display: block; font-size: 12pt; font-weight: bold; letter-spacing: 0.04em; margin-bottom: 4pt; }
+h2 { font-size: 12pt; font-weight: bold; margin: 16pt 0 6pt; text-align: left; line-height: 1.4; break-after: avoid; }
+h2.sub { font-size: 12pt; font-weight: bold; margin: 14pt 0 6pt; text-align: left; break-after: avoid; }
+h3 { font-size: 12pt; font-weight: bold; font-style: italic; margin: 12pt 0 4pt; text-align: left; break-after: avoid; }
+.hnum { margin-right: 4pt; }
+
+/* Declarations and certificate */
+.decl p { text-align: justify; }
+.decl .sigrow { display: flex; justify-content: space-between; margin-top: 26mm; }
+.decl .sigblock { width: 46%; text-align: center; font-size: 11.5pt; line-height: 1.4; }
+.decl .sigline { border-top: 0.6pt solid #000; margin-bottom: 3pt; }
+.blankline { display: inline-block; min-width: 46mm; border-bottom: 0.6pt solid #000; }
+.names-table td { padding: 5pt 4pt; font-size: 12pt; }
+
+/* Abstract */
+.abstract p { text-align: justify; }
+.keywords { margin-top: 10pt; }
+
+/* Contents, figures, tables */
+.tocl { display: flex; align-items: baseline; font-size: 11.5pt; line-height: 1.55; text-align: left; margin: 0 0 1pt; break-inside: avoid; }
+.tocl .tt { flex: 0 1 auto; max-width: 92%; }
+.tocl .dots { flex: 1 1 auto; border-bottom: 0.6pt dotted #000; margin: 0 4pt; transform: translateY(-3pt); min-width: 12pt; }
+.tocl .pg { flex: 0 0 auto; min-width: 14pt; text-align: right; font-variant-numeric: tabular-nums; }
+.tocl.l2 { padding-left: 14pt; font-size: 11pt; }
+.toc-head { font-weight: bold; margin: 16pt 0 4pt; text-align: left; font-size: 12pt; }
+
+/* Figures */
+figure { margin: 14pt 0 16pt; text-align: center; break-inside: avoid; page-break-inside: avoid; }
+figure .figbody { display: block; }
+figcaption { font-size: 10.5pt; line-height: 1.35; text-align: center; margin-top: 6pt; }
+figure.wide .figbody { width: 100%; }
+.fig-svg { width: 100%; height: auto; display: block; margin: 0 auto; }
+figure.half .figbody { width: 84%; margin: 0 auto; }
+.phones { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 3mm 3mm; margin: 6pt 0 2pt; }
+.phones figure { margin: 0; width: 31%; }
+.phones img { height: 98mm; width: auto; border: 0.5pt solid #000; display: block; }
+.phones-two img { height: 112mm; }
+.phones figcaption { font-size: 9.5pt; margin-top: 4pt; }
+.desk figure { margin: 10pt 0; }
+.desk img { width: 100%; border: 0.5pt solid #000; display: block; }
+.desk2 { display: flex; justify-content: space-between; }
+.desk2 figure { width: 48%; }
+.desk2 img { width: 100%; border: 0.5pt solid #000; display: block; }
+
+/* Tables */
+table { border-collapse: collapse; width: 100%; font-size: 9.8pt; line-height: 1.32; text-align: left; margin: 6pt 0 14pt; break-inside: auto; }
+caption { caption-side: top; font-size: 10.5pt; text-align: left; margin-bottom: 4pt; line-height: 1.35; break-after: avoid; }
+caption b { font-weight: bold; }
+th, td { border: 0.5pt solid #000; padding: 3pt 5pt; vertical-align: top; text-align: left; }
+th { font-weight: bold; }
+tr { break-inside: avoid; page-break-inside: avoid; }
+thead { display: table-header-group; }
+td.c, th.c { text-align: center; }
+.tbl-note { font-size: 9.5pt; line-height: 1.3; margin: -8pt 0 12pt; text-align: left; }
+
+/* Code */
+pre.code { font-family: "Courier New", Consolas, "Liberation Mono", monospace; font-size: 8.6pt; line-height: 1.32; border: 0.5pt solid #000; padding: 6pt 8pt; margin: 6pt 0 12pt; white-space: pre-wrap; word-wrap: break-word; text-align: left; break-inside: avoid; }
+code { font-family: "Courier New", Consolas, monospace; font-size: 10pt; }
+
+/* Misc */
+.note { font-size: 10.5pt; line-height: 1.35; border-left: 1.5pt solid #000; padding: 2pt 0 2pt 8pt; margin: 8pt 0 10pt; text-align: left; }
+.keep { break-inside: avoid; }
+.small { font-size: 10.5pt; line-height: 1.35; }
+.center { text-align: center; }
+.nojust { text-align: left; }
+.status-b { font-weight: bold; }
+.ref p { margin: 0 0 5pt 24pt; text-indent: -24pt; font-size: 11pt; line-height: 1.35; text-align: left; }
+.abbr td:first-child { width: 24%; font-weight: bold; }
+.step li { margin-bottom: 4pt; }
+
+</style>
+</head>
+<body>
+<section class="cover">
+  <p class="c-inst">ACROPOLIS INSTITUTE OF TECHNOLOGY AND RESEARCH, INDORE</p>
+  <p class="c-dept">(Affiliated to Rajiv Gandhi Proudyogiki Vishwavidyalaya, Bhopal)</p>
+  <p class="c-dept"><b>Department of Computer Science and Information Technology</b></p>
+  <p class="c-label" style="margin-top:14mm">A Minor Project Report on</p>
+  <p class="c-title">Weave: A Syllabus-Mapped Progressive Web App for Linking Student Notes, Learning Progress and Deadlines</p>
+  <p class="c-label">Submitted by</p>
+  <p class="c-names">
+    <span>Adarsh Pathade</span> <span class="c-line"></span> <br>
+    <span>Aashi Sajjan</span> <span class="c-line"></span> <br>
+    <span>Aashi Bindal</span> <span class="c-line"></span> <br>
+    <span>Farhin Khan</span> <span class="c-line"></span>
+  </p>
+  <p class="c-label" style="margin-top:2mm">Team DevZ</p>
+  <p class="c-guide">Under the guidance of<br><b>Prof. Shweta Gupta</b><br>Project Coordinators: <b>Prof. Chanchal Bansal</b> and <b>Prof. Nidhi Nigam</b></p>
+  <p class="c-session">Session 2026&ndash;27 &nbsp;|&nbsp; Minor Project</p>
+</section>
+
+<section class="front decl">
+<h1 class="nonum" id="h1">CERTIFICATE</h1>
+<p style="text-align:justify">This is to certify that the minor project report entitled <i>&ldquo;Weave: A Syllabus-Mapped Progressive Web App for Linking Student Notes, Learning Progress and Deadlines&rdquo;</i> is submitted by Adarsh Pathade, Aashi Sajjan, Aashi Bindal and Farhin Khan (Team DevZ) in partial fulfilment of the requirements for the Minor Project of the Bachelor of Technology in Computer Science and Information Technology, Acropolis Institute of Technology and Research, Indore, affiliated to Rajiv Gandhi Proudyogiki Vishwavidyalaya, Bhopal, during the session 2026&ndash;27.</p>
+<p style="text-align:justify">The work presented in this report was carried out by the students under our guidance. To the best of our knowledge, the report has not been submitted to any other university or institute for the award of any degree.</p>
+<div class="sigrow" style="margin-top:20mm"><div class="sigblock"><div class="sigline"></div>Prof. Shweta Gupta<br>Guide</div><div class="sigblock"><div class="sigline"></div>Prof. Chanchal Bansal<br>Project Coordinator</div></div>
+<div class="sigrow" style="margin-top:20mm"><div class="sigblock"><div class="sigline"></div>Prof. Nidhi Nigam<br>Project Coordinator</div><div class="sigblock"><div class="sigline"></div>Head of Department<br><span class="blankline" style="min-width:50mm"></span><br>Department of Computer Science and Information Technology</div></div>
+<p class="small" style="margin-top:14mm">Date: __________________ &nbsp;&nbsp;&nbsp; Place: Indore</p>
+</section>
+
+<section class="front decl">
+<h1 class="nonum" id="h2">DECLARATION</h1>
+<p style="text-align:justify">We hereby declare that the work presented in this report is our own. Where we have used the work, ideas or text of others, the sources are cited in the references chapter. The report has not been submitted to any other university or institute for the award of any degree.</p>
+<table class="names-table" style="margin-top:10mm">
+<thead><tr><th style="width:8%">S. No.</th><th style="width:40%">Name of the student</th><th style="width:26%">Enrollment number</th><th>Signature</th></tr></thead>
+<tbody>
+<tr><td class="c">1.</td><td>Adarsh Pathade</td><td>__________________</td><td>&nbsp;</td></tr>
+<tr><td class="c">2.</td><td>Aashi Sajjan</td><td>__________________</td><td>&nbsp;</td></tr>
+<tr><td class="c">3.</td><td>Aashi Bindal</td><td>__________________</td><td>&nbsp;</td></tr>
+<tr><td class="c">4.</td><td>Farhin Khan</td><td>__________________</td><td>&nbsp;</td></tr>
+</tbody></table>
+<p class="small" style="margin-top:14mm">Date: __________________ &nbsp;&nbsp;&nbsp; Place: Indore</p>
+</section>
+
+<section class="front">
+<h1 class="nonum" id="h3">ACKNOWLEDGEMENT</h1>
+<p style="text-align:justify">We express our sincere gratitude to our guide, <b>Prof. Shweta Gupta</b>, for her steady guidance, her reviews of our design and her patience through every stage of this minor project. Her questions on the requirements and the progress model shaped much of the work in this report.</p>
+<p style="text-align:justify">We thank our project coordinators, <b>Prof. Chanchal Bansal</b> and <b>Prof. Nidhi Nigam</b>, for their coordination, their review of our progress and their advice on the presentation of this report.</p>
+<p style="text-align:justify">We thank the Head of Department and the faculty of the Department of Computer Science and Information Technology, Acropolis Institute of Technology and Research, Indore, for their support and for providing the academic environment in which this project was carried out.</p>
+<p style="text-align:justify">Finally, we thank our families and friends for their encouragement throughout the project.</p>
+<p style="text-align:right;margin-top:14mm">Team DevZ<br>Adarsh Pathade &middot; Aashi Sajjan &middot; Aashi Bindal &middot; Farhin Khan</p>
+</section>
+
+<section class="front abstract">
+<h1 class="nonum" id="h4">ABSTRACT</h1>
+<p>Undergraduate students keep their syllabus, personal notes and assignment deadlines in separate places. This makes it hard for them to see which topics they have studied and which deadlines are close. Weave is an installable Progressive Web App (PWA) for the students of a university computer science department. It models the official syllabus as semesters, subjects, units and topics. Each student writes private Markdown notes that link to topics and to other notes, with backlinks. A transparent progress formula turns these links into coverage figures for every topic, unit, subject and semester. Assignments, which are still submitted on paper, appear with live countdowns. Web Push reminders are sent for deadlines and for new or marked assignments. Sign-in uses a six-digit email code and is limited to students on the department list. The system is built with Next.js 16, React 19, Neon Postgres with the pgvector extension, Drizzle ORM, Neon Auth and a hand-written service worker, and it is deployed on Vercel.</p>
+<p>At the time of writing, the student side is built and live. It has 19 database tables, a seeded Semester 5 syllabus with 40 units and 203 topics checked against the official source, and 70 unit tests that pass. Faculty tools, the admin import, material upload, the AI tutor and practice quizzes are designed but not yet built. Performance, accessibility and load targets are defined. They will be measured before a pilot with students. The report describes the requirements, the design, the implementation, the testing and the plan for future work.</p>
+<p class="keywords"><b>Keywords:</b> Progressive Web App, syllabus mapping, personal knowledge management, learning progress tracking, retrieval-augmented generation, Web Push notifications.</p>
+</section>
+
+<section class="front">
+<h1 class="nonum" id="h5">TABLE OF CONTENTS</h1>
+<div class="tocl"><span class="tt">Certificate</span><span class="dots"></span><span class="pg" data-key="CERTIFICATE" data-zone="front" data-cur="toc">i</span></div>
+<div class="tocl"><span class="tt">Declaration</span><span class="dots"></span><span class="pg" data-key="DECLARATION" data-zone="front" data-cur="toc">ii</span></div>
+<div class="tocl"><span class="tt">Acknowledgement</span><span class="dots"></span><span class="pg" data-key="ACKNOWLEDGEMENT" data-zone="front" data-cur="toc">iii</span></div>
+<div class="tocl"><span class="tt">Abstract</span><span class="dots"></span><span class="pg" data-key="ABSTRACT" data-zone="front" data-cur="toc">iv</span></div>
+<div class="tocl"><span class="tt">List of figures</span><span class="dots"></span><span class="pg" data-key="LIST OF FIGURES" data-zone="lists" data-cur="toc">vii</span></div>
+<div class="tocl"><span class="tt">List of tables</span><span class="dots"></span><span class="pg" data-key="LIST OF TABLES" data-zone="lists" data-cur="toc">viii</span></div>
+<div class="tocl"><span class="tt">Abbreviations</span><span class="dots"></span><span class="pg" data-key="ABBREVIATIONS" data-zone="tail" data-cur="toc">ix</span></div>
+<div class="tocl"><span class="tt">1&nbsp;&nbsp;Introduction</span><span class="dots"></span><span class="pg" data-key="CHAPTER1" data-zone="body" data-cur="toc">1</span></div>
+<div class="tocl l2"><span class="tt">1.1&nbsp;&nbsp;Background</span><span class="dots"></span><span class="pg" data-key="1.1 Background" data-zone="body" data-cur="toc">1</span></div>
+<div class="tocl l2"><span class="tt">1.2&nbsp;&nbsp;Problem Statement</span><span class="dots"></span><span class="pg" data-key="1.2 Problem Statement" data-zone="body" data-cur="toc">1</span></div>
+<div class="tocl l2"><span class="tt">1.3&nbsp;&nbsp;Motivation</span><span class="dots"></span><span class="pg" data-key="1.3 Motivation" data-zone="body" data-cur="toc">1</span></div>
+<div class="tocl l2"><span class="tt">1.4&nbsp;&nbsp;Objectives</span><span class="dots"></span><span class="pg" data-key="1.4 Objectives" data-zone="body" data-cur="toc">2</span></div>
+<div class="tocl l2"><span class="tt">1.5&nbsp;&nbsp;Scope of the Project</span><span class="dots"></span><span class="pg" data-key="1.5 Scope of the Project" data-zone="body" data-cur="toc">2</span></div>
+<div class="tocl l2"><span class="tt">1.6&nbsp;&nbsp;Organisation of the Report</span><span class="dots"></span><span class="pg" data-key="1.6 Organisation of the Report" data-zone="body" data-cur="toc">2</span></div>
+<div class="tocl"><span class="tt">2&nbsp;&nbsp;Literature Review</span><span class="dots"></span><span class="pg" data-key="CHAPTER2" data-zone="body" data-cur="toc">4</span></div>
+<div class="tocl l2"><span class="tt">2.1&nbsp;&nbsp;Learning Management Systems</span><span class="dots"></span><span class="pg" data-key="2.1 Learning Management Systems" data-zone="body" data-cur="toc">4</span></div>
+<div class="tocl l2"><span class="tt">2.2&nbsp;&nbsp;Note-Taking and Personal Knowledge Management</span><span class="dots"></span><span class="pg" data-key="2.2 Note-Taking and Personal Knowledge Management" data-zone="body" data-cur="toc">4</span></div>
+<div class="tocl l2"><span class="tt">2.3&nbsp;&nbsp;Self-Regulated Learning and Retrieval Practice</span><span class="dots"></span><span class="pg" data-key="2.3 Self-Regulated Learning and Retrieval Practice" data-zone="body" data-cur="toc">4</span></div>
+<div class="tocl l2"><span class="tt">2.4&nbsp;&nbsp;Concept Maps and Knowledge Graphs</span><span class="dots"></span><span class="pg" data-key="2.4 Concept Maps and Knowledge Graphs" data-zone="body" data-cur="toc">4</span></div>
+<div class="tocl l2"><span class="tt">2.5&nbsp;&nbsp;Large Language Models in Education</span><span class="dots"></span><span class="pg" data-key="2.5 Large Language Models in Education" data-zone="body" data-cur="toc">4</span></div>
+<div class="tocl l2"><span class="tt">2.6&nbsp;&nbsp;Progressive Web Apps</span><span class="dots"></span><span class="pg" data-key="2.6 Progressive Web Apps" data-zone="body" data-cur="toc">5</span></div>
+<div class="tocl l2"><span class="tt">2.7&nbsp;&nbsp;Comparison with Existing Tools</span><span class="dots"></span><span class="pg" data-key="2.7 Comparison with Existing Tools" data-zone="body" data-cur="toc">5</span></div>
+<div class="tocl l2"><span class="tt">2.8&nbsp;&nbsp;Research Gap</span><span class="dots"></span><span class="pg" data-key="2.8 Research Gap" data-zone="body" data-cur="toc">5</span></div>
+<div class="tocl"><span class="tt">3&nbsp;&nbsp;Requirement Analysis</span><span class="dots"></span><span class="pg" data-key="CHAPTER3" data-zone="body" data-cur="toc">6</span></div>
+<div class="tocl l2"><span class="tt">3.1&nbsp;&nbsp;Requirement Gathering</span><span class="dots"></span><span class="pg" data-key="3.1 Requirement Gathering" data-zone="body" data-cur="toc">6</span></div>
+<div class="tocl l2"><span class="tt">3.2&nbsp;&nbsp;Functional Requirements</span><span class="dots"></span><span class="pg" data-key="3.2 Functional Requirements" data-zone="body" data-cur="toc">6</span></div>
+<div class="tocl l2"><span class="tt">3.3&nbsp;&nbsp;Non-Functional Requirements</span><span class="dots"></span><span class="pg" data-key="3.3 Non-Functional Requirements" data-zone="body" data-cur="toc">7</span></div>
+<div class="tocl l2"><span class="tt">3.4&nbsp;&nbsp;Feasibility Study</span><span class="dots"></span><span class="pg" data-key="3.4 Feasibility Study" data-zone="body" data-cur="toc">8</span></div>
+<div class="tocl l2"><span class="tt">3.5&nbsp;&nbsp;Hardware and Software Requirements</span><span class="dots"></span><span class="pg" data-key="3.5 Hardware and Software Requirements" data-zone="body" data-cur="toc">9</span></div>
+<div class="tocl l2"><span class="tt">3.6&nbsp;&nbsp;Assumptions and Constraints</span><span class="dots"></span><span class="pg" data-key="3.6 Assumptions and Constraints" data-zone="body" data-cur="toc">9</span></div>
+<div class="tocl"><span class="tt">4&nbsp;&nbsp;System Design</span><span class="dots"></span><span class="pg" data-key="CHAPTER4" data-zone="body" data-cur="toc">10</span></div>
+<div class="tocl l2"><span class="tt">4.1&nbsp;&nbsp;Architecture</span><span class="dots"></span><span class="pg" data-key="4.1 Architecture" data-zone="body" data-cur="toc">10</span></div>
+<div class="tocl l2"><span class="tt">4.2&nbsp;&nbsp;Use Cases</span><span class="dots"></span><span class="pg" data-key="4.2 Use Cases" data-zone="body" data-cur="toc">11</span></div>
+<div class="tocl l2"><span class="tt">4.3&nbsp;&nbsp;Data Flow Diagrams</span><span class="dots"></span><span class="pg" data-key="4.3 Data Flow Diagrams" data-zone="body" data-cur="toc">12</span></div>
+<div class="tocl l2"><span class="tt">4.4&nbsp;&nbsp;Database Design</span><span class="dots"></span><span class="pg" data-key="4.4 Database Design" data-zone="body" data-cur="toc">15</span></div>
+<div class="tocl l2"><span class="tt">4.5&nbsp;&nbsp;Sequence Diagrams</span><span class="dots"></span><span class="pg" data-key="4.5 Sequence Diagrams" data-zone="body" data-cur="toc">17</span></div>
+<div class="tocl l2"><span class="tt">4.6&nbsp;&nbsp;Progress Model</span><span class="dots"></span><span class="pg" data-key="4.6 Progress Model" data-zone="body" data-cur="toc">19</span></div>
+<div class="tocl l2"><span class="tt">4.7&nbsp;&nbsp;User Interface Design</span><span class="dots"></span><span class="pg" data-key="4.7 User Interface Design" data-zone="body" data-cur="toc">21</span></div>
+<div class="tocl"><span class="tt">5&nbsp;&nbsp;Implementation</span><span class="dots"></span><span class="pg" data-key="CHAPTER5" data-zone="body" data-cur="toc">22</span></div>
+<div class="tocl l2"><span class="tt">5.1&nbsp;&nbsp;Technology Stack and the Reasons for the Choices</span><span class="dots"></span><span class="pg" data-key="5.1 Technology Stack and the Reasons for the Choices" data-zone="body" data-cur="toc">22</span></div>
+<div class="tocl l2"><span class="tt">5.2&nbsp;&nbsp;Module-Wise Description</span><span class="dots"></span><span class="pg" data-key="5.2 Module-Wise Description" data-zone="body" data-cur="toc">23</span></div>
+<div class="tocl l2"><span class="tt">5.3&nbsp;&nbsp;Security Measures in the Code</span><span class="dots"></span><span class="pg" data-key="5.3 Security Measures in the Code" data-zone="body" data-cur="toc">27</span></div>
+<div class="tocl l2"><span class="tt">5.4&nbsp;&nbsp;Development Process and Checks</span><span class="dots"></span><span class="pg" data-key="5.4 Development Process and Checks" data-zone="body" data-cur="toc">27</span></div>
+<div class="tocl"><span class="tt">6&nbsp;&nbsp;Testing</span><span class="dots"></span><span class="pg" data-key="CHAPTER6" data-zone="body" data-cur="toc">29</span></div>
+<div class="tocl l2"><span class="tt">6.1&nbsp;&nbsp;Test Plan</span><span class="dots"></span><span class="pg" data-key="6.1 Test Plan" data-zone="body" data-cur="toc">29</span></div>
+<div class="tocl l2"><span class="tt">6.2&nbsp;&nbsp;Unit Test Results</span><span class="dots"></span><span class="pg" data-key="6.2 Unit Test Results" data-zone="body" data-cur="toc">29</span></div>
+<div class="tocl l2"><span class="tt">6.3&nbsp;&nbsp;Test Cases and Results</span><span class="dots"></span><span class="pg" data-key="6.3 Test Cases and Results" data-zone="body" data-cur="toc">30</span></div>
+<div class="tocl l2"><span class="tt">6.4&nbsp;&nbsp;Screen Checks Run for This Report</span><span class="dots"></span><span class="pg" data-key="6.4 Screen Checks Run for This Report" data-zone="body" data-cur="toc">32</span></div>
+<div class="tocl l2"><span class="tt">6.5&nbsp;&nbsp;Performance, Accessibility and Load: Targets and Plan</span><span class="dots"></span><span class="pg" data-key="6.5 Performance, Accessibility and Load: Targets and Plan" data-zone="body" data-cur="toc">33</span></div>
+<div class="tocl l2"><span class="tt">6.6&nbsp;&nbsp;Known Gaps in the Testing</span><span class="dots"></span><span class="pg" data-key="6.6 Known Gaps in the Testing" data-zone="body" data-cur="toc">34</span></div>
+<div class="tocl"><span class="tt">7&nbsp;&nbsp;Results and Discussion</span><span class="dots"></span><span class="pg" data-key="CHAPTER7" data-zone="body" data-cur="toc">35</span></div>
+<div class="tocl l2"><span class="tt">7.1&nbsp;&nbsp;Screens of the Student Application</span><span class="dots"></span><span class="pg" data-key="7.1 Screens of the Student Application" data-zone="body" data-cur="toc">35</span></div>
+<div class="tocl l2"><span class="tt">7.2&nbsp;&nbsp;Functional Results</span><span class="dots"></span><span class="pg" data-key="7.2 Functional Results" data-zone="body" data-cur="toc">39</span></div>
+<div class="tocl l2"><span class="tt">7.3&nbsp;&nbsp;Observed Behaviour of the Progress Figures</span><span class="dots"></span><span class="pg" data-key="7.3 Observed Behaviour of the Progress Figures" data-zone="body" data-cur="toc">40</span></div>
+<div class="tocl l2"><span class="tt">7.4&nbsp;&nbsp;Discussion</span><span class="dots"></span><span class="pg" data-key="7.4 Discussion" data-zone="body" data-cur="toc">40</span></div>
+<div class="tocl l2"><span class="tt">7.5&nbsp;&nbsp;Limitations</span><span class="dots"></span><span class="pg" data-key="7.5 Limitations" data-zone="body" data-cur="toc">41</span></div>
+<div class="tocl l2"><span class="tt">7.6&nbsp;&nbsp;Pilot and Usability Study (Planned)</span><span class="dots"></span><span class="pg" data-key="7.6 Pilot and Usability Study (Planned)" data-zone="body" data-cur="toc">41</span></div>
+<div class="tocl"><span class="tt">8&nbsp;&nbsp;Conclusion and Future Scope</span><span class="dots"></span><span class="pg" data-key="CHAPTER8" data-zone="body" data-cur="toc">42</span></div>
+<div class="tocl l2"><span class="tt">8.1&nbsp;&nbsp;Conclusion</span><span class="dots"></span><span class="pg" data-key="8.1 Conclusion" data-zone="body" data-cur="toc">42</span></div>
+<div class="tocl l2"><span class="tt">8.2&nbsp;&nbsp;Future Scope</span><span class="dots"></span><span class="pg" data-key="8.2 Future Scope" data-zone="body" data-cur="toc">42</span></div>
+<div class="tocl"><span class="tt">9&nbsp;&nbsp;References</span><span class="dots"></span><span class="pg" data-key="CHAPTER9" data-zone="body" data-cur="toc">44</span></div>
+<div class="tocl"><span class="tt">Appendix A: User Manual (Student)</span><span class="dots"></span><span class="pg" data-key="Appendix A: User Manual (Student)" data-zone="body" data-cur="toc">46</span></div>
+<div class="tocl"><span class="tt">Appendix B: Demo Account</span><span class="dots"></span><span class="pg" data-key="Appendix B: Demo Account" data-zone="body" data-cur="toc">48</span></div>
+<div class="tocl"><span class="tt">Appendix C: Deployment Guide</span><span class="dots"></span><span class="pg" data-key="Appendix C: Deployment Guide" data-zone="body" data-cur="toc">49</span></div>
+</section>
+
+<section class="front">
+<h1 class="nonum" id="h6">LIST OF FIGURES</h1>
+<div class="tocl"><span class="tt">Fig. 4.1: Architecture of Weave on the main branch. Solid boxes and lines are built. Dashed boxes are planned or not yet configured. The read and write paths run through the Vercel server. The push path runs from the reminder route, through the browser push service, to the service worker.</span><span class="dots"></span><span class="pg" data-key="Fig. 4.1: Architecture of Weave on the main branch. Solid bo" data-zone="body" data-cur="fig">10</span></div>
+<div class="tocl"><span class="tt">Fig. 4.2: Use-case diagram for the student, faculty and admin roles. Solid ellipses are built on the main branch. Dashed ellipses and actors are planned.</span><span class="dots"></span><span class="pg" data-key="Fig. 4.2: Use-case diagram for the student, faculty and admi" data-zone="body" data-cur="fig">12</span></div>
+<div class="tocl"><span class="tt">Fig. 4.3: Data flow diagram, level 0 (context). The student uses Weave. Neon Auth sends the sign-in code. Push services deliver reminders. The scheduler triggers the reminder run once it is configured.</span><span class="dots"></span><span class="pg" data-key="Fig. 4.3: Data flow diagram, level 0 (context). The student " data-zone="body" data-cur="fig">13</span></div>
+<div class="tocl"><span class="tt">Fig. 4.4: Data flow diagram, level 1. Processes 1.0 to 6.0 are built. Process 7.0 and store D6 are planned. Arrows show the direction of the main data movement. Double arrows show reads and writes.</span><span class="dots"></span><span class="pg" data-key="Fig. 4.4: Data flow diagram, level 1. Processes 1.0 to 6.0 a" data-zone="body" data-cur="fig">14</span></div>
+<div class="tocl"><span class="tt">Fig. 4.5: Entity relationship diagram of the 19 tables of the database. Each box lists the primary key and the main columns. Lines show the foreign keys from a parent table to a child table.</span><span class="dots"></span><span class="pg" data-key="Fig. 4.5: Entity relationship diagram of the 19 tables of th" data-zone="body" data-cur="fig">15</span></div>
+<div class="tocl"><span class="tt">Fig. 4.6: Sequence diagram for saving a note (built). The save action returns a typed result, and the editor shows the saved state.</span><span class="dots"></span><span class="pg" data-key="Fig. 4.6: Sequence diagram for saving a note (built). The sa" data-zone="body" data-cur="fig">17</span></div>
+<div class="tocl"><span class="tt">Fig. 4.7: Sequence diagram for a push reminder from the scheduled run (built in code; the schedule that calls it is not yet configured).</span><span class="dots"></span><span class="pg" data-key="Fig. 4.7: Sequence diagram for a push reminder from the sche" data-zone="body" data-cur="fig">18</span></div>
+<div class="tocl"><span class="tt">Fig. 4.8: Sequence diagram for an AI tutor question (planned design, not built). The retrieval step applies the same permission filters as the ordinary queries.</span><span class="dots"></span><span class="pg" data-key="Fig. 4.8: Sequence diagram for an AI tutor question (planned" data-zone="body" data-cur="fig">19</span></div>
+<div class="tocl"><span class="tt">Fig. 7.1: Student screens at 390 px. Top row: Home, Subjects, and a subject detail page. Bottom row: Notes, a note with its editor, and Assignments. Home shows the next deadline with a countdown, the semester progress and the subject tiles.</span><span class="dots"></span><span class="pg" data-key="Fig. 7.1: Student screens at 390 px. Top row: Home, Subjects" data-zone="body" data-cur="fig">36</span></div>
+<div class="tocl"><span class="tt">Fig. 7.2: Left: the syllabus graph at 390 px. Subject, units, topics and notes are drawn as an SVG tree, and the tree continues to the right on a phone. Right: the profile screen, with the student's details and the notification switches.</span><span class="dots"></span><span class="pg" data-key="Fig. 7.2: Left: the syllabus graph at 390 px. Subject, units" data-zone="body" data-cur="fig">37</span></div>
+<div class="tocl"><span class="tt">Fig. 7.3: Home at 1440 px. The layout uses the full width, with the same content and the same progress numbers as the phone layout.</span><span class="dots"></span><span class="pg" data-key="Fig. 7.3: Home at 1440 px. The layout uses the full width, w" data-zone="body" data-cur="fig">38</span></div>
+<div class="tocl"><span class="tt">Fig. 7.4: Notes list at 1440 px. The list shows the notes of the student, with the subject filter and the search box.</span><span class="dots"></span><span class="pg" data-key="Fig. 7.4: Notes list at 1440 px. The list shows the notes of" data-zone="body" data-cur="fig">38</span></div>
+<div class="tocl"><span class="tt">Fig. 7.5: Note editor at 1440 px. The editor holds the Markdown text, the links to topics and notes, and the table of contents and backlinks on the desktop layout.</span><span class="dots"></span><span class="pg" data-key="Fig. 7.5: Note editor at 1440 px. The editor holds the Markd" data-zone="body" data-cur="fig">39</span></div>
+</section>
+
+<section class="front">
+<h1 class="nonum" id="h7">LIST OF TABLES</h1>
+<div class="tocl"><span class="tt">Table 2.1: Comparison of Weave with existing tools</span><span class="dots"></span><span class="pg" data-key="Table 2.1: Comparison of Weave with existing tools" data-zone="body" data-cur="tab">5</span></div>
+<div class="tocl"><span class="tt">Table 3.1: Functional requirements and their status</span><span class="dots"></span><span class="pg" data-key="Table 3.1: Functional requirements and their status" data-zone="body" data-cur="tab">6</span></div>
+<div class="tocl"><span class="tt">Table 3.2: Non-functional requirements and their status</span><span class="dots"></span><span class="pg" data-key="Table 3.2: Non-functional requirements and their status" data-zone="body" data-cur="tab">7</span></div>
+<div class="tocl"><span class="tt">Table 3.3: Hardware and software requirements</span><span class="dots"></span><span class="pg" data-key="Table 3.3: Hardware and software requirements" data-zone="body" data-cur="tab">9</span></div>
+<div class="tocl"><span class="tt">Table 4.1: Layers of the application</span><span class="dots"></span><span class="pg" data-key="Table 4.1: Layers of the application" data-zone="body" data-cur="tab">11</span></div>
+<div class="tocl"><span class="tt">Table 4.2: Data stores of the level 1 diagram and the database tables they hold</span><span class="dots"></span><span class="pg" data-key="Table 4.2: Data stores of the level 1 diagram and the databa" data-zone="body" data-cur="tab">14</span></div>
+<div class="tocl"><span class="tt">Table 4.3: Groups of tables and their purpose</span><span class="dots"></span><span class="pg" data-key="Table 4.3: Groups of tables and their purpose" data-zone="body" data-cur="tab">16</span></div>
+<div class="tocl"><span class="tt">Table 4.4: Main relations and delete rules</span><span class="dots"></span><span class="pg" data-key="Table 4.4: Main relations and delete rules" data-zone="body" data-cur="tab">16</span></div>
+<div class="tocl"><span class="tt">Table 4.5: Status bands of the progress percentage</span><span class="dots"></span><span class="pg" data-key="Table 4.5: Status bands of the progress percentage" data-zone="body" data-cur="tab">20</span></div>
+<div class="tocl"><span class="tt">Table 4.6: Worked example with the built rule (no quiz term)</span><span class="dots"></span><span class="pg" data-key="Table 4.6: Worked example with the built rule (no quiz term)" data-zone="body" data-cur="tab">20</span></div>
+<div class="tocl"><span class="tt">Table 4.7: Planned worked example with the quiz term (Phase 4, not built)</span><span class="dots"></span><span class="pg" data-key="Table 4.7: Planned worked example with the quiz term (Phase " data-zone="body" data-cur="tab">20</span></div>
+<div class="tocl"><span class="tt">Table 4.8: Summary of the interface design decisions</span><span class="dots"></span><span class="pg" data-key="Table 4.8: Summary of the interface design decisions" data-zone="body" data-cur="tab">21</span></div>
+<div class="tocl"><span class="tt">Table 5.1: Technology stack in use and the reason for each choice</span><span class="dots"></span><span class="pg" data-key="Table 5.1: Technology stack in use and the reason for each c" data-zone="body" data-cur="tab">22</span></div>
+<div class="tocl"><span class="tt">Table 5.2: Curriculum data loaded by the seed</span><span class="dots"></span><span class="pg" data-key="Table 5.2: Curriculum data loaded by the seed" data-zone="body" data-cur="tab">24</span></div>
+<div class="tocl"><span class="tt">Table 5.3: Security measures implemented in the code</span><span class="dots"></span><span class="pg" data-key="Table 5.3: Security measures implemented in the code" data-zone="body" data-cur="tab">27</span></div>
+<div class="tocl"><span class="tt">Table 5.4: Checks run before a merge</span><span class="dots"></span><span class="pg" data-key="Table 5.4: Checks run before a merge" data-zone="body" data-cur="tab">28</span></div>
+<div class="tocl"><span class="tt">Table 6.1: Test levels, tools and status</span><span class="dots"></span><span class="pg" data-key="Table 6.1: Test levels, tools and status" data-zone="body" data-cur="tab">29</span></div>
+<div class="tocl"><span class="tt">Table 6.2: Unit test files and results</span><span class="dots"></span><span class="pg" data-key="Table 6.2: Unit test files and results" data-zone="body" data-cur="tab">29</span></div>
+<div class="tocl"><span class="tt">Table 6.3: Test cases: progress formula and utilities</span><span class="dots"></span><span class="pg" data-key="Table 6.3: Test cases: progress formula and utilities" data-zone="body" data-cur="tab">30</span></div>
+<div class="tocl"><span class="tt">Table 6.4: Test cases: sign-in, session and cookie</span><span class="dots"></span><span class="pg" data-key="Table 6.4: Test cases: sign-in, session and cookie" data-zone="body" data-cur="tab">31</span></div>
+<div class="tocl"><span class="tt">Table 6.5: Test cases: push subscriptions, reminders and the cron route</span><span class="dots"></span><span class="pg" data-key="Table 6.5: Test cases: push subscriptions, reminders and the" data-zone="body" data-cur="tab">32</span></div>
+<div class="tocl"><span class="tt">Table 6.6: Screen and interaction checks: run and not run</span><span class="dots"></span><span class="pg" data-key="Table 6.6: Screen and interaction checks: run and not run" data-zone="body" data-cur="tab">32</span></div>
+<div class="tocl"><span class="tt">Table 6.7: Targets and measurement plan for the pilot</span><span class="dots"></span><span class="pg" data-key="Table 6.7: Targets and measurement plan for the pilot" data-zone="body" data-cur="tab">33</span></div>
+<div class="tocl"><span class="tt">Table 7.1: Status of each module at the time of writing</span><span class="dots"></span><span class="pg" data-key="Table 7.1: Status of each module at the time of writing" data-zone="body" data-cur="tab">39</span></div>
+<div class="tocl"><span class="tt">Table 8.1: Planned work and its status</span><span class="dots"></span><span class="pg" data-key="Table 8.1: Planned work and its status" data-zone="body" data-cur="tab">42</span></div>
+<div class="tocl"><span class="tt">Table 9.1: Demo account for review</span><span class="dots"></span><span class="pg" data-key="Table 9.1: Demo account for review" data-zone="body" data-cur="tab">48</span></div>
+<div class="tocl"><span class="tt">Table 9.2: Environment variable names used by the application</span><span class="dots"></span><span class="pg" data-key="Table 9.2: Environment variable names used by the applicatio" data-zone="body" data-cur="tab">49</span></div>
+</section>
+
+<section class="front">
+<h1 class="nonum" id="h8">ABBREVIATIONS</h1>
+<table class="abbr">
+<thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>AI</td><td>Artificial Intelligence</td></tr>
+<tr><td>API</td><td>Application Programming Interface</td></tr>
+<tr><td>CLS</td><td>Cumulative Layout Shift</td></tr>
+<tr><td>CSS</td><td>Cascading Style Sheets</td></tr>
+<tr><td>DFD</td><td>Data Flow Diagram</td></tr>
+<tr><td>DPDP</td><td>Digital Personal Data Protection (Act, 2023)</td></tr>
+<tr><td>ER</td><td>Entity Relationship</td></tr>
+<tr><td>FK, PK</td><td>Foreign Key, Primary Key</td></tr>
+<tr><td>HMAC</td><td>Hash-based Message Authentication Code</td></tr>
+<tr><td>HNSW</td><td>Hierarchical Navigable Small World (vector index)</td></tr>
+<tr><td>HTML, HTTPS</td><td>HyperText Markup Language, HyperText Transfer Protocol Secure</td></tr>
+<tr><td>INP, LCP</td><td>Interaction to Next Paint, Largest Contentful Paint</td></tr>
+<tr><td>JSON</td><td>JavaScript Object Notation</td></tr>
+<tr><td>k6</td><td>Open-source load testing tool</td></tr>
+<tr><td>LMS</td><td>Learning Management System</td></tr>
+<tr><td>OTP</td><td>One-Time Password</td></tr>
+<tr><td>ORM</td><td>Object Relational Mapping</td></tr>
+<tr><td>PWA</td><td>Progressive Web App</td></tr>
+<tr><td>PYQ</td><td>Previous Year Question paper</td></tr>
+<tr><td>RAG</td><td>Retrieval-Augmented Generation</td></tr>
+<tr><td>RFC</td><td>Request for Comments (IETF standard)</td></tr>
+<tr><td>RGPV</td><td>Rajiv Gandhi Proudyogiki Vishwavidyalaya, Bhopal</td></tr>
+<tr><td>SQL</td><td>Structured Query Language</td></tr>
+<tr><td>SUS</td><td>System Usability Scale</td></tr>
+<tr><td>SVG</td><td>Scalable Vector Graphics</td></tr>
+<tr><td>sw.js</td><td>Service worker script of the app</td></tr>
+<tr><td>VAPID</td><td>Voluntary Application Server Identification (Web Push)</td></tr>
+<tr><td>WCAG</td><td>Web Content Accessibility Guidelines</td></tr>
+<tr><td>IST</td><td>Indian Standard Time (Asia/Kolkata, UTC+05:30)</td></tr>
+</tbody></table>
+</section>
+
+<h1 class="chap" id="h9"><span class="chapno">CHAPTER 1</span>Introduction</h1>
+
+<h2 id="h10"><span class="hnum">1.1</span> Background</h2>
+<p>A typical engineering student follows a syllabus that the university defines. The syllabus is divided into semesters, subjects, units and topics. Teachers announce assignments in class. Study material arrives through messaging groups, cloud-drive links and e-mail. Notes go into notebooks or into whichever app is at hand. Each of these sources works on its own, but together they leave the student without one place to see the whole picture.</p>
+<p>The Rajiv Gandhi Proudyogiki Vishwavidyalaya (RGPV) publishes the B.Tech syllabus for each branch. Students in the second to fourth year study theory subjects in semesters 3 to 8. Practical work, projects and internships follow their own rules. This report concerns the theory subjects of those semesters.</p>
+
+<h2 id="h11"><span class="hnum">1.2</span> Problem Statement</h2>
+<p>The problem has three parts. First, the student has no reliable view of which topics have been studied and which are still untouched. This question becomes urgent before every examination. Second, deadlines are easy to miss. Assignments announced in class are not kept in any single place that also gives reminders. Third, students increasingly ask general-purpose AI chatbots for explanations. These answers are not tied to the syllabus or to the material that the teacher used, and they may be confidently wrong [1].</p>
+<p>No tool that a department can offer to its students solves all three parts. Learning management systems distribute material and collect assignments, but they do not connect a student's own study to the syllabus. Note-taking tools capture ideas, but they know nothing about the syllabus, so each student must build the structure and the progress view by hand.</p>
+
+<h2 id="h12"><span class="hnum">1.3</span> Motivation</h2>
+<p>Research on self-regulated learning shows that monitoring one's own progress against goals is a central part of effective study [4]. A student who can see the syllabus, the notes already written and the deadlines ahead can plan the next week. Practice testing and distributed practice are among the study methods with the strongest evidence of effectiveness [8][9]. A tool that shows coverage clearly and that keeps deadlines in view supports these habits without adding a new burden.</p>
+<p>The team also saw a practical need. Most students in the department use mid-range Android phones over campus Wi-Fi or 4G. An app that installs from the browser, works offline for the pages already read, and sends push notifications avoids the cost of an app store release and the effort of a separate install for each platform.</p>
+
+<h2 id="h13"><span class="hnum">1.4</span> Objectives</h2>
+<p>The project sets the following objectives for the student side of the system.</p>
+<ol class="step">
+<li><b>O1.</b> Model the official syllabus as semesters, subjects, units and topics, and show the student's progress at each level.</li>
+<li><b>O2.</b> Let each student write private notes that link to syllabus topics and to other notes, with backlinks.</li>
+<li><b>O3.</b> Define one progress formula that is simple to explain and that is computed in one module only.</li>
+<li><b>O4.</b> Show assignments and deadlines with live countdowns, and send Web Push reminders for them.</li>
+<li><b>O5.</b> Make the app installable and let the pages already read stay available offline.</li>
+<li><b>O6.</b> Allow sign-in only for students on the department list, with every server action checking the session and the owner of the data.</li>
+<li><b>O7.</b> Design the next phases: faculty and admin tools, and an AI tutor and quizzes that answer only from the course material.</li>
+</ol>
+<p>Objectives O1 to O6 are met in the current code, with the limits stated in Chapter 7. Objective O7 is a design. It is described in Chapters 4 and 8 and is not built.</p>
+
+<h2 id="h14"><span class="hnum">1.5</span> Scope of the Project</h2>
+<p>The scope of this version is the student application. It includes sign-in, Home, Subjects, Notes, Assignments, the syllabus graph, Profile, the notification panel, the theme switch, deadline reminders and the PWA shell. The syllabus loaded in the database covers all eight theory subjects of Semester 5 with 40 units and 203 topics, each checked against the official source. The other theory subjects in the seed data are drafted and are not yet checked against the official PDFs.</p>
+<p>The following items are outside this version: online assignment submission and any student file upload, because submission stays on paper; labs, projects, internships and audit courses; and the first year, which is not in the app. Faculty tools, the admin import, material upload, the AI tutor and practice quizzes are part of the design and of the future work.</p>
+
+<h2 id="h15"><span class="hnum">1.6</span> Organisation of the Report</h2>
+<p>Chapter 2 reviews existing tools and related research and states the research gap. Chapter 3 lists the functional and non-functional requirements, the feasibility study and the hardware and software needs. Chapter 4 presents the system design: architecture, use cases, data flow, the database, sequence diagrams, the progress model and the user interface. Chapter 5 describes the implementation module by module, with the technology choices and the security measures. Chapter 6 gives the test plan and the test results. Chapter 7 presents the screens, the results obtained so far and the limitations. Chapter 8 concludes the report and lists the future scope. Chapter 9 gives the references. The appendices contain the user manual, the demo account and the deployment guide.</p>
+
+<h1 class="chap" id="h16"><span class="chapno">CHAPTER 2</span>Literature Review</h1>
+
+<h2 id="h17"><span class="hnum">2.1</span> Learning Management Systems</h2>
+<p>Moodle [2] and Google Classroom [3] are widely used to distribute course material, collect assignments and post grades. They organise content by course and by teacher rather than by a syllabus hierarchy that a whole department shares. They track the completion of activities that teachers define. They do not track the student's own study, and student notes are outside their scope.</p>
+
+<h2 id="h18"><span class="hnum">2.2</span> Note-Taking and Personal Knowledge Management</h2>
+<p>Note-taking supports learning both through the act of encoding and through later review [5]. The way notes are taken also affects how well the material is understood [6]. The idea of linking notes associatively goes back to Bush's memex [7]. Modern tools such as Notion and Obsidian implement linked notes and backlinks. These tools start empty. They know nothing about the syllabus, so the student must build the structure and the progress view alone.</p>
+
+<h2 id="h19"><span class="hnum">2.3</span> Self-Regulated Learning and Retrieval Practice</h2>
+<p>Self-regulated learners plan, monitor and evaluate their own learning [4]. Among study techniques, practice testing and distributed practice have the strongest evidence of effectiveness [8]. Testing itself improves long-term retention [9]. Weave applies these findings in two ways. Progress is shown against the syllabus so that the student can monitor it. Short quizzes, which are planned for a later phase, will feed into the progress measure. In that design, a topic counts as covered only when a note links to it and the student's quiz score on it is passing.</p>
+
+<h2 id="h20"><span class="hnum">2.4</span> Concept Maps and Knowledge Graphs</h2>
+<p>Concept maps represent knowledge as connected concepts and help learners see its structure [10]. The graph view in Weave is a constrained form of this idea. It draws a tree of the syllabus with the student's notes attached as nodes. The tree is kept simple so that it stays readable on a phone. A radial layout is excluded from the design.</p>
+
+<h2 id="h21"><span class="hnum">2.5</span> Large Language Models in Education</h2>
+<p>Large language models can give personalised explanations. They also raise concerns about accuracy and over-reliance [11]. Hallucination remains a known problem in text generation [1]. Retrieval-augmented generation (RAG) reduces this problem by conditioning answers on retrieved documents [12]. The planned tutor in Weave limits retrieval to material that the student is allowed to see. It requires a citation for each claim, and it refuses when the material does not cover the question.</p>
+
+<h2 id="h22"><span class="hnum">2.6</span> Progressive Web Apps</h2>
+<p>A PWA gives an app-like experience from a single web codebase [13]. Service workers provide caching and offline behaviour [14]. The Push API delivers notifications [15], using the Web Push protocol [16]. The server identifies itself to the push service with VAPID keys [17]. Since iOS 16.4, an installed web app can receive push notifications. This makes a PWA a realistic option for a student population that uses both Android and iPhone.</p>
+
+<h2 id="h23"><span class="hnum">2.7</span> Comparison with Existing Tools</h2>
+<p>Table 2.1 compares Weave with four tools that students commonly use. The comparison covers the features that matter for this project.</p>
+<table>
+<caption id="t24"><b>Table 2.1:</b> Comparison of Weave with existing tools</caption>
+<thead><tr><th>Feature</th><th class="c">Moodle</th><th class="c">Google Classroom</th><th class="c">Notion</th><th class="c">Obsidian</th><th class="c">Weave</th></tr></thead>
+<tbody>
+<tr><td>Official syllabus hierarchy</td><td class="c">Partial</td><td class="c">Partial</td><td class="c">No</td><td class="c">No</td><td class="c">Yes</td></tr>
+<tr><td>Private notes linked to topics</td><td class="c">No</td><td class="c">No</td><td class="c">Partial</td><td class="c">Partial</td><td class="c">Yes</td></tr>
+<tr><td>Note-to-note links and backlinks</td><td class="c">No</td><td class="c">No</td><td class="c">Yes</td><td class="c">Yes</td><td class="c">Yes</td></tr>
+<tr><td>Coverage computed from own study</td><td class="c">Partial</td><td class="c">No</td><td class="c">No</td><td class="c">No</td><td class="c">Yes</td></tr>
+<tr><td>Deadline push reminders</td><td class="c">Yes</td><td class="c">Yes</td><td class="c">Partial</td><td class="c">No</td><td class="c">Yes</td></tr>
+<tr><td>AI answers grounded in course material</td><td class="c">No</td><td class="c">Partial</td><td class="c">No</td><td class="c">No</td><td class="c">Planned</td></tr>
+<tr><td>Installable without an app store</td><td class="c">No</td><td class="c">No</td><td class="c">No</td><td class="c">No</td><td class="c">Yes</td></tr>
+</tbody></table>
+<p class="tbl-note">Yes: supported. Partial: supported through add-ons or manual set-up. No: not supported. Planned: designed, not built. The comparison reflects the authors' reading of each product and is not a benchmark.</p>
+
+<h2 id="h25"><span class="hnum">2.8</span> Research Gap</h2>
+<p>No widely used tool connects the official syllabus, a student's own private linked notes, an explainable coverage measure and deadline reminders in one mobile app. The AI help in such a tool should also be limited to the course's own material. Weave targets this combination. The first release covers the syllabus, notes, coverage and reminders. The grounded AI help is the next phase.</p>
+
+<h1 class="chap" id="h26"><span class="chapno">CHAPTER 3</span>Requirement Analysis</h1>
+
+<h2 id="h27"><span class="hnum">3.1</span> Requirement Gathering</h2>
+<p>The requirements were written by the team from the department's needs and from the RGPV syllabus structure. The team did not run a formal survey before the requirements were written. Two written sources guided the work: the project overview and requirements documents, and the official syllabus scheme, which sets the subject, unit and topic structure that the app must show. The requirements were reviewed at each phase, and the status of each one is recorded in the tables below.</p>
+<p>The intended users are students of two programmes in the department, from the second to the fourth year (semesters 3 to 8). The expected number of accounts is 100 to 300 in a pilot. Most users will use Android phones. The faculty and admin roles are described in the requirements, but they are not yet built.</p>
+
+<h2 id="h28"><span class="hnum">3.2</span> Functional Requirements</h2>
+<p>Table 3.1 lists the functional requirements of the student application. The identifiers follow the requirements document. The status column gives the state of the code on the main branch at the time of writing. The statuses are Built, Partial and Planned. Partial means that part of the requirement is in the code and the remainder is planned.</p>
+<table>
+<caption id="t29"><b>Table 3.1:</b> Functional requirements and their status</caption>
+<thead><tr><th style="width:11%">ID</th><th>Requirement</th><th style="width:12%">Priority</th><th style="width:12%">Status</th></tr></thead>
+<tbody>
+<tr><td>FR-1.1</td><td>Sign in with the college e-mail. Only addresses on the department list can finish sign-in.</td><td>Must</td><td>Built</td></tr>
+<tr><td>FR-1.2</td><td>First sign-in shows the details from the list for confirmation, with optional phone and photo.</td><td>Must</td><td>Planned</td></tr>
+<tr><td>FR-1.3</td><td>Pick one option for each elective group of the current semester.</td><td>Must</td><td>Planned</td></tr>
+<tr><td>FR-1.4</td><td>Sign out. The session persists across restarts of the app.</td><td>Must</td><td>Built</td></tr>
+<tr><td>FR-2.1</td><td>Home shows upcoming deadlines with a live countdown.</td><td>Must</td><td>Built</td></tr>
+<tr><td>FR-2.2</td><td>Progress for the semester and for each subject, shown as a number and a status label.</td><td>Must</td><td>Built</td></tr>
+<tr><td>FR-3.1</td><td>Switch semester. Past and current semesters are open, future ones are locked.</td><td>Must</td><td>Planned</td></tr>
+<tr><td>FR-3.2</td><td>The selected semester filters Home, Subjects and Assignments.</td><td>Must</td><td>Planned</td></tr>
+<tr><td>FR-4.1</td><td>List the subjects of the selected semester (core subjects and the chosen electives) with progress.</td><td>Must</td><td>Built</td></tr>
+<tr><td>FR-4.2</td><td>Subject page lists its units with progress. Unit page lists topics as covered or not covered.</td><td>Must</td><td>Built</td></tr>
+<tr><td>FR-4.3</td><td>Topic page lists the student's notes on the topic and allows a new note.</td><td>Must</td><td>Partial</td></tr>
+<tr><td>FR-5.1</td><td>Rich text editor (headings, lists, checklists, tables), stored as Markdown.</td><td>Must</td><td>Partial</td></tr>
+<tr><td>FR-5.2</td><td>Auto-save after a pause, with a saved indicator.</td><td>Must</td><td>Built</td></tr>
+<tr><td>FR-5.3</td><td>One search box that finds the student's notes by full text.</td><td>Must</td><td>Partial</td></tr>
+<tr><td>FR-5.4</td><td>Delete a note with undo.</td><td>Must</td><td>Partial</td></tr>
+<tr><td>FR-6.1</td><td>List the division's assignments, with a live countdown and a calendar view.</td><td>Must</td><td>Built</td></tr>
+<tr><td>FR-6.2</td><td>Detail view: subject, unit, description, due date, status, marks and remark.</td><td>Must</td><td>Built</td></tr>
+<tr><td>FR-6.3</td><td>Web Push for a deadline in two days, a deadline today, a new assignment and a marked status.</td><td>Must</td><td>Partial</td></tr>
+<tr><td>FR-6.4</td><td>Turn each push type on or off in Profile.</td><td>Must</td><td>Built</td></tr>
+<tr><td>FR-7.1</td><td>Show the student's own details. The list fields are read-only.</td><td>Must</td><td>Built</td></tr>
+<tr><td>FR-7.2</td><td>Edit phone and photo, change electives, notification settings, install the app and sign out.</td><td>Must</td><td>Partial</td></tr>
+<tr><td>FR-8.1</td><td>Installable with a manifest and icons. The install prompt is shown after a user action.</td><td>Must</td><td>Partial</td></tr>
+<tr><td>FR-8.2</td><td>A branded offline page. The pages already read stay readable offline.</td><td>Must</td><td>Partial</td></tr>
+</tbody></table>
+
+<h2 id="h30"><span class="hnum">3.3</span> Non-Functional Requirements</h2>
+<p>Table 3.2 lists the non-functional requirements. The performance, scalability and accessibility targets are not yet measured. They are defined here so that the pilot can check them.</p>
+<table>
+<caption id="t31"><b>Table 3.2:</b> Non-functional requirements and their status</caption>
+<thead><tr><th style="width:11%">ID</th><th style="width:20%">Category</th><th>Requirement</th><th style="width:20%">Status</th></tr></thead>
+<tbody>
+<tr><td>NFR-1</td><td>Performance</td><td>LCP below 2.5 s, INP below 200 ms, CLS below 0.05 on a mid-range Android over 4G. JavaScript per route below 200 KB (gzip).</td><td>Not measured</td></tr>
+<tr><td>NFR-2</td><td>Scalability</td><td>200 concurrent virtual students, p95 response below 800 ms, error rate below 1% (k6).</td><td>Not measured</td></tr>
+<tr><td>NFR-3</td><td>Availability</td><td>Hosted on Vercel and Neon. The app shell is available offline.</td><td>Partial</td></tr>
+<tr><td>NFR-4</td><td>Security</td><td>Role and scope checks on every action, HTTPS, httpOnly cookies, secrets on the server, Zod validation.</td><td>Partial (faculty role checks not yet)</td></tr>
+<tr><td>NFR-5</td><td>Privacy</td><td>Notes visible only to the owner. Only the minimal personal fields are stored.</td><td>Built (faculty views not yet)</td></tr>
+<tr><td>NFR-6</td><td>Usability</td><td>Mobile first, reachable navigation, loading, empty and error states on each data view.</td><td>Partial</td></tr>
+<tr><td>NFR-7</td><td>Accessibility</td><td>WCAG 2.2 AA. Reduced motion guard and keyboard focus in panels are built. An audit is not yet run.</td><td>Not measured</td></tr>
+<tr><td>NFR-8</td><td>Visual quality</td><td>Matches the approved references at 390 px and 1440 px.</td><td>Partial</td></tr>
+<tr><td>NFR-9</td><td>Maintainability</td><td>TypeScript in strict mode, documented modules, a change note for each session.</td><td>Built</td></tr>
+<tr><td>NFR-10</td><td>Cost</td><td>Runs on free tiers for a pilot of 100 to 300 students.</td><td>Not yet measured at pilot scale</td></tr>
+</tbody></table>
+
+<h2 id="h32"><span class="hnum">3.4</span> Feasibility Study</h2>
+<h3><span class="hnum">3.4.1</span> Technical Feasibility</h3>
+<p>The stack uses managed services for the database, sign-in and hosting. Each of these services has a documented client library, and the team tested the main paths in development. Next.js, React and TypeScript are mature tools for a single application that renders pages on the server and calls server actions for writes. Web Push and the service worker API are standard browser features. The technical risks lie in the push delivery on iOS and in the scheduling of the reminder job, which are discussed in Chapters 5 and 7.</p>
+<h3><span class="hnum">3.4.2</span> Economic Feasibility</h3>
+<p>The providers used in development offer free tiers that cover a pilot of this size, provided that the compute and storage limits are watched. No licence fee applies to the open-source libraries. The team has not yet measured the monthly cost at pilot scale. The load test in the testing plan will record the plan used for each run, so that the cost can be checked against the limits.</p>
+<h3><span class="hnum">3.4.3</span> Operational Feasibility</h3>
+<p>Assignment submission stays on paper, as the department already does. The app does not collect student files. Faculty will mark each student's status in a later release. Until then, the assignments in the app come from the seed data. The operational change for the department is therefore small. The main effort is the upkeep of the syllabus and the student list.</p>
+<h3><span class="hnum">3.4.4</span> Legal and Privacy Feasibility</h3>
+<p>The Digital Personal Data Protection Act, 2023 [18] asks that personal data be limited to the purpose. The app stores only the fields that sign-in, the syllabus, the deadlines and the notes need: name, college e-mail, enrollment number, programme, division, semester, chosen electives and an optional phone number. It does not store addresses, parents' details, dates of birth, identity numbers or category. Notes are visible only to their owner.</p>
+<h3><span class="hnum">3.4.5</span> Schedule Feasibility</h3>
+<p>The work is divided into phases. The student side is built first, then faculty and admin tools, then the AI features. Each feature is finished before the next one starts. The remaining phases are listed in Chapter 8 with their status. The schedule for the pilot depends on the completion of the faculty tools and of the reminder schedule.</p>
+
+<h2 id="h33"><span class="hnum">3.5</span> Hardware and Software Requirements</h2>
+<p>Table 3.3 lists the requirements for the users, for the hosting and for the development work.</p>
+<table>
+<caption id="t34"><b>Table 3.3:</b> Hardware and software requirements</caption>
+<thead><tr><th style="width:22%">Part</th><th>Requirement</th></tr></thead>
+<tbody>
+<tr><td>Student device</td><td>Android phone with a current Chrome browser, or an iPhone with Safari 16.4 or later. For iPhone push notifications, the app must be installed to the Home Screen. A laptop with a current browser is also supported.</td></tr>
+<tr><td>Network</td><td>Campus Wi-Fi or mobile data. The app reads the last pages seen while offline, but sign-in and new data need a connection.</td></tr>
+<tr><td>Hosting</td><td>Vercel, Node.js runtime, with the project linked to the main branch of the repository.</td></tr>
+<tr><td>Database</td><td>Neon Postgres 18 with the pgvector extension, in the Singapore region. Neon Auth for sign-in.</td></tr>
+<tr><td>Development</td><td>Node.js (the team used version 24 on Windows 11), npm, Git, TypeScript, and the Playwright browsers for end-to-end checks.</td></tr>
+<tr><td>Libraries</td><td>Next.js 16.4, React 19.3, Tailwind CSS 4, Drizzle ORM, Zod, web-push and Vitest. The full list is in the package file of the repository.</td></tr>
+</tbody></table>
+
+<h2 id="h35"><span class="hnum">3.6</span> Assumptions and Constraints</h2>
+<ul>
+<li>The department provides the student list as a CSV file. Until the admin import is built, the list is generated by the seed.</li>
+<li>The syllabus follows the RGPV B.Tech scheme, theory subjects only. Units and topics for subjects other than Semester 5 are drafts until they are checked.</li>
+<li>Submission is on paper. The app never accepts student uploads.</li>
+<li>Free tiers of the providers are used for the pilot, so the limits of compute, storage and requests apply.</li>
+</ul>
+
+<h1 class="chap" id="h36"><span class="chapno">CHAPTER 4</span>System Design</h1>
+<p>This chapter describes the design of the system as it is built and as it is planned. Each diagram states whether the part it shows is built, partly built or planned. The diagrams are drawn in the same style for print: black lines on a white background, with dashed lines and dashed boxes for planned parts.</p>
+
+<h2 id="h37"><span class="hnum">4.1</span> Architecture</h2>
+<p>Weave is one Next.js application. It has no separate backend server and no mock layer. Pages are React Server Components that read data on the server. Writes go through server actions. Each action checks the session, validates the input with Zod, checks ownership, writes to the database and returns a typed result. The browser keeps a service worker for the app shell, the offline page and push notifications. The database is Neon Postgres in the Singapore region, which the team chose for lower latency from India. Figure 4.1 shows the architecture on the main branch.</p>
+<figure><div class="figbody"><svg class="fig-svg" viewBox="0 0 640 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Architecture of Weave on the main branch" font-family="Arial, Helvetica, sans-serif"><defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker></defs><rect x="10" y="20" width="170" height="330" rx="6" fill="#fff" stroke="#000" stroke-width="1"/><text x="95" y="14" font-size="11" text-anchor="middle" font-weight="bold" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Student device (phone or laptop)</text><rect x="25" y="60" width="140" height="70" rx="4" fill="#fff" stroke="#000" stroke-width="1"/><text x="95" y="76" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">Weave PWA</text><text x="95" y="91" font-size="10" text-anchor="middle" fill="#000">React UI: Server and</text><text x="95" y="104" font-size="10" text-anchor="middle" fill="#000">Client Components</text><rect x="25" y="160" width="140" height="70" rx="4" fill="#fff" stroke="#000" stroke-width="1"/><text x="95" y="176" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">Service worker</text><text x="95" y="191" font-size="10" text-anchor="middle" fill="#000">Shell cache, offline page</text><text x="95" y="204" font-size="10" text-anchor="middle" fill="#000">Push display (sw.js)</text><rect x="25" y="260" width="140" height="50" rx="4" fill="#fff" stroke="#000" stroke-width="1"/><text x="95" y="276" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">Offline page</text><text x="95" y="291" font-size="10" text-anchor="middle" fill="#000">Shown when no cache</text><rect x="230" y="20" width="190" height="330" rx="6" fill="#fff" stroke="#000" stroke-width="1"/><text x="325" y="14" font-size="11" text-anchor="middle" font-weight="bold" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Vercel (Next.js 16, Node runtime)</text><rect x="245" y="60" width="160" height="50" rx="4" fill="#fff" stroke="#000" stroke-width="1"/><text x="325" y="76" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">proxy.ts</text><text x="325" y="91" font-size="10" text-anchor="middle" fill="#000">Cookie gate before each page</text><rect x="245" y="130" width="160" height="70" rx="4" fill="#fff" stroke="#000" stroke-width="1"/><text x="325" y="146" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">Server Components</text><text x="325" y="161" font-size="10" text-anchor="middle" fill="#000">and server actions</text><text x="325" y="174" font-size="10" text-anchor="middle" fill="#000">lib/db/queries, lib/actions</text><rect x="245" y="225" width="160" height="60" rx="4" fill="#fff" stroke="#000" stroke-width="1"/><text x="325" y="241" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">Reminder route</text><text x="325" y="256" font-size="10" text-anchor="middle" fill="#000">/api/cron/push-reminders</text><text x="325" y="269" font-size="10" text-anchor="middle" fill="#000">bearer CRON_SECRET</text><rect x="455" y="20" width="170" height="120" rx="4" fill="#fff" stroke="#000" stroke-width="1"/><text x="540" y="36" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">Neon Postgres 18</text><text x="540" y="51" font-size="10" text-anchor="middle" fill="#000">Singapore region</text><text x="540" y="64" font-size="10" text-anchor="middle" fill="#000">19 tables, pgvector enabled</text><text x="540" y="77" font-size="10" text-anchor="middle" fill="#000">Drizzle ORM, neon-http</text><rect x="455" y="165" width="170" height="55" rx="4" fill="#fff" stroke="#000" stroke-width="1"/><text x="540" y="181" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">Neon Auth</text><text x="540" y="196" font-size="10" text-anchor="middle" fill="#000">Email one-time code</text><rect x="455" y="250" width="170" height="44" rx="4" fill="#fff" stroke="#000" stroke-width="1" stroke-dasharray="5,4"/><text x="540" y="266" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">Object storage</text><text x="540" y="281" font-size="10" text-anchor="middle" fill="#000">Planned: faculty uploads</text><rect x="455" y="310" width="170" height="44" rx="4" fill="#fff" stroke="#000" stroke-width="1" stroke-dasharray="5,4"/><text x="540" y="326" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">Groq and Gemini</text><text x="540" y="341" font-size="10" text-anchor="middle" fill="#000">Planned: AI, Phase 4</text><rect x="455" y="372" width="170" height="46" rx="4" fill="#fff" stroke="#000" stroke-width="1" stroke-dasharray="5,4"/><text x="540" y="388" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">Scheduler</text><text x="540" y="403" font-size="10" text-anchor="middle" fill="#000">Not configured yet</text><rect x="230" y="372" width="190" height="46" rx="4" fill="#fff" stroke="#000" stroke-width="1"/><text x="325" y="388" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">Browser push services</text><text x="325" y="403" font-size="10" text-anchor="middle" fill="#000">Google, Mozilla, Apple</text><line x1="165" y1="95" x2="245" y2="95" stroke="#000" stroke-width="1" marker-end="url(#ah1)"/><text x="205" y="84" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">HTTPS</text><line x1="405" y1="150" x2="455" y2="90" stroke="#000" stroke-width="1" marker-end="url(#ah1)"/><text x="432" y="112" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">SQL (pooled)</text><line x1="405" y1="185" x2="455" y2="192" stroke="#000" stroke-width="1" marker-end="url(#ah1)"/><text x="432" y="180" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">OTP</text><line x1="420" y1="300" x2="455" y2="325" stroke="#000" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#ah1)"/><text x="438" y="296" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">AI SDK</text><line x1="455" y1="395" x2="405" y2="280" stroke="#000" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#ah1)"/><text x="418" y="350" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">GET with bearer</text><line x1="325" y1="350" x2="325" y2="372" stroke="#000" stroke-width="1" marker-end="url(#ah1)"/><text x="355" y="364" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">VAPID</text><line x1="230" y1="402" x2="100" y2="352" stroke="#000" stroke-width="1" marker-end="url(#ah1)"/><text x="150" y="390" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">push message</text></svg></div><figcaption id="f38"><b>Fig. 4.1:</b> Architecture of Weave on the main branch. Solid boxes and lines are built. Dashed boxes are planned or not yet configured. The read and write paths run through the Vercel server. The push path runs from the reminder route, through the browser push service, to the service worker.</figcaption></figure>
+
+<p>The code is organised in layers, as Table 4.1 shows. Client components never import the database, the AI modules or the secret-bearing modules. The progress formula has one home, so every screen shows the same numbers.</p>
+<table>
+<caption id="t39"><b>Table 4.1:</b> Layers of the application</caption>
+<thead><tr><th style="width:20%">Layer</th><th style="width:24%">Location</th><th>Responsibility</th></tr></thead>
+<tbody>
+<tr><td>Routing gate</td><td>proxy.ts</td><td>Checks the session cookie before a page renders. Lets public assets and the cron route through.</td></tr>
+<tr><td>Presentation</td><td>app/, components/</td><td>Pages fetch data on the server. Client components handle taps, forms, the editor and the menu.</td></tr>
+<tr><td>Reads</td><td>lib/db/queries/</td><td>One module per screen area. Every query is scoped to the signed-in student.</td></tr>
+<tr><td>Writes</td><td>lib/actions/</td><td>Server actions. Each checks the session, validates input, checks ownership, writes and returns a typed result.</td></tr>
+<tr><td>Domain rules</td><td>lib/progress/, lib/push/</td><td>The progress formula and the push sender and reminder rules.</td></tr>
+<tr><td>Authentication</td><td>lib/auth/</td><td>Cookie signing, session reading and the Neon Auth wrapper.</td></tr>
+<tr><td>Data</td><td>lib/db/schema/, migrations/, seed/</td><td>Table definitions, migration files and the idempotent seed.</td></tr>
+<tr><td>Configuration</td><td>lib/envSchema.ts, lib/env.ts</td><td>Validated environment variables. The app stops at start-up when a required value is missing.</td></tr>
+</tbody></table>
+
+<h3><span class="hnum">4.1.1</span> Request Paths</h3>
+<p>A <b>read</b> request passes the cookie gate. The layout of the student area checks the signed cookie and reads the student row. The page then calls one query module, which runs a few queries in parallel. The page renders on the server and shows a skeleton while it loads.</p>
+<p>A <b>write</b> request, such as a note save, is sent from the editor after a pause of 800 ms. The server action checks the session, parses the input and writes the row. It then refreshes the screens that show the data. Section 4.5 shows this path as a sequence diagram.</p>
+<p>A <b>reminder</b> request is an HTTP GET to the reminder route. The route checks a bearer secret, claims each due reminder and sends the push messages. Section 4.5 shows this path too.</p>
+
+<h2 id="h40"><span class="hnum">4.2</span> Use Cases</h2>
+<p>Figure 4.2 shows the use cases for the three roles named in the requirements. The student use cases are built. The faculty and admin use cases are planned, and they are drawn with dashed outlines. The faculty and admin roles exist in the user table, but the sign-in path and the role checks for them are not yet built.</p>
+<figure><div class="figbody"><svg class="fig-svg" viewBox="0 0 640 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Use-case diagram for students, faculty and admin" font-family="Arial, Helvetica, sans-serif"><defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker></defs><rect x="120" y="10" width="430" height="440" fill="none" stroke="#000"/><text x="335" y="28" font-size="11" text-anchor="middle" font-weight="bold" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Weave student app and planned extensions</text><ellipse cx="240" cy="62" rx="100" ry="17" fill="#fff" stroke="#000"/><text x="240" y="66" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Sign in with email code</text><ellipse cx="240" cy="106" rx="100" ry="17" fill="#fff" stroke="#000"/><text x="240" y="110" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Read Home: deadlines, progress</text><ellipse cx="240" cy="150" rx="100" ry="17" fill="#fff" stroke="#000"/><text x="240" y="154" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Browse subjects, units, topics</text><ellipse cx="240" cy="194" rx="100" ry="17" fill="#fff" stroke="#000"/><text x="240" y="198" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Write and link notes</text><ellipse cx="240" cy="238" rx="100" ry="17" fill="#fff" stroke="#000"/><text x="240" y="242" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">View assignments and countdown</text><ellipse cx="240" cy="282" rx="100" ry="17" fill="#fff" stroke="#000"/><text x="240" y="286" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Enable deadline push reminders</text><ellipse cx="240" cy="326" rx="100" ry="17" fill="#fff" stroke="#000"/><text x="240" y="330" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">View syllabus graph</text><ellipse cx="240" cy="370" rx="100" ry="17" fill="#fff" stroke="#000"/><text x="240" y="374" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Manage profile and switches</text><ellipse cx="240" cy="414" rx="100" ry="17" fill="#fff" stroke="#000"/><text x="240" y="418" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Use installed app offline</text><ellipse cx="440" cy="62" rx="85" ry="17" fill="#fff" stroke="#000" stroke-dasharray="5,4"/><text x="440" y="66" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Ask the AI tutor</text><ellipse cx="440" cy="106" rx="85" ry="17" fill="#fff" stroke="#000" stroke-dasharray="5,4"/><text x="440" y="110" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Take a practice quiz</text><ellipse cx="440" cy="150" rx="85" ry="17" fill="#fff" stroke="#000" stroke-dasharray="5,4"/><text x="440" y="154" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Create assignments</text><ellipse cx="440" cy="194" rx="85" ry="17" fill="#fff" stroke="#000" stroke-dasharray="5,4"/><text x="440" y="198" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Mark submission status</text><ellipse cx="440" cy="238" rx="85" ry="17" fill="#fff" stroke="#000" stroke-dasharray="5,4"/><text x="440" y="242" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">View class progress (totals)</text><ellipse cx="440" cy="282" rx="85" ry="17" fill="#fff" stroke="#000" stroke-dasharray="5,4"/><text x="440" y="286" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Post announcements</text><ellipse cx="440" cy="326" rx="85" ry="17" fill="#fff" stroke="#000" stroke-dasharray="5,4"/><text x="440" y="330" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Import student list (CSV)</text><ellipse cx="440" cy="370" rx="85" ry="17" fill="#fff" stroke="#000" stroke-dasharray="5,4"/><text x="440" y="374" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Import syllabus (CSV)</text><ellipse cx="440" cy="414" rx="85" ry="17" fill="#fff" stroke="#000" stroke-dasharray="5,4"/><text x="440" y="418" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Move divisions to next term</text><circle cx="60" cy="210" r="7" fill="#fff" stroke="#000"/><line x1="60" y1="217" x2="60" y2="242" stroke="#000"/><line x1="50" y1="226" x2="70" y2="226" stroke="#000"/><line x1="60" y1="242" x2="51" y2="258" stroke="#000"/><line x1="60" y1="242" x2="69" y2="258" stroke="#000"/><text x="60" y="274" font-size="11" text-anchor="middle" font-weight="bold" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Student</text><line x1="92" y1="232" x2="140" y2="62" stroke="#000" stroke-width="1" marker-end="url(#ah2)"/><line x1="92" y1="232" x2="140" y2="106" stroke="#000" stroke-width="1" marker-end="url(#ah2)"/><line x1="92" y1="232" x2="140" y2="150" stroke="#000" stroke-width="1" marker-end="url(#ah2)"/><line x1="92" y1="232" x2="140" y2="194" stroke="#000" stroke-width="1" marker-end="url(#ah2)"/><line x1="92" y1="232" x2="140" y2="238" stroke="#000" stroke-width="1" marker-end="url(#ah2)"/><line x1="92" y1="232" x2="140" y2="282" stroke="#000" stroke-width="1" marker-end="url(#ah2)"/><line x1="92" y1="232" x2="140" y2="326" stroke="#000" stroke-width="1" marker-end="url(#ah2)"/><line x1="92" y1="232" x2="140" y2="370" stroke="#000" stroke-width="1" marker-end="url(#ah2)"/><line x1="92" y1="232" x2="140" y2="414" stroke="#000" stroke-width="1" marker-end="url(#ah2)"/><circle cx="590" cy="100" r="7" fill="#fff" stroke="#000"/><line x1="590" y1="107" x2="590" y2="132" stroke="#000"/><line x1="580" y1="116" x2="600" y2="116" stroke="#000"/><line x1="590" y1="132" x2="581" y2="148" stroke="#000"/><line x1="590" y1="132" x2="599" y2="148" stroke="#000"/><text x="590" y="164" font-size="11" text-anchor="middle" font-weight="bold" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Faculty</text><circle cx="590" cy="310" r="7" fill="#fff" stroke="#000"/><line x1="590" y1="317" x2="590" y2="342" stroke="#000"/><line x1="580" y1="326" x2="600" y2="326" stroke="#000"/><line x1="590" y1="342" x2="581" y2="358" stroke="#000"/><line x1="590" y1="342" x2="599" y2="358" stroke="#000"/><text x="590" y="374" font-size="11" text-anchor="middle" font-weight="bold" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Admin</text><line x1="582" y1="150" x2="525" y2="66" stroke="#000" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#ah2)"/><line x1="582" y1="150" x2="525" y2="154" stroke="#000" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#ah2)"/><line x1="582" y1="150" x2="525" y2="198" stroke="#000" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#ah2)"/><line x1="582" y1="150" x2="525" y2="242" stroke="#000" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#ah2)"/><text x="20" y="470" font-size="10" fill="#000">Solid: built on main. Dashed: planned (Sections 7 and 9).</text><line x1="582" y1="360" x2="525" y2="330" stroke="#000" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#ah2)"/><line x1="582" y1="360" x2="525" y2="374" stroke="#000" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#ah2)"/><line x1="582" y1="360" x2="525" y2="418" stroke="#000" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#ah2)"/></svg></div><figcaption id="f41"><b>Fig. 4.2:</b> Use-case diagram for the student, faculty and admin roles. Solid ellipses are built on the main branch. Dashed ellipses and actors are planned.</figcaption></figure>
+
+<h2 id="h42"><span class="hnum">4.3</span> Data Flow Diagrams</h2>
+<p>The data flow diagrams show how data moves between the student, the external services and the data stores. Figure 4.3 is the level 0 context diagram. Figure 4.4 is the level 1 diagram. It shows the six processes of the built system and the AI process, which is planned. The data stores group the database tables as Table 4.2 lists.</p>
+<figure><div class="figbody"><svg class="fig-svg" viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DFD level 0 of Weave" font-family="Arial, Helvetica, sans-serif"><defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker></defs><circle cx="320" cy="165" r="72" fill="#fff" stroke="#000"/><text x="320" y="158" font-size="13" text-anchor="middle" font-weight="bold" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">0 Weave</text><text x="320" y="176" font-size="11" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">student PWA</text><rect x="20" y="20" width="120" height="50" rx="4" fill="#fff" stroke="#000" stroke-width="1" stroke-dasharray="5,4"/><text x="80" y="36" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">Faculty (planned)</text><rect x="20" y="130" width="120" height="60" rx="4" fill="#fff" stroke="#000" stroke-width="1"/><text x="80" y="146" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">Student</text><text x="80" y="161" font-size="10" text-anchor="middle" fill="#000">signs in, reads, writes</text><rect x="20" y="250" width="120" height="50" rx="4" fill="#fff" stroke="#000" stroke-width="1" stroke-dasharray="5,4"/><text x="80" y="266" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">Admin (planned)</text><rect x="500" y="20" width="120" height="50" rx="4" fill="#fff" stroke="#000" stroke-width="1"/><text x="560" y="36" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">Neon Auth</text><text x="560" y="51" font-size="10" text-anchor="middle" fill="#000">email code</text><rect x="500" y="130" width="120" height="60" rx="4" fill="#fff" stroke="#000" stroke-width="1"/><text x="560" y="146" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">Push services</text><text x="560" y="161" font-size="10" text-anchor="middle" fill="#000">browser push</text><rect x="500" y="250" width="120" height="50" rx="4" fill="#fff" stroke="#000" stroke-width="1" stroke-dasharray="5,4"/><text x="560" y="266" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">Scheduler</text><text x="560" y="281" font-size="10" text-anchor="middle" fill="#000">not configured</text><line x1="140" y1="150" x2="248" y2="150" stroke="#000" stroke-width="1" marker-end="url(#ah3)"/><text x="194" y="142" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">email, notes, switches</text><line x1="248" y1="176" x2="140" y2="176" stroke="#000" stroke-width="1" marker-end="url(#ah3)"/><text x="194" y="196" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">progress, deadlines</text><line x1="140" y1="45" x2="262" y2="118" stroke="#000" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#ah3)"/><text x="178" y="70" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">assignments, marks</text><line x1="262" y1="215" x2="140" y2="268" stroke="#000" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#ah3)"/><text x="190" y="250" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">CSV, division moves</text><line x1="390" y1="110" x2="500" y2="58" stroke="#000" stroke-width="1" marker-end="url(#ah3)" marker-start="url(#ah3)"/><text x="436" y="70" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">code request and check</text><line x1="390" y1="200" x2="500" y2="160" stroke="#000" stroke-width="1" marker-end="url(#ah3)"/><text x="440" y="180" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">push payloads</text><line x1="500" y1="275" x2="390" y2="214" stroke="#000" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#ah3)"/><text x="450" y="255" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">run trigger</text></svg></div><figcaption id="f43"><b>Fig. 4.3:</b> Data flow diagram, level 0 (context). The student uses Weave. Neon Auth sends the sign-in code. Push services deliver reminders. The scheduler triggers the reminder run once it is configured.</figcaption></figure>
+<figure><div class="figbody"><svg class="fig-svg" viewBox="0 0 640 575" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DFD level 1 of Weave" font-family="Arial, Helvetica, sans-serif"><defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker></defs><rect x="20" y="30" width="110" height="50" rx="2" fill="#fff" stroke="#000" stroke-width="1"/><text x="75" y="46" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">Neon Auth</text><rect x="20" y="240" width="110" height="50" rx="2" fill="#fff" stroke="#000" stroke-width="1"/><text x="75" y="256" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">Student</text><rect x="20" y="450" width="110" height="50" rx="2" fill="#fff" stroke="#000" stroke-width="1" stroke-dasharray="5,4"/><text x="75" y="466" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">Scheduler</text><rect x="510" y="450" width="120" height="50" rx="2" fill="#fff" stroke="#000" stroke-width="1"/><text x="570" y="466" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">Push services</text><rect x="180" y="30" width="160" height="46" rx="12" fill="#fff" stroke="#000" stroke-width="1"/><text x="260" y="46" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#000">1.0 Authenticate</text><rect x="180" y="110" width="160" height="46" rx="12" fill="#fff" stroke="#000" stroke-width="1"/><text x="260" y="126" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#000">2.0 Read syllabus, progress</text><rect x="180" y="190" width="160" height="46" rx="12" fill="#fff" stroke="#000" stroke-width="1"/><text x="260" y="206" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#000">3.0 Manage notes, links</text><rect x="180" y="270" width="160" height="46" rx="12" fill="#fff" stroke="#000" stroke-width="1"/><text x="260" y="286" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#000">4.0 Read assignments</text><rect x="180" y="350" width="160" height="46" rx="12" fill="#fff" stroke="#000" stroke-width="1"/><text x="260" y="366" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#000">5.0 Manage push switches</text><rect x="180" y="430" width="160" height="46" rx="12" fill="#fff" stroke="#000" stroke-width="1"/><text x="260" y="446" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#000">6.0 Send reminders</text><rect x="180" y="510" width="160" height="46" rx="12" fill="#fff" stroke="#000" stroke-width="1" stroke-dasharray="5,4"/><text x="260" y="526" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#000">7.0 AI tutor</text><rect x="455" y="30" width="175" height="46" rx="0" fill="#fff" stroke="#000" stroke-width="1"/><text x="542.5" y="46" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">D1 students, users</text><rect x="455" y="110" width="175" height="46" rx="0" fill="#fff" stroke="#000" stroke-width="1"/><text x="542.5" y="126" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">D2 syllabus tables</text><rect x="455" y="190" width="175" height="46" rx="0" fill="#fff" stroke="#000" stroke-width="1"/><text x="542.5" y="206" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">D3 notes, note_links</text><rect x="455" y="270" width="175" height="46" rx="0" fill="#fff" stroke="#000" stroke-width="1"/><text x="542.5" y="286" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">D4 assignments, marks</text><rect x="455" y="350" width="175" height="46" rx="0" fill="#fff" stroke="#000" stroke-width="1"/><text x="542.5" y="366" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">D5 push tables</text><rect x="455" y="510" width="175" height="46" rx="0" fill="#fff" stroke="#000" stroke-width="1" stroke-dasharray="5,4"/><text x="542.5" y="526" font-size="11" font-weight="bold" text-anchor="middle" fill="#000">D6 AI chunks, quotas</text><line x1="130" y1="25" x2="180" y2="45" stroke="#000" stroke-width="1" marker-end="url(#ah4)"/><text x="150" y="30" font-size="9.5" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">code</text><line x1="130" y1="256" x2="180" y2="53" stroke="#000" stroke-width="1" marker-end="url(#ah4)"/><text x="146" y="170" font-size="9.5" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">sign-in</text><line x1="180" y1="132" x2="130" y2="262" stroke="#000" stroke-width="1" marker-end="url(#ah4)"/><text x="140" y="215" font-size="9.5" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">progress</text><line x1="130" y1="275" x2="180" y2="290" stroke="#000" stroke-width="1" marker-end="url(#ah4)"/><text x="150" y="290" font-size="9.5" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">due dates</text><line x1="130" y1="282" x2="180" y2="370" stroke="#000" stroke-width="1" marker-end="url(#ah4)"/><text x="150" y="335" font-size="9.5" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">switches</text><line x1="340" y1="53" x2="455" y2="53" stroke="#000" stroke-width="1" marker-end="url(#ah4)"/><text x="398" y="47" font-size="9.5" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">link student row</text><line x1="340" y1="133" x2="455" y2="133" stroke="#000" stroke-width="1" marker-end="url(#ah4)" marker-start="url(#ah4)"/><text x="398" y="127" font-size="9.5" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">units, topics</text><line x1="340" y1="213" x2="455" y2="213" stroke="#000" stroke-width="1" marker-end="url(#ah4)" marker-start="url(#ah4)"/><text x="398" y="207" font-size="9.5" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">save, link</text><line x1="455" y1="293" x2="340" y2="293" stroke="#000" stroke-width="1" marker-end="url(#ah4)"/><text x="398" y="287" font-size="9.5" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">read</text><line x1="340" y1="373" x2="455" y2="373" stroke="#000" stroke-width="1" marker-end="url(#ah4)" marker-start="url(#ah4)"/><text x="398" y="367" font-size="9.5" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">subscriptions</text><line x1="130" y1="475" x2="180" y2="455" stroke="#000" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#ah4)"/><text x="150" y="462" font-size="9.5" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">GET bearer</text><line x1="340" y1="450" x2="455" y2="388" stroke="#000" stroke-width="1" marker-end="url(#ah4)"/><text x="400" y="430" font-size="9.5" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">claim log row</text><line x1="340" y1="466" x2="510" y2="476" stroke="#000" stroke-width="1" marker-end="url(#ah4)"/><text x="425" y="480" font-size="9.5" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">payload (VAPID)</text><line x1="340" y1="533" x2="455" y2="533" stroke="#000" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#ah4)"/><text x="398" y="527" font-size="9.5" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">permitted chunks</text></svg></div><figcaption id="f44"><b>Fig. 4.4:</b> Data flow diagram, level 1. Processes 1.0 to 6.0 are built. Process 7.0 and store D6 are planned. Arrows show the direction of the main data movement. Double arrows show reads and writes.</figcaption></figure>
+<table>
+<caption id="t45"><b>Table 4.2:</b> Data stores of the level 1 diagram and the database tables they hold</caption>
+<thead><tr><th style="width:14%">Store</th><th>Tables</th><th style="width:20%">Status</th></tr></thead>
+<tbody>
+<tr><td>D1</td><td>students, users, student_electives</td><td>Built</td></tr>
+<tr><td>D2</td><td>departments, programs, divisions, subjects, program_subjects, units, topics</td><td>Built</td></tr>
+<tr><td>D3</td><td>notes, note_links</td><td>Built</td></tr>
+<tr><td>D4</td><td>assignments, assignment_divisions, assignment_marks, announcements, announcement_reads</td><td>Built (faculty writes planned)</td></tr>
+<tr><td>D5</td><td>push_subscriptions, push_log</td><td>Built</td></tr>
+<tr><td>D6</td><td>Chunk and quota tables for the AI features (designed, not created)</td><td>Planned</td></tr>
+</tbody></table>
+
+<h2 id="h46"><span class="hnum">4.4</span> Database Design</h2>
+<p>The schema has 19 tables in the folder lib/db/schema. Every table has a UUID primary key and the columns created_at and updated_at. Table names are plural and written in snake_case. The database stores no progress numbers. Progress is computed from the notes and links on each request, so it cannot go stale.</p>
+<p>Figure 4.5 shows the entity relationship diagram. Each box lists the key columns of one table. Lines join a parent table to a child table through a foreign key. The diagram omits the unique constraints and the check constraints. Table 4.3 describes the groups of tables.</p>
+<figure><div class="figbody"><svg class="fig-svg" viewBox="0 0 654 624.5" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Entity relationship diagram with 19 tables" font-family="Arial, Helvetica, sans-serif"><defs><marker id="ah5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker></defs><line x1="81" y1="42.75" x2="247" y2="49" stroke="#555" stroke-width="0.9"/><line x1="81" y1="42.75" x2="81" y2="186.5" stroke="#555" stroke-width="0.9"/><line x1="247" y1="49" x2="413" y2="49" stroke="#555" stroke-width="0.9"/><line x1="247" y1="49" x2="247" y2="192.75" stroke="#555" stroke-width="0.9"/><line x1="81" y1="186.5" x2="247" y2="192.75" stroke="#555" stroke-width="0.9"/><line x1="81" y1="186.5" x2="81" y2="292.75" stroke="#555" stroke-width="0.9"/><line x1="81" y1="292.75" x2="247" y2="292.75" stroke="#555" stroke-width="0.9"/><line x1="413" y1="49" x2="579" y2="67.75" stroke="#555" stroke-width="0.9"/><line x1="579" y1="67.75" x2="413" y2="192.75" stroke="#555" stroke-width="0.9"/><line x1="81" y1="186.5" x2="413" y2="192.75" stroke="#555" stroke-width="0.9"/><line x1="579" y1="186.5" x2="579" y2="67.75" stroke="#555" stroke-width="0.9"/><line x1="579" y1="186.5" x2="579" y2="305.25" stroke="#555" stroke-width="0.9"/><line x1="579" y1="186.5" x2="247" y2="542.75" stroke="#555" stroke-width="0.9"/><line x1="579" y1="186.5" x2="579" y2="411.5" stroke="#555" stroke-width="0.9"/><line x1="579" y1="186.5" x2="81" y2="549" stroke="#555" stroke-width="0.9"/><line x1="579" y1="305.25" x2="413" y2="299" stroke="#555" stroke-width="0.9"/><line x1="247" y1="292.75" x2="413" y2="299" stroke="#555" stroke-width="0.9"/><line x1="81" y1="186.5" x2="81" y2="424" stroke="#555" stroke-width="0.9"/><line x1="81" y1="292.75" x2="81" y2="424" stroke="#555" stroke-width="0.9"/><line x1="81" y1="424" x2="247" y2="405.25" stroke="#555" stroke-width="0.9"/><line x1="413" y1="49" x2="247" y2="405.25" stroke="#555" stroke-width="0.9"/><line x1="81" y1="424" x2="413" y2="424" stroke="#555" stroke-width="0.9"/><line x1="579" y1="67.75" x2="413" y2="424" stroke="#555" stroke-width="0.9"/><line x1="413" y1="49" x2="81" y2="549" stroke="#555" stroke-width="0.9"/><line x1="81" y1="186.5" x2="81" y2="549" stroke="#555" stroke-width="0.9"/><line x1="81" y1="549" x2="579" y2="411.5" stroke="#555" stroke-width="0.9"/><line x1="81" y1="424" x2="413" y2="542.75" stroke="#555" stroke-width="0.9"/><line x1="579" y1="67.75" x2="413" y2="542.75" stroke="#555" stroke-width="0.9"/><rect x="6" y="8" width="150" height="69.5" fill="#fff" stroke="#000"/><rect x="6" y="8" width="150" height="20" fill="#e6e6e6" stroke="#000"/><text x="12" y="22" font-size="10.5" font-weight="bold" fill="#000">departments</text><text x="12" y="41" font-size="9.5" fill="#000">id  PK</text><text x="12" y="53.5" font-size="9.5" fill="#000">name</text><text x="12" y="66" font-size="9.5" fill="#000">code  (unique)</text><rect x="172" y="8" width="150" height="82" fill="#fff" stroke="#000"/><rect x="172" y="8" width="150" height="20" fill="#e6e6e6" stroke="#000"/><text x="178" y="22" font-size="10.5" font-weight="bold" fill="#000">programs</text><text x="178" y="41" font-size="9.5" fill="#000">id  PK</text><text x="178" y="53.5" font-size="9.5" fill="#000">department_id  FK</text><text x="178" y="66" font-size="9.5" fill="#000">name</text><text x="178" y="78.5" font-size="9.5" fill="#000">code  (unique)</text><rect x="338" y="8" width="150" height="82" fill="#fff" stroke="#000"/><rect x="338" y="8" width="150" height="20" fill="#e6e6e6" stroke="#000"/><text x="344" y="22" font-size="10.5" font-weight="bold" fill="#000">divisions</text><text x="344" y="41" font-size="9.5" fill="#000">id  PK</text><text x="344" y="53.5" font-size="9.5" fill="#000">program_id  FK</text><text x="344" y="66" font-size="9.5" fill="#000">name, admission_year</text><text x="344" y="78.5" font-size="9.5" fill="#000">current_semester  (3-8)</text><rect x="504" y="8" width="150" height="119.5" fill="#fff" stroke="#000"/><rect x="504" y="8" width="150" height="20" fill="#e6e6e6" stroke="#000"/><text x="510" y="22" font-size="10.5" font-weight="bold" fill="#000">students</text><text x="510" y="41" font-size="9.5" fill="#000">id  PK</text><text x="510" y="53.5" font-size="9.5" fill="#000">user_id  FK, unique, null</text><text x="510" y="66" font-size="9.5" fill="#000">email  (unique)</text><text x="510" y="78.5" font-size="9.5" fill="#000">full_name, enrollment_no</text><text x="510" y="91" font-size="9.5" fill="#000">division_id  FK</text><text x="510" y="103.5" font-size="9.5" fill="#000">phone, status</text><text x="510" y="116" font-size="9.5" fill="#000">three notify_ switches</text><rect x="6" y="145.5" width="150" height="82" fill="#fff" stroke="#000"/><rect x="6" y="145.5" width="150" height="20" fill="#e6e6e6" stroke="#000"/><text x="12" y="159.5" font-size="10.5" font-weight="bold" fill="#000">subjects</text><text x="12" y="178.5" font-size="9.5" fill="#000">id  PK</text><text x="12" y="191" font-size="9.5" fill="#000">department_id  FK</text><text x="12" y="203.5" font-size="9.5" fill="#000">code, name, short_name</text><text x="12" y="216" font-size="9.5" fill="#000">color_token</text><rect x="172" y="145.5" width="150" height="94.5" fill="#fff" stroke="#000"/><rect x="172" y="145.5" width="150" height="20" fill="#e6e6e6" stroke="#000"/><text x="178" y="159.5" font-size="10.5" font-weight="bold" fill="#000">program_subjects</text><text x="178" y="178.5" font-size="9.5" fill="#000">id  PK</text><text x="178" y="191" font-size="9.5" fill="#000">program_id  FK</text><text x="178" y="203.5" font-size="9.5" fill="#000">subject_id  FK</text><text x="178" y="216" font-size="9.5" fill="#000">semester (3-8), order</text><text x="178" y="228.5" font-size="9.5" fill="#000">kind, elective_group</text><rect x="338" y="145.5" width="150" height="94.5" fill="#fff" stroke="#000"/><rect x="338" y="145.5" width="150" height="20" fill="#e6e6e6" stroke="#000"/><text x="344" y="159.5" font-size="10.5" font-weight="bold" fill="#000">student_electives</text><text x="344" y="178.5" font-size="9.5" fill="#000">id  PK</text><text x="344" y="191" font-size="9.5" fill="#000">student_id  FK</text><text x="344" y="203.5" font-size="9.5" fill="#000">program_id  FK</text><text x="344" y="216" font-size="9.5" fill="#000">subject_id  FK</text><text x="344" y="228.5" font-size="9.5" fill="#000">elective_group</text><rect x="504" y="145.5" width="150" height="82" fill="#fff" stroke="#000"/><rect x="504" y="145.5" width="150" height="20" fill="#e6e6e6" stroke="#000"/><text x="510" y="159.5" font-size="10.5" font-weight="bold" fill="#000">users</text><text x="510" y="178.5" font-size="9.5" fill="#000">id  PK (Neon Auth id)</text><text x="510" y="191" font-size="9.5" fill="#000">email  (unique)</text><text x="510" y="203.5" font-size="9.5" fill="#000">name, role</text><text x="510" y="216" font-size="9.5" fill="#000">image_url</text><rect x="6" y="258" width="150" height="69.5" fill="#fff" stroke="#000"/><rect x="6" y="258" width="150" height="20" fill="#e6e6e6" stroke="#000"/><text x="12" y="272" font-size="10.5" font-weight="bold" fill="#000">units</text><text x="12" y="291" font-size="9.5" fill="#000">id  PK</text><text x="12" y="303.5" font-size="9.5" fill="#000">subject_id  FK</text><text x="12" y="316" font-size="9.5" fill="#000">title, order</text><rect x="172" y="258" width="150" height="69.5" fill="#fff" stroke="#000"/><rect x="172" y="258" width="150" height="20" fill="#e6e6e6" stroke="#000"/><text x="178" y="272" font-size="10.5" font-weight="bold" fill="#000">topics</text><text x="178" y="291" font-size="9.5" fill="#000">id  PK</text><text x="178" y="303.5" font-size="9.5" fill="#000">unit_id  FK</text><text x="178" y="316" font-size="9.5" fill="#000">title, order</text><rect x="338" y="258" width="150" height="82" fill="#fff" stroke="#000"/><rect x="338" y="258" width="150" height="20" fill="#e6e6e6" stroke="#000"/><text x="344" y="272" font-size="10.5" font-weight="bold" fill="#000">note_links</text><text x="344" y="291" font-size="9.5" fill="#000">id  PK</text><text x="344" y="303.5" font-size="9.5" fill="#000">note_id  FK</text><text x="344" y="316" font-size="9.5" fill="#000">topic_id  FK, null</text><text x="344" y="328.5" font-size="9.5" fill="#000">target_note_id  FK, null</text><rect x="504" y="258" width="150" height="94.5" fill="#fff" stroke="#000"/><rect x="504" y="258" width="150" height="20" fill="#e6e6e6" stroke="#000"/><text x="510" y="272" font-size="10.5" font-weight="bold" fill="#000">notes</text><text x="510" y="291" font-size="9.5" fill="#000">id  PK</text><text x="510" y="303.5" font-size="9.5" fill="#000">owner_id  FK</text><text x="510" y="316" font-size="9.5" fill="#000">title, content_md</text><text x="510" y="328.5" font-size="9.5" fill="#000">word_count</text><text x="510" y="341" font-size="9.5" fill="#000">search_vector (GIN)</text><rect x="6" y="370.5" width="150" height="107" fill="#fff" stroke="#000"/><rect x="6" y="370.5" width="150" height="20" fill="#e6e6e6" stroke="#000"/><text x="12" y="384.5" font-size="10.5" font-weight="bold" fill="#000">assignments</text><text x="12" y="403.5" font-size="9.5" fill="#000">id  PK</text><text x="12" y="416" font-size="9.5" fill="#000">subject_id  FK</text><text x="12" y="428.5" font-size="9.5" fill="#000">unit_id  FK, null</text><text x="12" y="441" font-size="9.5" fill="#000">title, description</text><text x="12" y="453.5" font-size="9.5" fill="#000">due_at, max_marks</text><text x="12" y="466" font-size="9.5" fill="#000">created_by  FK, null</text><rect x="172" y="370.5" width="150" height="69.5" fill="#fff" stroke="#000"/><rect x="172" y="370.5" width="150" height="20" fill="#e6e6e6" stroke="#000"/><text x="178" y="384.5" font-size="10.5" font-weight="bold" fill="#000">assignment_divisions</text><text x="178" y="403.5" font-size="9.5" fill="#000">id  PK</text><text x="178" y="416" font-size="9.5" fill="#000">assignment_id  FK</text><text x="178" y="428.5" font-size="9.5" fill="#000">division_id  FK</text><rect x="338" y="370.5" width="150" height="107" fill="#fff" stroke="#000"/><rect x="338" y="370.5" width="150" height="20" fill="#e6e6e6" stroke="#000"/><text x="344" y="384.5" font-size="10.5" font-weight="bold" fill="#000">assignment_marks</text><text x="344" y="403.5" font-size="9.5" fill="#000">id  PK</text><text x="344" y="416" font-size="9.5" fill="#000">assignment_id  FK</text><text x="344" y="428.5" font-size="9.5" fill="#000">student_id  FK</text><text x="344" y="441" font-size="9.5" fill="#000">status, marks</text><text x="344" y="453.5" font-size="9.5" fill="#000">remark, marked_by</text><text x="344" y="466" font-size="9.5" fill="#000">marked_at</text><rect x="504" y="370.5" width="150" height="82" fill="#fff" stroke="#000"/><rect x="504" y="370.5" width="150" height="20" fill="#e6e6e6" stroke="#000"/><text x="510" y="384.5" font-size="10.5" font-weight="bold" fill="#000">announcement_reads</text><text x="510" y="403.5" font-size="9.5" fill="#000">id  PK</text><text x="510" y="416" font-size="9.5" fill="#000">user_id  FK</text><text x="510" y="428.5" font-size="9.5" fill="#000">announcement_id  FK</text><text x="510" y="441" font-size="9.5" fill="#000">read_at</text><rect x="6" y="495.5" width="150" height="107" fill="#fff" stroke="#000"/><rect x="6" y="495.5" width="150" height="20" fill="#e6e6e6" stroke="#000"/><text x="12" y="509.5" font-size="10.5" font-weight="bold" fill="#000">announcements</text><text x="12" y="528.5" font-size="9.5" fill="#000">id  PK</text><text x="12" y="541" font-size="9.5" fill="#000">author_user_id  FK</text><text x="12" y="553.5" font-size="9.5" fill="#000">division_id  FK</text><text x="12" y="566" font-size="9.5" fill="#000">subject_id  FK</text><text x="12" y="578.5" font-size="9.5" fill="#000">kind, title, body</text><text x="12" y="591" font-size="9.5" fill="#000">file_key</text><rect x="172" y="495.5" width="150" height="94.5" fill="#fff" stroke="#000"/><rect x="172" y="495.5" width="150" height="20" fill="#e6e6e6" stroke="#000"/><text x="178" y="509.5" font-size="10.5" font-weight="bold" fill="#000">push_subscriptions</text><text x="178" y="528.5" font-size="9.5" fill="#000">id  PK</text><text x="178" y="541" font-size="9.5" fill="#000">user_id  FK</text><text x="178" y="553.5" font-size="9.5" fill="#000">endpoint  (unique)</text><text x="178" y="566" font-size="9.5" fill="#000">p256dh, auth</text><text x="178" y="578.5" font-size="9.5" fill="#000">user_agent, last_success_at</text><rect x="338" y="495.5" width="150" height="94.5" fill="#fff" stroke="#000"/><rect x="338" y="495.5" width="150" height="20" fill="#e6e6e6" stroke="#000"/><text x="344" y="509.5" font-size="10.5" font-weight="bold" fill="#000">push_log</text><text x="344" y="528.5" font-size="9.5" fill="#000">id  PK</text><text x="344" y="541" font-size="9.5" fill="#000">assignment_id  FK</text><text x="344" y="553.5" font-size="9.5" fill="#000">student_id  FK</text><text x="344" y="566" font-size="9.5" fill="#000">kind</text><text x="344" y="578.5" font-size="9.5" fill="#000">sent_at  (unique key)</text><rect x="504" y="512.5" width="150" height="84" fill="#fff" stroke="#000" stroke-dasharray="3,3"/><text x="510" y="528.5" font-size="9.5" font-weight="bold" fill="#000">Key</text><text x="510" y="542.5" font-size="9" fill="#000">PK primary key (UUID)</text><text x="510" y="556.5" font-size="9" fill="#000">FK foreign key</text><text x="510" y="570.5" font-size="9" fill="#000">Lines: relations (parent to child)</text><text x="510" y="584.5" font-size="9" fill="#000">All tables: created_at, updated_at</text></svg></div><figcaption id="f47"><b>Fig. 4.5:</b> Entity relationship diagram of the 19 tables of the database. Each box lists the primary key and the main columns. Lines show the foreign keys from a parent table to a child table.</figcaption></figure>
+<table>
+<caption id="t48"><b>Table 4.3:</b> Groups of tables and their purpose</caption>
+<thead><tr><th style="width:18%">Group</th><th style="width:40%">Tables</th><th>Purpose and key rule</th></tr></thead>
+<tbody>
+<tr><td>College structure</td><td>departments, programs, divisions</td><td>The department, its two programmes and the class groups. Each division has a current semester from 3 to 8.</td></tr>
+<tr><td>Syllabus</td><td>subjects, program_subjects, units, topics</td><td>A subject is defined once and placed in each programme's semester plan. Units and topics are ordered.</td></tr>
+<tr><td>People</td><td>users, students, student_electives</td><td>The department list is the gate for sign-in. A student row exists before the first sign-in and is linked to the login then.</td></tr>
+<tr><td>Notes</td><td>notes, note_links</td><td>Private notes with Markdown and a full-text vector. A link points to one topic or to one other note, never both.</td></tr>
+<tr><td>Assignments</td><td>assignments, assignment_divisions, assignment_marks</td><td>Offline assignments for divisions. A mark row gives the status. No mark row means Pending.</td></tr>
+<tr><td>Announcements</td><td>announcements, announcement_reads</td><td>Department, division or subject updates, with read receipts for each user.</td></tr>
+<tr><td>Push</td><td>push_subscriptions, push_log</td><td>One row per browser subscription. The log row stops a reminder from being sent twice.</td></tr>
+</tbody></table>
+<table>
+<caption id="t49"><b>Table 4.4:</b> Main relations and delete rules</caption>
+<thead><tr><th style="width:24%">Parent</th><th style="width:24%">Child</th><th>Delete rule</th></tr></thead>
+<tbody>
+<tr><td>department</td><td>programs, subjects</td><td>Restrict: a department with programmes cannot be deleted.</td></tr>
+<tr><td>topic</td><td>note_links</td><td>Restrict: a topic with linked notes cannot be deleted, so a curriculum change never removes a note.</td></tr>
+<tr><td>note</td><td>note_links</td><td>Cascade: deleting a note removes its links.</td></tr>
+<tr><td>user</td><td>notes, push_subscriptions, announcement_reads</td><td>Cascade: deleting a user removes their notes and subscriptions.</td></tr>
+<tr><td>user</td><td>students.user_id</td><td>Set null: the student row is department data and remains.</td></tr>
+<tr><td>assignment</td><td>assignment_marks, push_log</td><td>Cascade.</td></tr>
+</tbody></table>
+<p>The tables for faculty (faculty_teaching, resources), for the AI features (resource_chunks, note_chunks, quizzes, quiz_attempts, ai_conversations, ai_messages, ai_usage) and for the material store are planned. They are not part of the 19 tables. The planned tables are listed in Chapter 8.</p>
+
+<h2 id="h50"><span class="hnum">4.5</span> Sequence Diagrams</h2>
+<p>Three sequence diagrams show the main interactions. Figure 4.6 shows a note save, which is built. Figure 4.7 shows a push reminder from the scheduled run, which is built in its code but waits for a schedule before it runs by itself. Figure 4.8 shows the AI tutor, which is a planned design and is not built.</p>
+<h3><span class="hnum">4.5.1</span> Saving a Note</h3>
+<p>The editor waits 800 ms after the last change. The save action then calls getSessionStudent, which checks the signed cookie and reads the student row. The action validates the input with Zod. The title is limited to 200 characters, the body to 100,000 characters and the pending links to 50. The insert or update uses the owner's id in the condition, so another student's note cannot be changed.</p>
+<figure><div class="figbody"><svg class="fig-svg" viewBox="0 0 640 410" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sequence diagram: saving a note" font-family="Arial, Helvetica, sans-serif"><defs><marker id="ah6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker></defs><line x1="79" y1="50" x2="79" y2="396" stroke="#000" stroke-dasharray="4,4"/><rect x="20" y="10" width="118" height="40" rx="3" fill="#fff" stroke="#000" stroke-width="1"/><text x="79" y="26" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">Student</text><line x1="199.5" y1="50" x2="199.5" y2="396" stroke="#000" stroke-dasharray="4,4"/><rect x="140.5" y="10" width="118" height="40" rx="3" fill="#fff" stroke="#000" stroke-width="1"/><text x="199.5" y="26" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">Editor (client)</text><line x1="320" y1="50" x2="320" y2="396" stroke="#000" stroke-dasharray="4,4"/><rect x="261" y="10" width="118" height="40" rx="3" fill="#fff" stroke="#000" stroke-width="1"/><text x="320" y="26" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">save action (server)</text><line x1="440.5" y1="50" x2="440.5" y2="396" stroke="#000" stroke-dasharray="4,4"/><rect x="381.5" y="10" width="118" height="40" rx="3" fill="#fff" stroke="#000" stroke-width="1"/><text x="440.5" y="26" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">getSessionStudent</text><line x1="561" y1="50" x2="561" y2="396" stroke="#000" stroke-dasharray="4,4"/><rect x="502" y="10" width="118" height="40" rx="3" fill="#fff" stroke="#000" stroke-width="1"/><text x="561" y="26" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">Neon: notes table</text><line x1="79" y1="84" x2="199.5" y2="84" stroke="#000" marker-end="url(#ah6)"/><text x="139.25" y="79" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">types text</text><path d="M199.5,114 h28 v14 h-28" fill="none" stroke="#000" stroke-width="1" marker-end="url(#ah6)"/><text x="233.5" y="119" font-size="10" text-anchor="start" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">wait 800 ms after last change</text><line x1="199.5" y1="144" x2="320" y2="144" stroke="#000" marker-end="url(#ah6)"/><text x="259.75" y="139" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">save({ id, title, contentMd, links })</text><line x1="320" y1="174" x2="440.5" y2="174" stroke="#000" marker-end="url(#ah6)"/><text x="380.25" y="169" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">getSessionStudent()</text><line x1="440.5" y1="204" x2="320" y2="204" stroke="#000" stroke-dasharray="5,4" marker-end="url(#ah6)"/><text x="380.25" y="199" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">student or null</text><path d="M320,234 h28 v14 h-28" fill="none" stroke="#000" stroke-width="1" marker-end="url(#ah6)"/><text x="354" y="239" font-size="10" text-anchor="start" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Zod parse, count words</text><line x1="320" y1="264" x2="561" y2="264" stroke="#000" marker-end="url(#ah6)"/><text x="440.5" y="259" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">insert or update where owner = user</text><line x1="561" y1="294" x2="320" y2="294" stroke="#000" stroke-dasharray="5,4" marker-end="url(#ah6)"/><text x="440.5" y="289" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">row (id, updatedAt)</text><line x1="320" y1="324" x2="199.5" y2="324" stroke="#000" stroke-dasharray="5,4" marker-end="url(#ah6)"/><text x="259.75" y="319" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">{ ok: true, data }</text><line x1="199.5" y1="354" x2="79" y2="354" stroke="#000" stroke-dasharray="5,4" marker-end="url(#ah6)"/><text x="139.25" y="349" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">shows "Saved"</text></svg></div><figcaption id="f51"><b>Fig. 4.6:</b> Sequence diagram for saving a note (built). The save action returns a typed result, and the editor shows the saved state.</figcaption></figure>
+<h3><span class="hnum">4.5.2</span> Push Reminder from the Scheduled Run</h3>
+<p>The reminder route checks the bearer secret before it runs anything. The route returns status 500 when the secret is not configured and 401 when the header does not match. For each due reminder, the job inserts a row in push_log with ON CONFLICT DO NOTHING. It sends the push only when that insert returns a row, so a second run skips the same student. A push service response of 404 or 410 means the subscription is gone, and the row is removed.</p>
+<figure><div class="figbody"><svg class="fig-svg" viewBox="0 0 640 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sequence diagram: push reminder from the scheduled run" font-family="Arial, Helvetica, sans-serif"><defs><marker id="ah7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker></defs><line x1="75" y1="50" x2="75" y2="456" stroke="#000" stroke-dasharray="4,4"/><rect x="20" y="10" width="110" height="40" rx="3" fill="#fff" stroke="#000" stroke-width="1" stroke-dasharray="5,4"/><text x="75" y="26" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">Scheduler (planned)</text><line x1="173" y1="50" x2="173" y2="456" stroke="#000" stroke-dasharray="4,4"/><rect x="118" y="10" width="110" height="40" rx="3" fill="#fff" stroke="#000" stroke-width="1"/><text x="173" y="26" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">Reminder route</text><line x1="271" y1="50" x2="271" y2="456" stroke="#000" stroke-dasharray="4,4"/><rect x="216" y="10" width="110" height="40" rx="3" fill="#fff" stroke="#000" stroke-width="1"/><text x="271" y="26" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">Reminder rules</text><line x1="369" y1="50" x2="369" y2="456" stroke="#000" stroke-dasharray="4,4"/><rect x="314" y="10" width="110" height="40" rx="3" fill="#fff" stroke="#000" stroke-width="1"/><text x="369" y="26" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">Neon: push_log</text><line x1="467" y1="50" x2="467" y2="456" stroke="#000" stroke-dasharray="4,4"/><rect x="412" y="10" width="110" height="40" rx="3" fill="#fff" stroke="#000" stroke-width="1"/><text x="467" y="26" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">Push service</text><line x1="565" y1="50" x2="565" y2="456" stroke="#000" stroke-dasharray="4,4"/><rect x="510" y="10" width="110" height="40" rx="3" fill="#fff" stroke="#000" stroke-width="1"/><text x="565" y="26" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">Service worker</text><line x1="75" y1="84" x2="173" y2="84" stroke="#000" marker-end="url(#ah7)"/><text x="124" y="79" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">GET with Authorization: Bearer</text><path d="M173,114 h28 v14 h-28" fill="none" stroke="#000" stroke-width="1" marker-end="url(#ah7)"/><text x="207" y="119" font-size="10" text-anchor="start" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">checkCronAuth: 500, 401 or ok</text><line x1="173" y1="144" x2="271" y2="144" stroke="#000" marker-end="url(#ah7)"/><text x="222" y="139" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">runDeadlineReminders()</text><line x1="271" y1="174" x2="369" y2="174" stroke="#000" marker-end="url(#ah7)"/><text x="320" y="169" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">select due_2d / due_today candidates</text><line x1="369" y1="204" x2="271" y2="204" stroke="#000" stroke-dasharray="5,4" marker-end="url(#ah7)"/><text x="320" y="199" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">candidate rows</text><line x1="271" y1="234" x2="369" y2="234" stroke="#000" marker-end="url(#ah7)"/><text x="320" y="229" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">INSERT push_log ON CONFLICT DO NOTHING</text><line x1="369" y1="264" x2="271" y2="264" stroke="#000" stroke-dasharray="5,4" marker-end="url(#ah7)"/><text x="320" y="259" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">row, or none (skip)</text><line x1="271" y1="294" x2="467" y2="294" stroke="#000" marker-end="url(#ah7)"/><text x="369" y="289" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">send payload, VAPID signed, TTL 24 h</text><line x1="467" y1="324" x2="565" y2="324" stroke="#000" stroke-dasharray="5,4" marker-end="url(#ah7)"/><text x="516" y="319" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">push message</text><line x1="467" y1="354" x2="271" y2="354" stroke="#000" stroke-dasharray="5,4" marker-end="url(#ah7)"/><text x="369" y="349" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">201, or 404/410 (delete subscription)</text><line x1="271" y1="384" x2="173" y2="384" stroke="#000" stroke-dasharray="5,4" marker-end="url(#ah7)"/><text x="222" y="379" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">{ checked, sent, failed }</text><line x1="173" y1="414" x2="75" y2="414" stroke="#000" stroke-dasharray="5,4" marker-end="url(#ah7)"/><text x="124" y="409" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">JSON response</text></svg></div><figcaption id="f52"><b>Fig. 4.7:</b> Sequence diagram for a push reminder from the scheduled run (built in code; the schedule that calls it is not yet configured).</figcaption></figure>
+<h3><span class="hnum">4.5.3</span> AI Tutor Question (Planned Design)</h3>
+<p>The tutor is planned for Phase 4. The design checks the session and the daily quota, embeds the question and searches only the chunks that the student may see. If no chunk passes the similarity threshold, the tutor answers "Not covered in your material" and does not call the model. Otherwise the model receives the numbered sources and must cite them. If the primary model returns a rate limit, a timeout or a server error, the request is retried once on the fallback model.</p>
+<figure><div class="figbody"><svg class="fig-svg" viewBox="0 0 640 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sequence diagram: AI tutor question (planned design)" font-family="Arial, Helvetica, sans-serif"><defs><marker id="ah8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker></defs><line x1="75" y1="50" x2="75" y2="426" stroke="#000" stroke-dasharray="4,4"/><rect x="20" y="10" width="110" height="40" rx="3" fill="#fff" stroke="#000" stroke-width="1"/><text x="75" y="26" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">Student</text><line x1="173" y1="50" x2="173" y2="426" stroke="#000" stroke-dasharray="4,4"/><rect x="118" y="10" width="110" height="40" rx="3" fill="#fff" stroke="#000" stroke-width="1"/><text x="173" y="26" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">Chat screen</text><line x1="271" y1="50" x2="271" y2="426" stroke="#000" stroke-dasharray="4,4"/><rect x="216" y="10" width="110" height="40" rx="3" fill="#fff" stroke="#000" stroke-width="1"/><text x="271" y="26" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">Tutor route</text><line x1="369" y1="50" x2="369" y2="426" stroke="#000" stroke-dasharray="4,4"/><rect x="314" y="10" width="110" height="40" rx="3" fill="#fff" stroke="#000" stroke-width="1"/><text x="369" y="26" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">Neon: pgvector</text><line x1="467" y1="50" x2="467" y2="426" stroke="#000" stroke-dasharray="4,4"/><rect x="412" y="10" width="110" height="40" rx="3" fill="#fff" stroke="#000" stroke-width="1"/><text x="467" y="26" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">Gemini (embed)</text><line x1="565" y1="50" x2="565" y2="426" stroke="#000" stroke-dasharray="4,4"/><rect x="510" y="10" width="110" height="40" rx="3" fill="#fff" stroke="#000" stroke-width="1"/><text x="565" y="26" font-size="10" font-weight="bold" text-anchor="middle" fill="#000">Groq (chat)</text><line x1="75" y1="84" x2="173" y2="84" stroke="#000" marker-end="url(#ah8)"/><text x="124" y="79" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">asks a question</text><line x1="173" y1="114" x2="271" y2="114" stroke="#000" marker-end="url(#ah8)"/><text x="222" y="109" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">POST /api/ai/tutor</text><path d="M271,144 h28 v14 h-28" fill="none" stroke="#000" stroke-width="1" marker-end="url(#ah8)"/><text x="305" y="149" font-size="10" text-anchor="start" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">session check, daily quota</text><line x1="271" y1="174" x2="467" y2="174" stroke="#000" marker-end="url(#ah8)"/><text x="369" y="169" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">embed question</text><line x1="467" y1="204" x2="271" y2="204" stroke="#000" stroke-dasharray="5,4" marker-end="url(#ah8)"/><text x="369" y="199" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">vector</text><line x1="271" y1="234" x2="369" y2="234" stroke="#000" marker-end="url(#ah8)"/><text x="320" y="229" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">top 8 chunks, own notes and visible subjects</text><line x1="369" y1="264" x2="271" y2="264" stroke="#000" stroke-dasharray="5,4" marker-end="url(#ah8)"/><text x="320" y="259" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">chunks above threshold</text><line x1="271" y1="294" x2="565" y2="294" stroke="#000" marker-end="url(#ah8)"/><text x="418" y="289" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">numbered sources, answer only from them</text><line x1="565" y1="324" x2="271" y2="324" stroke="#000" stroke-dasharray="5,4" marker-end="url(#ah8)"/><text x="418" y="319" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">streamed answer with [n]</text><line x1="271" y1="354" x2="173" y2="354" stroke="#000" stroke-dasharray="5,4" marker-end="url(#ah8)"/><text x="222" y="349" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">stream</text><line x1="173" y1="384" x2="75" y2="384" stroke="#000" stroke-dasharray="5,4" marker-end="url(#ah8)"/><text x="124" y="379" font-size="10" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">answer with citations</text></svg></div><figcaption id="f53"><b>Fig. 4.8:</b> Sequence diagram for an AI tutor question (planned design, not built). The retrieval step applies the same permission filters as the ordinary queries.</figcaption></figure>
+
+<h2 id="h54"><span class="hnum">4.6</span> Progress Model</h2>
+<p>The progress model turns the student's notes and links into coverage figures. The rule has three levels. A topic is covered when at least one of the student's notes links to it. A unit percentage is the covered share of its topics. A subject percentage is the average of its unit percentages, and a semester percentage is the average of its subject percentages. Averaging the units, rather than pooling the topics, stops a unit with many topics from dominating the subject. In the code, the rule lives in lib/progress/index.ts.</p>
+<p>The full formula in the project rules adds a quiz term. The quiz term is not built yet, because quizzes belong to Phase 4. The code uses the no-quiz branch, which is the special case of the full formula where no quiz has been attempted. The full formula is shown below for the design record.</p>
+<ul>
+<li>Built (no quiz): Unit % = covered topics / total topics. Rounded to a whole number.</li>
+<li>Planned (with quizzes): Topic covered = at least one note link AND (no quiz attempted OR best quiz score at least 50%). Unit % = 0.7 x (covered / total) + 0.3 x unit quiz average.</li>
+<li>Subject % = average of its units' percentages. Semester % = average of its subjects' percentages.</li>
+</ul>
+<p>Table 4.5 gives the status bands. Each band is shown with its number and its name, so colour is never the only signal.</p>
+<table>
+<caption id="t55"><b>Table 4.5:</b> Status bands of the progress percentage</caption>
+<thead><tr><th style="width:24%">Band</th><th style="width:24%">Range</th><th>Meaning for the student</th></tr></thead>
+<tbody>
+<tr><td>Not started</td><td>0%</td><td>No topic of the unit or subject is covered yet.</td></tr>
+<tr><td>Low</td><td>1% to 39%</td><td>Study has started. Most topics are still open.</td></tr>
+<tr><td>In progress</td><td>40% to 75%</td><td>A good part is covered. The rest needs revision.</td></tr>
+<tr><td>Mastered</td><td>Above 75%</td><td>Nearly all topics are covered.</td></tr>
+</tbody></table>
+<p>Table 4.6 is a worked example that uses only the built rule. It computes one subject from three units, with the values that the code would return.</p>
+<table>
+<caption id="t56"><b>Table 4.6:</b> Worked example with the built rule (no quiz term)</caption>
+<thead><tr><th style="width:16%">Unit</th><th class="c" style="width:14%">Topics</th><th class="c" style="width:16%">Covered</th><th class="c" style="width:18%">Unit %</th><th>Band</th></tr></thead>
+<tbody>
+<tr><td>Unit A</td><td class="c">5</td><td class="c">4</td><td class="c">4 / 5 = 80%</td><td>Mastered</td></tr>
+<tr><td>Unit B</td><td class="c">4</td><td class="c">0</td><td class="c">0 / 4 = 0%</td><td>Not started</td></tr>
+<tr><td>Unit C</td><td class="c">4</td><td class="c">2</td><td class="c">2 / 4 = 50%</td><td>In progress</td></tr>
+<tr><td colspan="3"><b>Subject %</b> = (80 + 0 + 50) / 3 = 43.3, rounded to 43</td><td class="c"><b>43%</b></td><td><b>In progress</b></td></tr>
+</tbody></table>
+<p>Table 4.7 is the worked example of the planned formula with a quiz term. It uses the figures of the project design. It cannot be produced by the current code, and it is included to show how the quiz term changes the result once Phase 4 is built.</p>
+<table>
+<caption id="t57"><b>Table 4.7:</b> Planned worked example with the quiz term (Phase 4, not built)</caption>
+<thead><tr><th style="width:40%">Step</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Unit with five topics; four topics have a note link</td><td>Coverage C = 4 / 5 = 0.80</td></tr>
+<tr><td>One quiz attempt on the unit, best score 60%</td><td>Quiz average Q = 0.60</td></tr>
+<tr><td>Unit percentage P = 0.7 x C + 0.3 x Q</td><td>0.56 + 0.18 = 0.74, so 74% (In progress)</td></tr>
+<tr><td>Subject with five units at 74%, 100%, 40%, 0% and 20%</td><td>(74 + 100 + 40 + 0 + 20) / 5 = 46.8, so 47%</td></tr>
+</tbody></table>
+<p>The design keeps progress out of the database. Each screen computes it from the notes and links, which adds a few aggregate queries per screen. This cost is small at the expected size of the pilot.</p>
+
+<h2 id="h58"><span class="hnum">4.7</span> User Interface Design</h2>
+<p>The interface follows the reference images that the team keeps for the project. The design is kept in one set of tokens, which hold the colours, the type sizes, the spacing, the radii, the shadows and the durations as named values. Components use the token names and never raw values. Table 4.8 summarises the design decisions.</p>
+<table>
+<caption id="t59"><b>Table 4.8:</b> Summary of the interface design decisions</caption>
+<thead><tr><th style="width:24%">Area</th><th>Decision</th></tr></thead>
+<tbody>
+<tr><td>Navigation</td><td>A floating menu pill at the bottom opens a full-screen menu. A bell opens the notification panel. There is no tab bar and no sidebar.</td></tr>
+<tr><td>Typography</td><td>Urbanist for headings and body text, and JetBrains Mono for small labels. The fonts are loaded by the framework.</td></tr>
+<tr><td>Theme</td><td>Light and dark themes are chosen by a data attribute on the root element. The choice is saved in the browser and applied before the first paint.</td></tr>
+<tr><td>Breakpoints</td><td>Mobile 360 to 430 px (primary), tablet 768 px and desktop 1280 to 1440 px.</td></tr>
+<tr><td>Data states</td><td>Each data view has a loading skeleton, an empty state and an error state.</td></tr>
+<tr><td>Motion</td><td>CSS transitions and keyframes. All motion sits inside a reduced-motion guard. Animation uses transform and opacity.</td></tr>
+<tr><td>Accessibility</td><td>Progress is shown as a number and a band name. Focus stays inside open panels.</td></tr>
+</tbody></table>
+<p>The key screens are shown in Chapter 7. The design of the semester switch and of the graph's desktop layout is still open. Those items are listed in Chapter 8.</p>
+
+<h1 class="chap" id="h60"><span class="chapno">CHAPTER 5</span>Implementation</h1>
+<p>This chapter describes how the system is built. The status of each module is given as Built, Partial or Planned. A module is described as built only when its code is on the main branch. The chapter gives the file locations so that the code can be checked against the description.</p>
+
+<h2 id="h61"><span class="hnum">5.1</span> Technology Stack and the Reasons for the Choices</h2>
+<p>The stack follows the project rules. A library that is not installed is not used. Any new major library needs the approval of the project lead, so the table records which libraries are in use and which are planned.</p>
+<table>
+<caption id="t62"><b>Table 5.1:</b> Technology stack in use and the reason for each choice</caption>
+<thead><tr><th style="width:17%">Area</th><th style="width:30%">Choice</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td>Framework</td><td>Next.js 16 (App Router), React 19</td><td>Server Components read data on the server. Server actions handle writes. One codebase serves the app and the API routes.</td></tr>
+<tr><td>Language</td><td>TypeScript in strict mode</td><td>Type errors are caught before deployment. Runtime input is checked with Zod.</td></tr>
+<tr><td>Styling</td><td>Tailwind CSS 4, with the tokens as CSS variables</td><td>All colour, type, spacing and motion tokens are in one stylesheet. There is no separate Tailwind configuration file.</td></tr>
+<tr><td>Motion</td><td>CSS keyframes and transitions</td><td>Keeps the first load small. Motion libraries are planned for the richer timelines in Chapter 8.</td></tr>
+<tr><td>Validation</td><td>Zod</td><td>Every server action and the environment variables are validated.</td></tr>
+<tr><td>Database</td><td>Neon Postgres 18 with pgvector, Drizzle ORM</td><td>Typed queries and SQL migration files. The HTTP driver sends one request per query, which suits serverless functions.</td></tr>
+<tr><td>Sign-in</td><td>Neon Auth with an e-mail one-time code</td><td>Managed sign-in. The app stores no passwords. The department list is a second gate.</td></tr>
+<tr><td>Session</td><td>HMAC-SHA256 signed cookie</td><td>No session table is needed. The database is still checked on each request.</td></tr>
+<tr><td>Push</td><td>web-push with VAPID keys</td><td>Standard Web Push that works through the browser push services without an app store.</td></tr>
+<tr><td>Service worker</td><td>Hand-written public/sw.js</td><td>The project rules allow a hand-written worker when a library does not fit the bundler. The worker is small.</td></tr>
+<tr><td>Fonts</td><td>Urbanist and JetBrains Mono, loaded by the framework</td><td>The fonts are downloaded at build time and served from the app's own domain. Moving them into the repository is an open item.</td></tr>
+<tr><td>Testing</td><td>Vitest (logic), Playwright (end to end)</td><td>Vitest runs the logic tests in the Node environment. Playwright runs the browser checks.</td></tr>
+<tr><td>Hosting</td><td>Vercel, Node runtime</td><td>Each merge to the main branch is deployed. The Edge runtime is not used.</td></tr>
+</tbody></table>
+<p class="tbl-note">Libraries named in the project rules but not installed are not in the code. They are Serwist, Tiptap, Motion, GSAP, Lenis, TanStack Query, Zustand, the Vercel AI SDK with its providers, React Flow with dagre and Recharts. Each one belongs to a later phase.</p>
+
+<h2 id="h63"><span class="hnum">5.2</span> Module-Wise Description</h2>
+
+<h3><span class="hnum">5.2.1</span> Authentication and the Department List</h3>
+<p><b>Status: Built.</b> The student enters the college e-mail address. The server checks the format and checks that a row exists in the department's student list and is active. Only then does it ask Neon Auth to send a six-digit code. The second step verifies the code, links the student row to the sign-in user and sets the session cookie. Errors from Neon Auth are grouped into rate-limited, invalid-code and generic failure, and each group has its own message. A demo address skips the code. That bypass exists for demonstrations and must be turned off before a pilot. The code is in lib/actions/auth.ts. The gate is in lib/auth/server.ts.</p>
+<p>The department list is the gate. The e-mail domain is only an extra check, because the managed sign-in service offers no hook that could refuse a new address. An address that is not on the list and an inactive student receive the same message, so the response reveals no more than needed.</p>
+
+<h3><span class="hnum">5.2.2</span> Session and Route Protection</h3>
+<p><b>Status: Built.</b> The cookie is named weave_session. It holds the student id, the user id and an expiry time, and it is signed with HMAC-SHA256. The comparison uses a constant-time check. The cookie is httpOnly, uses SameSite Lax, is marked secure in production and lasts 30 days. The gate in proxy.ts checks the cookie before a page renders. The real check is getSessionStudent. It verifies the cookie and reads the student row, and it requires an active status. Every server action calls it again. The signing function is shown below.</p>
+<pre class="code">const expiresAt = nowSeconds + SESSION_MAX_AGE_SECONDS;
+const payload = `${studentId}.${userId}.${expiresAt}`;
+const signature = computeSignature(payload, secret);</pre>
+<p class="small">Source: lib/auth/cookie.ts. The signature is HMAC-SHA256 over the payload, encoded as base64url.</p>
+
+<h3><span class="hnum">5.2.3</span> Curriculum and Seeding</h3>
+<p><b>Status: Built.</b> The seed script loads one department, two programmes, nine divisions, 44 theory subjects, 220 units and 1,103 topics. It also creates 270 generated student rows. The seed is idempotent. It uses deterministic UUIDs and upserts, so a second run changes nothing it should not change. A production guard refuses to run when the environment or the database name points to production. The eight Semester 5 subjects carry 40 units and 203 topics that were checked against the official RGPV syllabus PDF. The other 36 theory subjects are drafted.</p>
+<table>
+<caption id="t64"><b>Table 5.2:</b> Curriculum data loaded by the seed</caption>
+<thead><tr><th style="width:36%">Set</th><th class="c" style="width:14%">Subjects</th><th class="c" style="width:14%">Units</th><th class="c" style="width:14%">Topics</th><th>Status of the text</th></tr></thead>
+<tbody>
+<tr><td>Semester 5 theory subjects</td><td class="c">8</td><td class="c">40</td><td class="c">203</td><td>Checked against the official PDF</td></tr>
+<tr><td>Other theory subjects (semesters 3, 4, 6, 7, 8)</td><td class="c">36</td><td class="c">180</td><td class="c">900</td><td>Drafted, not yet checked</td></tr>
+<tr><td><b>Total</b></td><td class="c"><b>44</b></td><td class="c"><b>220</b></td><td class="c"><b>1,103</b></td><td></td></tr>
+</tbody></table>
+<p>Each option of an elective group is its own subject row in the programme's semester plan. A student sees the core subjects and only the option picked in each group. The picker screen is not built yet, so the picks come from the seed.</p>
+
+<h3><span class="hnum">5.2.4</span> Progress Engine</h3>
+<p><b>Status: Built (no-quiz branch).</b> The progress rule lives only in lib/progress/index.ts. A topic is covered when it has at least one note link. A unit percentage is the covered count divided by the total, rounded. The function below is the one that computes it. The module has 13 unit tests. The quiz term and the 50% quiz threshold are planned.</p>
+<pre class="code">export function computeUnitPercent(coveredTopics: number, totalTopics: number): number {
+  return Math.round(computeUnitRatio(coveredTopics, totalTopics) * 100);
+}</pre>
+<p class="small">Source: lib/progress/index.ts. A unit with no topics scores 0, and out-of-range counts are clamped.</p>
+
+<h3><span class="hnum">5.2.5</span> Home</h3>
+<p><b>Status: Built.</b> Home shows a dark "Due next" card with a countdown, the "Also this week" rows, a semester progress card with a pill for each subject, and a "Keep writing" card with the last note. The data comes from one query module that runs five reads in parallel. An assignment that has any mark row leaves the "Due next" list, because the student no longer has to act on it. The countdown updates once a minute.</p>
+
+<h3><span class="hnum">5.2.6</span> Navigation, Menu and Notifications</h3>
+<p><b>Status: Built.</b> A floating pill at the bottom shows the current screen and opens the full-screen menu. The menu lists Home, Subjects (with Graph, and entries for Materials, Quizzes and the AI tutor that open a "Coming next" page), Notes, Assignments and Profile. The bell opens a panel that merges up to 30 announcements and up to 15 recent assignment marks, with read flags and a "Mark all read" action. The panels trap keyboard focus while they are open. The semester switcher is not built.</p>
+
+<h3><span class="hnum">5.2.7</span> Theme</h3>
+<p><b>Status: Built.</b> The theme is set by a data attribute on the root element. A small script in the root layout reads the saved choice before the first paint, so the page does not flash the wrong theme. The choice is saved in the browser under one key and follows changes made in other tabs. The dark palette is being revised and that change is not yet committed.</p>
+
+<h3><span class="hnum">5.2.8</span> Subjects, Units and Topics</h3>
+<p><b>Status: Built.</b> The subjects screen lists the open semesters with each subject's covered count, percentage and band. A filter shows all subjects, core subjects or electives. The detail screen shows the units with progress bars and the topics with their covered state. Visibility is decided on the server. A student who types the id of another programme's subject receives nothing back.</p>
+
+<h3><span class="hnum">5.2.9</span> Notes and Links</h3>
+<p><b>Status: Built, with limits.</b> The notes screen lists the notes, filters them by subject and searches them in the browser. The editor is a Markdown textarea with a toolbar and Write, Split and Preview modes. The preview builds React elements only, so typed HTML is shown as text. A [[note title]] link is highlighted and becomes a link when the title matches one of the student's notes. The link picker attaches topics and notes. The backlinks are computed on the server. The editor saves 800 ms after the last change. The save action is shown below.</p>
+<pre class="code">const student = await getSessionStudent();
+if (!student) {
+  return { ok: false, error: { code: "UNAUTHORIZED", message: "Please sign in to save your note." } };
+}
+const parsed = saveNoteSchema.safeParse(input);</pre>
+<p class="small">Source: lib/actions/notes.ts. The rest of the action checks that each link target belongs to the student and writes the row with the owner's id.</p>
+<p>Not built: a rich-text editor, undo after a delete, and server-side full-text search. The database column and its index exist, but no query uses them yet.</p>
+
+<h3><span class="hnum">5.2.10</span> Assignments and Countdowns</h3>
+<p><b>Status: Built.</b> The assignments screen lists the division's assignments in visible subjects, shows a calendar and opens a detail sheet. The sheet shows the description, the due time, the live countdown, the status, the marks and the remark. A status that is still pending after the due time is shown as waiting for the teacher. Push links open the assignment sheet directly. The id in the link is checked as a UUID first. Faculty creation and marking are planned, so the assignments come from the seed for now.</p>
+
+<h3><span class="hnum">5.2.11</span> Web Push and Deadline Reminders</h3>
+<p><b>Status: Built, but not yet scheduled.</b> A student turns on the switch in Profile. The browser asks for permission only after that tap. The subscription is saved with its endpoint and keys. The sender uses web-push and a time-to-live of 24 hours. The job selects two kinds of reminder. A "due in two days" reminder covers an assignment due 24 to 48 hours from now. A "due today" reminder covers an assignment due before the end of the current day in India time. A reminder is sent only to students whose switch is on and who have no mark or a "not submitted" mark. The job claims each reminder in push_log before it sends, so a repeated run skips the same student. The route checks the bearer secret as shown below.</p>
+<pre class="code">if (!cronSecret) {
+  return { ok: false, status: 500, message: "CRON_SECRET is not configured on the server." };
+}
+if (!authHeader || authHeader !== `Bearer ${cronSecret}`) {
+  return { ok: false, status: 401, message: "Unauthorized: Invalid or missing authorization header." };
+}</pre>
+<p class="small">Source: app/api/cron/push-reminders/route.ts.</p>
+<p>The repository has no schedule for the route, so the reminders run only when something calls it. The "new assignment" and "status marked" pushes are written and tested, but nothing calls them yet, because the faculty tools are not built. Push for announcements is not built.</p>
+
+<h3><span class="hnum">5.2.12</span> PWA and Offline Use</h3>
+<p><b>Status: Partial.</b> The manifest sets the name, the start address, the standalone display mode, the theme colour and icons of 192 and 512 pixels, with a maskable icon. The service worker is written by hand. On install it caches only the offline page. Static assets, fonts and images are served cache-first. Page navigations are network-first, and a successful page is stored so that it can be shown again offline. API calls are never cached. The install button in Profile and the update prompt are not built. The service worker does not queue offline edits.</p>
+
+<h3><span class="hnum">5.2.13</span> Graph View</h3>
+<p><b>Status: Built (phone layout); desktop layout in progress.</b> The graph draws one subject as an SVG tree. The subject is at the left, its units in the middle, its topics on the right and the student's notes as diamonds further right. A switch chooses between "With notes" and "Syllabus". Tapping a node opens its details in a sheet. The layout is computed in layout.ts. The graph uses no graph library, so no extra code is sent to the other screens. The desktop version, with the covered-path lines, the progress summary and a detail panel, is on a separate branch and is not merged.</p>
+
+<h3><span class="hnum">5.2.14</span> Profile</h3>
+<p><b>Status: Partial.</b> The profile shows the student's details, which are read-only, and the three notification switches. It has the push switch and the sign-out action. Editing the phone number and photo, changing electives and the install button are planned.</p>
+
+<h2 id="h65"><span class="hnum">5.3</span> Security Measures in the Code</h2>
+<table>
+<caption id="t66"><b>Table 5.3:</b> Security measures implemented in the code</caption>
+<thead><tr><th style="width:24%">Measure</th><th>How it is implemented</th></tr></thead>
+<tbody>
+<tr><td>Private notes</td><td>Every notes query and every notes action filters on the owner's user id. Another student's note id returns "not found".</td></tr>
+<tr><td>Server-side scope</td><td>The visible subjects, the division filter and the owner filter are applied in the server queries, not in the screen.</td></tr>
+<tr><td>Input validation</td><td>Every server action validates its input with Zod before it reads or writes. The environment is validated at start-up.</td></tr>
+<tr><td>No raw HTML</td><td>The note preview builds React elements only.</td></tr>
+<tr><td>Session cookie</td><td>httpOnly, SameSite Lax, secure in production, signed with HMAC-SHA256 and checked with a constant-time comparison.</td></tr>
+<tr><td>Cron route</td><td>Requires the bearer secret. Returns 500 when the secret is not configured.</td></tr>
+<tr><td>Push endpoints</td><td>Only https endpoints of at most 2,000 characters are stored. The notification click opens only same-origin paths.</td></tr>
+<tr><td>Secrets</td><td>Read on the server only. The repository holds an example file with names and no values.</td></tr>
+<tr><td>Sign-in errors</td><td>The messages do not reveal whether an address exists on the list beyond the single message shown.</td></tr>
+</tbody></table>
+<p>Measures that are not yet built are listed in Chapter 8. They include the rate limits on the app's own endpoints, the role checks for faculty and admin, the error logging service and the rotation of the database password shared with the development branch.</p>
+
+<h2 id="h67"><span class="hnum">5.4</span> Development Process and Checks</h2>
+<p>The team used AI coding tools under a written set of project rules. Each piece of work had a task file that stated its goal, the files it could change and its completion checks. The project lead reviewed each change before it was merged. Every session that changed files wrote a change note with the files changed, the decisions made and the follow-up items. Each merge was a squash merge of a pull request. Table 5.4 lists the checks.</p>
+<table>
+<caption id="t68"><b>Table 5.4:</b> Checks run before a merge</caption>
+<thead><tr><th style="width:18%">Check</th><th style="width:30%">Command</th><th>What it covers</th></tr></thead>
+<tbody>
+<tr><td>Types</td><td>npm run typecheck</td><td>Generates the route types and runs the TypeScript compiler in strict mode.</td></tr>
+<tr><td>Lint</td><td>npm run lint</td><td>ESLint with the Next.js configuration.</td></tr>
+<tr><td>Unit tests</td><td>npm run test</td><td>Vitest. Seven files and 70 tests (see Chapter 6).</td></tr>
+<tr><td>End to end</td><td>npm run e2e</td><td>A Playwright smoke test on a phone-sized and a desktop-sized viewport.</td></tr>
+<tr><td>Build</td><td>npm run build</td><td>Production build. Vercel runs it on every merge.</td></tr>
+</tbody></table>
+<p>The repository has no continuous integration workflow. The checks run on the developer's machine, and the Vercel build on merge is the only automatic build.</p>
+
+<h1 class="chap" id="h69"><span class="chapno">CHAPTER 6</span>Testing</h1>
+<p>This chapter gives the test plan, the results obtained, and the targets for the checks that have not yet been run. Only results that were obtained are reported as results. Where a check has not been run, the table says so. No figures are estimated.</p>
+
+<h2 id="h70"><span class="hnum">6.1</span> Test Plan</h2>
+<p>The plan has five levels. Table 6.1 lists them with the tool, the scope and the status at the time of writing.</p>
+<table>
+<caption id="t71"><b>Table 6.1:</b> Test levels, tools and status</caption>
+<thead><tr><th style="width:18%">Level</th><th style="width:20%">Tool</th><th>Scope</th><th style="width:18%">Status</th></tr></thead>
+<tbody>
+<tr><td>Unit (logic)</td><td>Vitest 5.1</td><td>Progress formula, session cookie, sign-in actions, push actions and reminder rules, environment validation, class-name helper.</td><td>Run: 70 of 70 pass</td></tr>
+<tr><td>End to end (smoke)</td><td>Playwright 1.65</td><td>The home page renders the app name on a phone-sized and a desktop-sized viewport.</td><td>Not run for this report</td></tr>
+<tr><td>Screen checks</td><td>Playwright screenshots and manual steps</td><td>Sign-in with the demo account and the main screens at 390 px and 1440 px.</td><td>Run for the screens in Chapter 7</td></tr>
+<tr><td>Accessibility</td><td>axe in Playwright, keyboard pass</td><td>Each main screen against WCAG 2.2 AA.</td><td>Planned</td></tr>
+<tr><td>Performance</td><td>Lighthouse, mobile profile</td><td>LCP, INP, CLS and JavaScript size per route.</td><td>Planned</td></tr>
+<tr><td>Load</td><td>k6</td><td>200 virtual students on a seeded test branch.</td><td>Planned</td></tr>
+</tbody></table>
+<p>The acceptance rule in the requirements is that a requirement is accepted when its test passes on a 390 px phone viewport and on a 1440 px desktop viewport.</p>
+
+<h2 id="h72"><span class="hnum">6.2</span> Unit Test Results</h2>
+<p>The unit tests were run from the repository root with <code>npm run test</code> on 18 December 2026. Table 6.2 gives the count for each test file. All tests passed.</p>
+<table>
+<caption id="t73"><b>Table 6.2:</b> Unit test files and results</caption>
+<thead><tr><th style="width:38%">Test file</th><th style="width:40%">What it covers</th><th class="c" style="width:10%">Tests</th><th class="c" style="width:12%">Result</th></tr></thead>
+<tbody>
+<tr><td>lib/progress/index.test.ts</td><td>Coverage rule, unit, subject and semester percentages, clamping, status bands</td><td class="c">13</td><td class="c">Pass</td></tr>
+<tr><td>lib/auth/cookie.test.ts</td><td>Cookie signing, verification, tampering, expiry, malformed tokens</td><td class="c">5</td><td class="c">Pass</td></tr>
+<tr><td>lib/actions/auth.test.ts</td><td>Sign-in and sign-out actions</td><td class="c">17</td><td class="c">Pass</td></tr>
+<tr><td>lib/actions/push.test.ts</td><td>Push subscription actions and the sender</td><td class="c">14</td><td class="c">Pass</td></tr>
+<tr><td>lib/push/reminders.test.ts</td><td>Reminder payloads, India time boundaries, duplicate handling, cron authorisation</td><td class="c">15</td><td class="c">Pass</td></tr>
+<tr><td>lib/envSchema.test.ts</td><td>Environment validation</td><td class="c">4</td><td class="c">Pass</td></tr>
+<tr><td>lib/utils.test.ts</td><td>Class-name helper</td><td class="c">2</td><td class="c">Pass</td></tr>
+<tr><td><b>Total</b></td><td><b>7 files</b></td><td class="c"><b>70</b></td><td class="c"><b>70 pass</b></td></tr>
+</tbody></table>
+<p>The summary printed by the run was as follows.</p>
+<pre class="code"> Test Files  7 passed (7)
+      Tests  70 passed (70)
+   Duration  1.49s</pre>
+<p class="small">The run used Vitest 5.1.1 on Windows 11. The duration is the time printed by Vitest on that machine.</p>
+<p>The unit tests use mocks for the database and the sign-in service. No unit test touches a real database. The gaps are listed in Section 6.6.</p>
+
+<h2 id="h74"><span class="hnum">6.3</span> Test Cases and Results</h2>
+<p>Tables 6.3 to 6.5 give the test cases for the features that exist. Each row names the test or check, its input or steps, the expected result, the actual result and the outcome. The unit test rows are taken from the test files in the repository. The result of each row is the result of the unit test run in Section 6.2.</p>
+<table>
+<caption id="t75"><b>Table 6.3:</b> Test cases: progress formula and utilities</caption>
+<thead><tr><th style="width:8%">ID</th><th style="width:12%">Module</th><th style="width:26%">Input or steps</th><th style="width:26%">Expected</th><th style="width:18%">Actual</th><th style="width:10%">Result</th></tr></thead>
+<tbody>
+<tr><td>TC-01</td><td>Progress</td><td>Note counts of 0 and of a negative value for a topic</td><td>Topic is not covered</td><td>Pass</td><td>Pass</td></tr>
+<tr><td>TC-02</td><td>Progress</td><td>Note count of 1 or more for a topic</td><td>Topic is covered</td><td>Pass</td><td>Pass</td></tr>
+<tr><td>TC-03</td><td>Progress</td><td>Unit with no topics</td><td>Unit percentage is 0</td><td>Pass</td><td>Pass</td></tr>
+<tr><td>TC-04</td><td>Progress</td><td>Covered and total topic counts, for example 4 of 5</td><td>Rounded covered-to-total percentage (80%)</td><td>Pass</td><td>Pass</td></tr>
+<tr><td>TC-05</td><td>Progress</td><td>Covered count above the total or below zero</td><td>Count is clamped to the valid range</td><td>Pass</td><td>Pass</td></tr>
+<tr><td>TC-06</td><td>Progress</td><td>Units with different topic counts</td><td>Subject percentage averages the unit percentages, not the raw topic totals</td><td>Pass</td><td>Pass</td></tr>
+<tr><td>TC-07</td><td>Progress</td><td>A unit with 0 topics inside a subject</td><td>Counted as 0% in the average</td><td>Pass</td><td>Pass</td></tr>
+<tr><td>TC-08</td><td>Progress</td><td>Subject with no units; semester with no subjects</td><td>0</td><td>Pass</td><td>Pass</td></tr>
+<tr><td>TC-09</td><td>Progress</td><td>Percentages at the band boundaries (0, 39, 40, 75 and above 75)</td><td>Not started, Low, In progress, Mastered as the rule states</td><td>Pass</td><td>Pass</td></tr>
+<tr><td>TC-10</td><td>Utilities</td><td>Conflicting Tailwind classes; falsy values</td><td>Last class wins; falsy values dropped</td><td>Pass</td><td>Pass</td></tr>
+</tbody></table>
+<table>
+<caption id="t76"><b>Table 6.4:</b> Test cases: sign-in, session and cookie</caption>
+<thead><tr><th style="width:8%">ID</th><th style="width:12%">Module</th><th style="width:26%">Input or steps</th><th style="width:26%">Expected</th><th style="width:18%">Actual</th><th style="width:10%">Result</th></tr></thead>
+<tbody>
+<tr><td>TC-11</td><td>Session</td><td>Sign a token, then verify it with the same secret</td><td>Token is accepted</td><td>Pass</td><td>Pass</td></tr>
+<tr><td>TC-12</td><td>Session</td><td>Verify a token signed with a different secret</td><td>Token is rejected</td><td>Pass</td><td>Pass</td></tr>
+<tr><td>TC-13</td><td>Session</td><td>Change the payload of a signed token</td><td>Token is rejected</td><td>Pass</td><td>Pass</td></tr>
+<tr><td>TC-14</td><td>Session</td><td>Token with an expiry time in the past</td><td>Token is rejected</td><td>Pass</td><td>Pass</td></tr>
+<tr><td>TC-15</td><td>Session</td><td>Malformed token (wrong number of parts, bad ids)</td><td>Token is rejected</td><td>Pass</td><td>Pass</td></tr>
+<tr><td>TC-16</td><td>Sign-in</td><td>Request a code with an invalid e-mail format</td><td>Request refused with the format message</td><td>Pass</td><td>Pass</td></tr>
+<tr><td>TC-17</td><td>Sign-in</td><td>Request a code for an address not on the list</td><td>Request refused with "not on the list" message</td><td>Pass</td><td>Pass</td></tr>
+<tr><td>TC-18</td><td>Sign-in</td><td>Request a code for an inactive student</td><td>Request refused with the same message as TC-17</td><td>Pass</td><td>Pass</td></tr>
+<tr><td>TC-19</td><td>Sign-in</td><td>Request a code for the demo address</td><td>Session created at once, no code sent</td><td>Pass</td><td>Pass</td></tr>
+<tr><td>TC-20</td><td>Sign-in</td><td>Request a code for an active, listed student</td><td>Code is sent through the sign-in service</td><td>Pass</td><td>Pass</td></tr>
+<tr><td>TC-21</td><td>Sign-in</td><td>Sign-in service reports a rate limit</td><td>Rate-limit message shown</td><td>Pass</td><td>Pass</td></tr>
+<tr><td>TC-22</td><td>Sign-in</td><td>Verify a code that is not six digits</td><td>Refused before the service is called</td><td>Pass</td><td>Pass</td></tr>
+<tr><td>TC-23</td><td>Sign-in</td><td>Verify a wrong six-digit code</td><td>Result INVALID_CODE</td><td>Pass</td><td>Pass</td></tr>
+<tr><td>TC-24</td><td>Sign-in</td><td>Verify a correct code for a listed student</td><td>User linked, session cookie set</td><td>Pass</td><td>Pass</td></tr>
+<tr><td>TC-25</td><td>Sign-in</td><td>Sign out</td><td>Session service called, cookie cleared, redirect to /login</td><td>Pass</td><td>Pass</td></tr>
+</tbody></table>
+<table>
+<caption id="t77"><b>Table 6.5:</b> Test cases: push subscriptions, reminders and the cron route</caption>
+<thead><tr><th style="width:8%">ID</th><th style="width:12%">Module</th><th style="width:26%">Input or steps</th><th style="width:26%">Expected</th><th style="width:18%">Actual</th><th style="width:10%">Result</th></tr></thead>
+<tbody>
+<tr><td>TC-26</td><td>Push</td><td>Save a subscription without signing in</td><td>Refused as unauthenticated</td><td>Pass</td><td>Pass</td></tr>
+<tr><td>TC-27</td><td>Push</td><td>Save with a non-https or invalid endpoint, or with empty keys</td><td>Refused</td><td>Pass</td><td>Pass</td></tr>
+<tr><td>TC-28</td><td>Push</td><td>Save a valid subscription for a signed-in student</td><td>Saved</td><td>Pass</td><td>Pass</td></tr>
+<tr><td>TC-29</td><td>Push</td><td>Send to a student whose device answers 410 or 404</td><td>That subscription is deleted</td><td>Pass</td><td>Pass</td></tr>
+<tr><td>TC-30</td><td>Push</td><td>One device of three fails to receive</td><td>The other devices still receive the push</td><td>Pass</td><td>Pass</td></tr>
+<tr><td>TC-31</td><td>Reminders</td><td>Build the due-in-two-days and due-today payloads</td><td>Day and time are formatted in India time</td><td>Pass</td><td>Pass</td></tr>
+<tr><td>TC-32</td><td>Reminders</td><td>Times at 23:30 and at 00:30 India time</td><td>Correct end and start of the day</td><td>Pass</td><td>Pass</td></tr>
+<tr><td>TC-33</td><td>Reminders</td><td>Run the deadline reminders twice</td><td>Sent on the first run, skipped on the second</td><td>Pass</td><td>Pass</td></tr>
+<tr><td>TC-34</td><td>Reminders</td><td>New-assignment and status-marked pushes, with and without a claim</td><td>Sent once; skipped when already claimed; no send when the setting is off</td><td>Pass</td><td>Pass</td></tr>
+<tr><td>TC-35</td><td>Cron route</td><td>Call with no secret configured</td><td>Status 500</td><td>Pass</td><td>Pass</td></tr>
+<tr><td>TC-36</td><td>Cron route</td><td>Call with a missing or wrong bearer header</td><td>Status 401</td><td>Pass</td><td>Pass</td></tr>
+<tr><td>TC-37</td><td>Cron route</td><td>Call with the correct bearer header</td><td>Authorised</td><td>Pass</td><td>Pass</td></tr>
+<tr><td>TC-38</td><td>Environment</td><td>Complete environment; empty optional values; a missing or invalid variable</td><td>Defaults applied; empty optionals unset; every problem listed</td><td>Pass</td><td>Pass</td></tr>
+</tbody></table>
+<p class="tbl-note">The "Actual" column records the outcome of the automated run in Section 6.2. The rows summarise the 70 unit tests by behaviour. The full list of test names is in the test files of the repository.</p>
+
+<h2 id="h78"><span class="hnum">6.4</span> Screen Checks Run for This Report</h2>
+<p>Table 6.6 lists the manual checks made on the live development server for this report. The checks used the demo student account, which signs in with the e-mail address alone. The checks were made by loading each page in a browser at the stated size, and by taking a screenshot. A check marked as not run was not performed.</p>
+<table>
+<caption id="t79"><b>Table 6.6:</b> Screen and interaction checks: run and not run</caption>
+<thead><tr><th style="width:8%">ID</th><th style="width:34%">Check</th><th style="width:34%">Expected</th><th style="width:12%">Result</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td>SC-01</td><td>Sign in with the demo address at 390 px</td><td>Land on Home</td><td>Pass</td><td>Run</td></tr>
+<tr><td>SC-02</td><td>Home at 390 px</td><td>Due card, semester progress and subject tiles shown</td><td>Pass</td><td>Run; content seen in screenshot</td></tr>
+<tr><td>SC-03</td><td>Subjects list and one subject detail, opened from a link</td><td>Pages load with data</td><td>Pass</td><td>Run</td></tr>
+<tr><td>SC-04</td><td>Notes list and one note editor at 390 px</td><td>Pages load with data</td><td>Pass</td><td>Run</td></tr>
+<tr><td>SC-05</td><td>Assignments, Graph and Profile at 390 px</td><td>Pages load without error</td><td>Pass</td><td>Run; screenshots taken, not reviewed line by line</td></tr>
+<tr><td>SC-06</td><td>Home, Notes and one note editor at 1440 px</td><td>Pages load without error</td><td>Pass</td><td>Run</td></tr>
+<tr><td>SC-07</td><td>Note saved 800 ms after the last change</td><td>"Saved" shown and the row updated</td><td>Not run</td><td>Planned for the pilot checklist</td></tr>
+<tr><td>SC-08</td><td>Push permission and subscription on a real phone</td><td>Subscription saved; reminder received</td><td>Not run</td><td>Needs a device and a schedule</td></tr>
+<tr><td>SC-09</td><td>Offline page with the network off</td><td>Branded offline page shown</td><td>Not run</td><td>Planned for the pilot checklist</td></tr>
+<tr><td>SC-10</td><td>Reduced-motion setting on a phone</td><td>Content shown with no movement</td><td>Not run</td><td>The guard exists in the code</td></tr>
+<tr><td>SC-11</td><td>Keyboard only: open the menu and move focus</td><td>Focus stays inside the open panel</td><td>Not run</td><td>The focus trap exists in the code</td></tr>
+</tbody></table>
+
+<h2 id="h80"><span class="hnum">6.5</span> Performance, Accessibility and Load: Targets and Plan</h2>
+<p>No Lighthouse run, accessibility scan or load test has been recorded in the repository. This section gives the targets from the requirements and the plan for each check. The numbers below are targets, not results. They will be measured before the pilot, and the measured values will be recorded with the date, the commit and the hosting plan used.</p>
+<table>
+<caption id="t81"><b>Table 6.7:</b> Targets and measurement plan for the pilot</caption>
+<thead><tr><th style="width:22%">Measure</th><th style="width:26%">Target</th><th style="width:34%">Method</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>Largest Contentful Paint</td><td>Below 2.5 s on a mid-range Android over 4G</td><td>Lighthouse, mobile profile with throttling, each main screen</td><td>Not measured</td></tr>
+<tr><td>Interaction to Next Paint</td><td>Below 200 ms</td><td>Field or lab measurement on the same device</td><td>Not measured</td></tr>
+<tr><td>Cumulative Layout Shift</td><td>Below 0.05</td><td>Lighthouse on each main screen</td><td>Not measured</td></tr>
+<tr><td>JavaScript per route</td><td>Below 200 KB compressed</td><td>Build output of the production build, per route</td><td>Not measured</td></tr>
+<tr><td>Accessibility</td><td>WCAG 2.2 AA on each main screen</td><td>axe scan in Playwright, plus a keyboard pass and a contrast check</td><td>Not measured</td></tr>
+<tr><td>Load (200 virtual students)</td><td>p95 below 800 ms; error rate below 1%; database CPU below 70%</td><td>k6: ramp from 0 to 200 over 2 minutes, hold 5 minutes. Path: sign-in, Home, Subjects, a unit, a topic, a note save every 5 s, Assignments, Profile.</td><td>Planned; the test branch is seeded with 300 students</td></tr>
+</tbody></table>
+<p>No load-test chart is included in this report. A chart will be drawn from the measured run. Drawing one now would show invented numbers.</p>
+
+<h2 id="h82"><span class="hnum">6.6</span> Known Gaps in the Testing</h2>
+<ul>
+<li>No unit test uses a real database. The queries, the writing actions and the duplicate rule in push_log are tested only through mocks.</li>
+<li>No component or screen is tested automatically. The Vitest setup runs in the Node environment without a React plugin.</li>
+<li>The seed has no test. Its counts were checked by reading the code and the data files.</li>
+<li>The end-to-end smoke test was not run for this report.</li>
+<li>No accessibility scan, Lighthouse run or visual baseline is recorded.</li>
+<li>No load test has been run.</li>
+</ul>
+
+<h1 class="chap" id="h83"><span class="chapno">CHAPTER 7</span>Results and Discussion</h1>
+<p>This chapter presents the screens that the system produces, the results that have been obtained, and the limits of those results. The screenshots were taken from the development server with the demo student account. The data is seeded and generated. It is not the data of a real student.</p>
+
+<h2 id="h84"><span class="hnum">7.1</span> Screens of the Student Application</h2>
+<p>Figure 7.1 shows six phone screens at 390 pixels wide, as captured on 18 December 2026. Figure 7.2 shows the syllabus graph and the profile on a phone. Figures 7.3 to 7.5 show the desktop layout at 1440 pixels. The screenshots are shown in the light theme only.</p>
+<figure>
+<div class="phones">
+<img src="img/phone-home.png" alt="Home screen on a phone">
+<img src="img/phone-subjects.png" alt="Subjects screen on a phone">
+<img src="img/phone-subject-detail.png" alt="Subject detail screen on a phone">
+<img src="img/phone-notes.png" alt="Notes screen on a phone">
+<img src="img/phone-note.png" alt="Note editor on a phone">
+<img src="img/phone-assignments.png" alt="Assignments screen on a phone">
+</div>
+<figcaption id="f85"><b>Fig. 7.1:</b> Student screens at 390 px. Top row: Home, Subjects, and a subject detail page. Bottom row: Notes, a note with its editor, and Assignments. Home shows the next deadline with a countdown, the semester progress and the subject tiles.</figcaption>
+</figure>
+
+<figure>
+<div class="phones phones-two">
+<img src="img/phone-graph.png" alt="Syllabus graph on a phone">
+<img src="img/phone-profile.png" alt="Profile screen on a phone">
+</div>
+<figcaption id="f86"><b>Fig. 7.2:</b> Left: the syllabus graph at 390 px. Subject, units, topics and notes are drawn as an SVG tree, and the tree continues to the right on a phone. Right: the profile screen, with the student's details and the notification switches.</figcaption>
+</figure>
+
+<figure class="desk">
+<img src="img/desktop-home.png" alt="Home screen on a desktop">
+<figcaption id="f87"><b>Fig. 7.3:</b> Home at 1440 px. The layout uses the full width, with the same content and the same progress numbers as the phone layout.</figcaption>
+</figure>
+
+<figure class="desk">
+<img src="img/desktop-notes.png" alt="Notes screen on a desktop">
+<figcaption id="f88"><b>Fig. 7.4:</b> Notes list at 1440 px. The list shows the notes of the student, with the subject filter and the search box.</figcaption>
+</figure>
+
+<figure class="desk">
+<img src="img/desktop-note-editor.png" alt="Note editor on a desktop">
+<figcaption id="f89"><b>Fig. 7.5:</b> Note editor at 1440 px. The editor holds the Markdown text, the links to topics and notes, and the table of contents and backlinks on the desktop layout.</figcaption>
+</figure>
+
+<h2 id="h90"><span class="hnum">7.2</span> Functional Results</h2>
+<p>Table 7.1 summarises the state of each module at the time of writing. The status is taken from the code on the main branch and from the checks in Chapter 6.</p>
+<table>
+<caption id="t91"><b>Table 7.1:</b> Status of each module at the time of writing</caption>
+<thead><tr><th style="width:34%">Module</th><th style="width:14%">Status</th><th>Evidence</th></tr></thead>
+<tbody>
+<tr><td>Sign-in with the department list</td><td>Built</td><td>Unit tests TC-16 to TC-25; the demo sign-in in SC-01</td></tr>
+<tr><td>Session and route protection</td><td>Built</td><td>Unit tests TC-11 to TC-15</td></tr>
+<tr><td>Home</td><td>Built</td><td>SC-02 and the screenshots in Figure 7.1</td></tr>
+<tr><td>Menu, bell and notification panel</td><td>Built</td><td>Code review; the panels were checked in the desktop pass</td></tr>
+<tr><td>Light and dark theme switch</td><td>Built</td><td>Code review; the dark palette revision is not yet committed</td></tr>
+<tr><td>Subjects, units and topics (Semester 5)</td><td>Built</td><td>SC-03 and the subject screens in Figure 7.1</td></tr>
+<tr><td>Progress engine</td><td>Built (no-quiz branch)</td><td>Unit tests TC-01 to TC-10</td></tr>
+<tr><td>Notes: editor, links, backlinks, auto-save</td><td>Built</td><td>SC-04 for the screens; auto-save check SC-07 not run</td></tr>
+<tr><td>Assignments: list, calendar, detail, countdown</td><td>Built</td><td>SC-05 for the screen</td></tr>
+<tr><td>Web Push subscriptions and deadline reminders</td><td>Built in code; schedule not set</td><td>Unit tests TC-26 to TC-37; device check SC-08 not run</td></tr>
+<tr><td>PWA: manifest, icons, service worker, offline page</td><td>Partial</td><td>Code review; the offline check SC-09 not run</td></tr>
+<tr><td>Graph (SVG syllabus tree)</td><td>Built (phone layout)</td><td>SC-05 and Figure 7.2; desktop layout in progress</td></tr>
+<tr><td>Profile: details and notification switches</td><td>Partial</td><td>SC-05 for the screen</td></tr>
+<tr><td>Faculty tools, admin import, material upload</td><td>Planned</td><td>Designed in Chapter 4 and Chapter 8</td></tr>
+<tr><td>AI tutor, practice quizzes, offline note editing</td><td>Planned</td><td>Designed in Chapter 4 and Chapter 8</td></tr>
+</tbody></table>
+
+<h2 id="h92"><span class="hnum">7.3</span> Observed Behaviour of the Progress Figures</h2>
+<p>On the Home screen for the seeded demo student, the semester card shows 51% with the status "In progress", and the card gives the count of 53 covered topics out of 104. The four subject tiles show the percentage of each subject. The numbers follow the rule in Section 4.6. A reader can check any figure by counting the topics that have a note link. This is the purpose of the rule. The figures are also shown with the status word, so colour is not the only signal.</p>
+
+<h2 id="h93"><span class="hnum">7.4</span> Discussion</h2>
+<p>The results show that the student side of the design works end to end in the development environment. A student can sign in with the department list, read the syllabus with progress, write linked notes, see deadlines with countdowns and receive reminder pushes once the schedule is set. Four design choices shaped these results.</p>
+<ul>
+<li><b>One codebase.</b> Pages, data reads, writes and API routes live in one Next.js application. This keeps the number of moving parts small.</li>
+<li><b>Progress computed, not stored.</b> The figures are computed from the notes and links on each request. A stored number would need a refresh after every change, and the figures could go stale.</li>
+<li><b>Private by design.</b> Every notes query filters on the owner. The data stored for a student is limited to the fields the app needs.</li>
+<li><b>Deadlines kept on paper.</b> The app tracks assignments but never collects a student file. This keeps the existing practice of the department and avoids a new data risk.</li>
+</ul>
+
+<h2 id="h94"><span class="hnum">7.5</span> Limitations</h2>
+<ul>
+<li><b>Coverage is not understanding.</b> A note on a topic shows engagement, not mastery. The quiz term of the formula is meant to close part of this gap, and it is not built yet.</li>
+<li><b>Syllabus data.</b> Only the Semester 5 subjects are checked against the official PDF. The other subjects are drafted and must be checked before wide use.</li>
+<li><b>Demo sign-in.</b> The demo address skips the code. It must be turned off before any real student signs in.</li>
+<li><b>Push on iPhone.</b> Push works only for an app installed to the Home Screen. The app does not yet show install steps in Profile.</li>
+<li><b>Reminders need a schedule.</b> The reminder route runs only when something calls it. Until a schedule is set, the reminders are not sent on time.</li>
+<li><b>Desktop graph.</b> The desktop layout of the graph is on a separate branch and is not merged.</li>
+<li><b>Unmeasured performance.</b> The Core Web Vitals, the bundle sizes and the load behaviour have not been measured. The results in this chapter therefore say nothing about speed on a real phone.</li>
+<li><b>No users yet.</b> No pilot has been run. No usability data has been collected, and no feedback from students or faculty is reported here.</li>
+</ul>
+
+<h2 id="h95"><span class="hnum">7.6</span> Pilot and Usability Study (Planned)</h2>
+<p>The pilot will run with one division for one to two weeks. At the end, students will complete the System Usability Scale (SUS) [22], interpreted with the adjective scale of Bangor et al. [23]. They will also answer four questions on a five-point scale: whether they know which topics they still have to study; whether they missed a deadline in the period; whether linking notes to topics was easy; and whether they trusted the tutor's answers because of the citations. The last question applies only once the tutor is built. Usage counts will be analysed in aggregate only. No result of this study is reported in this version.</p>
+
+<h1 class="chap" id="h96"><span class="chapno">CHAPTER 8</span>Conclusion and Future Scope</h1>
+
+<h2 id="h97"><span class="hnum">8.1</span> Conclusion</h2>
+<p>Weave shows that one installable web application can connect a department's official syllabus, each student's private linked notes and their deadlines. It turns these into an explainable measure of progress. The student side is built and live. The data model already covers the faculty and admin work that comes next, and the design of the AI features follows the rule that answers come only from the course material. The main work still to do is the faculty tools, the admin import, the material upload, the measurement of performance and accessibility, and the pilot with students.</p>
+
+<h2 id="h98"><span class="hnum">8.2</span> Future Scope</h2>
+<p>Table 8.1 lists the planned work in the order the team plans to take it. Each item is finished before the next one starts, and each one needs the same checks as the built features: loading, empty and error states, mobile and desktop layouts, reduced motion and tests.</p>
+<table>
+<caption id="t99"><b>Table 8.1:</b> Planned work and its status</caption>
+<thead><tr><th style="width:4%">No.</th><th style="width:34%">Item</th><th style="width:18%">Phase</th><th>What remains</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Semester 5 previous-year questions</td><td>Phase 2 (in review)</td><td>Review, merge, re-seed and the list inside each unit</td></tr>
+<tr><td>2</td><td>Graph desktop layout and progress overlays</td><td>Phase 2 (in progress)</td><td>Checks, screenshots at 390, 768 and 1440 px, review and merge</td></tr>
+<tr><td>3</td><td>Faculty sign-in and teaching map</td><td>Phase 3</td><td>Faculty role, guard and demo faculty account (never in production)</td></tr>
+<tr><td>4</td><td>Faculty assignments, marking and class progress</td><td>Phase 3</td><td>Actions with scope checks, marking screens, push after each change</td></tr>
+<tr><td>5</td><td>Teacher announcements in the bell</td><td>Phase 3</td><td>Composer and a push kind for announcements</td></tr>
+<tr><td>6</td><td>Admin CSV import and move to the next semester</td><td>Phase 3</td><td>Parser with preview, idempotent commit, move action</td></tr>
+<tr><td>7</td><td>Material uploads to object storage</td><td>Phase 3</td><td>Private bucket, short-lived links, and a choice of S3 client library</td></tr>
+<tr><td>8</td><td>Semester switcher; onboarding and electives; profile completion</td><td>Phase 2 and 3</td><td>Design decision for the switch; onboarding route; elective picker; install steps</td></tr>
+<tr><td>9</td><td>Reminder schedule and monitoring</td><td>Before the pilot</td><td>Daily schedule first; more frequent runs need a higher plan or an external caller</td></tr>
+<tr><td>10</td><td>Hardening: rate limits, error logs, backups, per-user caching</td><td>Before the pilot</td><td>Demo sign-in removed, rate limits, backups and a restore drill</td></tr>
+<tr><td>11</td><td>Load test, accessibility and Lighthouse runs</td><td>Before the pilot</td><td>Measure each target in Section 6.5 and record the results</td></tr>
+<tr><td>12</td><td>Material ingestion and embeddings</td><td>Phase 4</td><td>Chunking, embedding with retry, and a permission test</td></tr>
+<tr><td>13</td><td>Grounded AI tutor</td><td>Phase 4</td><td>Quota, retrieval threshold, citations, fallback model and a refusal test</td></tr>
+<tr><td>14</td><td>Practice quizzes that feed progress</td><td>Phase 4</td><td>Generator with schema validation, quiz screen and the quiz term of the formula</td></tr>
+<tr><td>15</td><td>Offline note editing with a queue</td><td>Phase 4</td><td>Queue that survives reloads, replay on reconnect, and conflict copies</td></tr>
+<tr><td>16</td><td>Interactive graph layout (React Flow)</td><td>Phase 4</td><td>Library approval, the tree layout, and a bundle check on the graph route</td></tr>
+</tbody></table>
+<p>Beyond these items, the project's documents name further ideas. They are not scheduled. They include faculty analytics of class-wide weak topics, spaced review based on quiz history, integration with the college's ERP for the student list and timetable, native wrappers for the app stores, support for regional languages, and the extension of the system to other departments.</p>
+
+<h1 class="chap" id="h100"><span class="chapno">CHAPTER 9</span>References</h1>
+<p class="small">The references follow the IEEE style and are numbered in the order of first citation in this report.</p>
+<div class="ref">
+<p>[1] Z. Ji et al., &ldquo;Survey of hallucination in natural language generation,&rdquo; <i>ACM Comput. Surv.</i>, vol. 55, no. 12, pp. 1&ndash;38, 2023.</p>
+<p>[2] M. Dougiamas and P. Taylor, &ldquo;Moodle: Using learning communities to create an open source course management system,&rdquo; in <i>Proc. EdMedia: World Conf. Educ. Media Technol.</i>, 2003, pp. 171&ndash;178.</p>
+<p>[3] Google, &ldquo;Google Classroom.&rdquo; [Online]. Available: https://classroom.google.com</p>
+<p>[4] B. J. Zimmerman, &ldquo;Becoming a self-regulated learner: An overview,&rdquo; <i>Theory Into Practice</i>, vol. 41, no. 2, pp. 64&ndash;70, 2002.</p>
+<p>[5] K. A. Kiewra, &ldquo;A review of note-taking: The encoding-storage paradigm and beyond,&rdquo; <i>Educ. Psychol. Rev.</i>, vol. 1, no. 2, pp. 147&ndash;172, 1989.</p>
+<p>[6] P. A. Mueller and D. M. Oppenheimer, &ldquo;The pen is mightier than the keyboard: Advantages of longhand over laptop note taking,&rdquo; <i>Psychol. Sci.</i>, vol. 25, no. 6, pp. 1159&ndash;1168, 2014.</p>
+<p>[7] V. Bush, &ldquo;As we may think,&rdquo; <i>The Atlantic Monthly</i>, vol. 176, no. 1, pp. 101&ndash;108, Jul. 1945.</p>
+<p>[8] J. Dunlosky, K. A. Rawson, E. J. Marsh, M. J. Nathan, and D. T. Willingham, &ldquo;Improving students' learning with effective learning techniques,&rdquo; <i>Psychol. Sci. Public Interest</i>, vol. 14, no. 1, pp. 4&ndash;58, 2013.</p>
+<p>[9] H. L. Roediger and J. D. Karpicke, &ldquo;Test-enhanced learning: Taking memory tests improves long-term retention,&rdquo; <i>Psychol. Sci.</i>, vol. 17, no. 3, pp. 249&ndash;255, 2006.</p>
+<p>[10] J. D. Novak and A. J. Ca&ntilde;as, &ldquo;The theory underlying concept maps and how to construct and use them,&rdquo; Florida Inst. Hum. Mach. Cognit., Tech. Rep. IHMC CmapTools 2006-01 Rev 01-2008, 2008.</p>
+<p>[11] E. Kasneci et al., &ldquo;ChatGPT for good? On opportunities and challenges of large language models for education,&rdquo; <i>Learn. Individ. Differ.</i>, vol. 103, Art. no. 102274, 2023.</p>
+<p>[12] P. Lewis et al., &ldquo;Retrieval-augmented generation for knowledge-intensive NLP tasks,&rdquo; in <i>Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)</i>, vol. 33, 2020, pp. 9459&ndash;9474.</p>
+<p>[13] A. Bi&oslash;rn-Hansen, T. A. Majchrzak, and T.-M. Gr&oslash;nli, &ldquo;Progressive web apps: The possible web-native unifier for mobile development,&rdquo; in <i>Proc. 13th Int. Conf. Web Inf. Syst. Technol. (WEBIST)</i>, 2017, pp. 344&ndash;351.</p>
+<p>[14] W3C, &ldquo;Service Workers,&rdquo; W3C Candidate Recommendation. [Online]. Available: https://www.w3.org/TR/service-workers/</p>
+<p>[15] W3C, &ldquo;Push API,&rdquo; W3C Working Draft. [Online]. Available: https://www.w3.org/TR/push-api/</p>
+<p>[16] M. Thomson, E. Damaggio, and B. Raymor, &ldquo;Generic event delivery using HTTP push,&rdquo; IETF RFC 8030, Dec. 2016.</p>
+<p>[17] M. Thomson and P. Beverloo, &ldquo;Voluntary application server identification (VAPID) for web push,&rdquo; IETF RFC 8292, Nov. 2017.</p>
+<p>[18] Government of India, &ldquo;The Digital Personal Data Protection Act, 2023,&rdquo; Act No. 22 of 2023, Ministry of Law and Justice, Aug. 2023.</p>
+<p>[19] Y. A. Malkov and D. A. Yashunin, &ldquo;Efficient and robust approximate nearest neighbor search using hierarchical navigable small world graphs,&rdquo; <i>IEEE Trans. Pattern Anal. Mach. Intell.</i>, vol. 42, no. 4, pp. 824&ndash;836, 2020.</p>
+<p>[20] W3C, &ldquo;Web Application Manifest,&rdquo; W3C Working Draft. [Online]. Available: https://www.w3.org/TR/appmanifest/</p>
+<p>[21] Google, &ldquo;Web Vitals,&rdquo; web.dev. [Online]. Available: https://web.dev/articles/vitals</p>
+<p>[22] J. Brooke, &ldquo;SUS: A &lsquo;quick and dirty&rsquo; usability scale,&rdquo; in <i>Usability Evaluation in Industry</i>, P. W. Jordan et al., Eds. London, U.K.: Taylor &amp; Francis, 1996, pp. 189&ndash;194.</p>
+<p>[23] A. Bangor, P. T. Kortum, and J. T. Miller, &ldquo;An empirical evaluation of the System Usability Scale,&rdquo; <i>Int. J. Hum.-Comput. Interact.</i>, vol. 24, no. 6, pp. 574&ndash;594, 2008.</p>
+</div>
+
+<h1 class="app" id="h101">Appendix A: User Manual (Student)</h1>
+<p>This appendix explains how a student uses the app. It covers only the features that are built. The app is at https://weave-sigma-sepia.vercel.app. It can also be installed from the browser.</p>
+
+<h2 class="sub">A.1 Signing In</h2>
+<ol class="step">
+<li>Open the app and enter your college e-mail address.</li>
+<li>Press the button to continue. A six-digit code is sent to your e-mail.</li>
+<li>Enter the code. You land on Home.</li>
+</ol>
+<p>Only students on the department list can sign in. If you see "Ask your department to add you", contact the department. The message is the same for an address that is not on the list and for an inactive student.</p>
+
+<h2 class="sub">A.2 Home</h2>
+<p>Home shows the next deadline with a countdown, the assignments due within the next seven days, the semester progress with a tile for each subject, and a "Keep writing" card with your last note. The percentage is shown with its status word, such as "In progress".</p>
+
+<h2 class="sub">A.3 Subjects, Units and Topics</h2>
+<p>The Subjects screen lists your subjects for the open semesters. Use the filter to show all subjects, the core subjects or the electives. Tap a subject to see its units. Each unit shows a progress bar. Each topic shows whether it is covered. A topic is covered when at least one of your notes links to it. Write a note and link it to a topic to change its state.</p>
+
+<h2 class="sub">A.4 Notes</h2>
+<ol class="step">
+<li>Open Notes and press the plus button to create a note.</li>
+<li>Type in the Markdown editor. Use Write, Split or Preview to change the view. The note saves 800 ms after you stop typing.</li>
+<li>To link a note to a topic, open Links and pick the topic. To link to another note, type the title in double square brackets, such as [[Title of the note]].</li>
+<li>The backlinks show which of your notes link to the current note.</li>
+<li>To delete a note, use the delete action and confirm. A deleted note cannot be restored in this version.</li>
+</ol>
+
+<h2 class="sub">A.5 Assignments</h2>
+<p>The Assignments screen lists the assignments for your division. A calendar view is available. Tap an assignment to open its details, which show the description, the due time, the countdown, the status, and the marks and remark when your teacher has entered them. Submission is on paper. The app never asks for a file.</p>
+
+<h2 class="sub">A.6 Graph</h2>
+<p>The graph shows a subject as a tree. Units are in the middle, topics on the right, and your notes further right as diamonds. Use the switch to choose "With notes" or "Syllabus". Tap a node to see its details. On a phone the details open in a sheet. The graph is not used to change the semester.</p>
+
+<h2 class="sub">A.7 Profile and Reminders</h2>
+<ol class="step">
+<li>Open Profile to see your details. The list fields (name, enrollment number, programme, division and semester) are read-only.</li>
+<li>Turn on "Remind me". The browser then asks for permission. Allow it.</li>
+<li>On an iPhone, install the app to the Home Screen first, then open it from the Home Screen and turn on the switch. iPhone sends push notifications only to installed apps.</li>
+<li>Choose which reminders you want: deadline in two days, deadline today, new assignment, and status marked. The two deadline reminders are sent by the reminder job. The new-assignment and status reminders are not sent yet.</li>
+<li>Press Sign out to end the session on this device.</li>
+</ol>
+
+<h2 class="sub">A.8 Menu, Bell and Theme</h2>
+<p>The floating pill at the bottom shows the current screen and opens the menu. The bell opens the notification panel, which lists recent announcements and assignment marks. Use "Mark all read" to clear the unread marks. The moon button switches between the light and dark themes.</p>
+
+<h1 class="app" id="h102">Appendix B: Demo Account</h1>
+<p>The demo account lets a reviewer open the app without an e-mail inbox. It is for demonstrations only.</p>
+<table>
+<caption id="t103"><b>Table 9.1:</b> Demo account for review</caption>
+<thead><tr><th style="width:30%">Item</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Address</td><td>demo.student@weave.test</td></tr>
+<tr><td>Sign-in</td><td>Enter the address and continue. No code is sent. You land on Home.</td></tr>
+<tr><td>Data</td><td>Generated seed data for one student in Semester 5, with assignments, announcements and notes.</td></tr>
+<tr><td>Limit</td><td>The demo bypass must be turned off before any real student signs in (Chapter 8). The demo account must not exist in the production database.</td></tr>
+</tbody></table>
+<p>The seed data holds generated names and generated enrollment numbers. It contains no real student data.</p>
+
+<h1 class="app" id="h104">Appendix C: Deployment Guide</h1>
+<p>This appendix describes how the application is deployed and configured. It names the settings but records no values. Values are kept in the hosting settings and in a local environment file that is not committed to the repository.</p>
+
+<h2 class="sub">C.1 Components</h2>
+<ul>
+<li><b>Hosting:</b> a Vercel project linked to the repository. A merge to the main branch triggers a production build, and the Node.js runtime is used.</li>
+<li><b>Database and sign-in:</b> a Neon project with a production branch and separate development branches. Neon Auth is enabled for the project.</li>
+<li><b>Push:</b> VAPID key pair generated once and stored in the hosting settings.</li>
+</ul>
+
+<h2 class="sub">C.2 Environment Variables</h2>
+<table>
+<caption id="t105"><b>Table 9.2:</b> Environment variable names used by the application</caption>
+<thead><tr><th style="width:36%">Name</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td>NODE_ENV</td><td>Runtime mode. Seeding refuses to run in production.</td></tr>
+<tr><td>DATABASE_URL</td><td>Pooled database connection used by the app.</td></tr>
+<tr><td>DATABASE_URL_UNPOOLED</td><td>Direct connection used by the migration tool.</td></tr>
+<tr><td>NEON_AUTH_BASE_URL</td><td>Address of the Neon Auth service for the project.</td></tr>
+<tr><td>NEON_AUTH_COOKIE_SECRET</td><td>Secret for the sign-in service cookies, at least 32 characters.</td></tr>
+<tr><td>SESSION_SECRET</td><td>Signs the application session cookie. Read directly from the environment.</td></tr>
+<tr><td>ALLOWED_EMAIL_DOMAINS</td><td>Optional list of allowed e-mail domains, as an extra check.</td></tr>
+<tr><td>NEXT_PUBLIC_APP_URL</td><td>Public address of the app.</td></tr>
+<tr><td>VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT</td><td>Keys and contact for Web Push.</td></tr>
+<tr><td>CRON_SECRET</td><td>Bearer secret that the reminder route requires. At least 16 characters.</td></tr>
+<tr><td>AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_ENDPOINT_URL_S3, AWS_REGION, STORAGE_BUCKET_MATERIALS</td><td>Object storage settings. Planned for material uploads.</td></tr>
+<tr><td>GROQ_API_KEY, GOOGLE_GENERATIVE_AI_API_KEY</td><td>Keys for the AI providers. Planned for Phase 4.</td></tr>
+</tbody></table>
+
+<h2 class="sub">C.3 Steps for a Release</h2>
+<ol class="step">
+<li>Set the variables above in the hosting settings for each environment that is used.</li>
+<li>Run the database migrations with the direct connection before the code that needs them is released.</li>
+<li>Run the seed only on a development branch. The seed script refuses to run when the environment, the branch or the database name points to production.</li>
+<li>Run the checks: type check, lint, unit tests and the production build.</li>
+<li>Merge the pull request into the main branch. The merge starts the production build.</li>
+<li>Set the reminder schedule. The repository has none yet. Then send one test request to the reminder route with the bearer secret and check the counts in the response.</li>
+<li>Before the pilot, turn off the demo sign-in and confirm that the demo account does not exist in production.</li>
+</ol>
+
+<h2 class="sub">C.4 Rollback and Backups</h2>
+<p>The hosting platform keeps the previous deployments, so a release can be reverted to an earlier build. A snapshot of the database branch before each release is planned, together with a restore drill. The database schema changes only through the migration files, which are kept in the repository.</p>
+
+</body>
+</html>

@@ -1,6 +1,8 @@
 # Project report — outline
 
-Front matter: title page · certificate · declaration · acknowledgement · abstract (≈250 words) · table of contents · list of figures/tables · abbreviations.
+Guide: Prof. Shweta Gupta · Coordinators: Prof. Chanchal Bansal, Prof. Nidhi Nigam
+
+Front matter: title page (team, guide and coordinators names) · certificate (guide and coordinators named) · declaration · acknowledgement (thanks guide and coordinators by name) · abstract (≈250 words) · table of contents · list of figures/tables · abbreviations.
 
 1. **Introduction** — background, problem statement, motivation, objectives, scope, report organisation
 2. **Literature review** — existing tools (LMS, note apps, AI tutors), RAG, knowledge graphs in learning, PWAs; comparison table; research gap

@@ -1,5 +1,7 @@
 # PPT and viva preparation
 
+Team DevZ · Guide: Prof. Shweta Gupta · Coordinators: Prof. Chanchal Bansal, Prof. Nidhi Nigam
+
 ## Slide outline (12–15 slides)
 1. Title · 2. Problem (scattered material, missed deadlines, disconnected notes, ungrounded AI) · 3. Objectives ·
 4. Solution: three layers · 5. Live demo plan · 6. Architecture · 7. Database / ER · 8. Progress formula ·
