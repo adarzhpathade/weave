@@ -11,7 +11,7 @@ The design source of truth is `design/ui-kit/index.html`.
 - **Two-tone titles:** Titles use ink + grey word (e.g. `Good morning, Aarav`), never an italic or coloured second word.
 - **No playful shapes:** Clean geometry only; no playful stickers, badges or starburst shapes.
 - **No cards on Home:** Home sections are divided by 1px hairlines with generous spacing, not cards.
-- **Navigation:** Floating menu pill that opens a full-screen menu, plus a bell icon next to the avatar opening the notifications panel. No bottom tab bar; no sidebar.
+- **Navigation:** Student app uses the floating menu pill that opens the menu panel, plus a bell icon next to the avatar opening the notifications panel (no bottom tab bar, no sidebar). Teacher app uses a fixed right sidebar at desktop width (`>= 1280px`, user decision 2026-12-23) and the floating pill below 1280 px.
 - **Notifications:** Teacher announcements, marks and deadline reminders appear in the bell panel (no separate announcements page).
 
 ## Tokens

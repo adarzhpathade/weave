@@ -41,7 +41,7 @@ export function SaveBar({
         inert={!visible}
         aria-hidden={!visible}
         className={cx(
-          "fixed inset-x-3 bottom-savebar z-30 mx-auto max-w-savebar transition duration-base ease-spring",
+          "fixed right-3 bottom-savebar left-3 z-30 mx-auto max-w-savebar transition duration-base ease-spring xl:right-sidebar xl:bottom-6 xl:left-0",
           visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0",
         )}
       >

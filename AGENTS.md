@@ -123,7 +123,7 @@ Status bands: Not started 0% · Low 1–39% · In progress 40–75% · Mastered 
   2. Build at the reference's exact viewport width first, then adapt to the other breakpoints.
   3. The orchestrator compares a Playwright screenshot with the reference side by side before accepting.
 - **Breakpoints:** mobile 360–430 px (primary, PWA), tablet 768 px, desktop 1280/1440 px.
-- **Navigation:** floating menu pill that opens a full-screen menu, plus a bell that opens the notifications panel. No tab bar; no sidebar.
+- **Navigation:** student app uses the floating menu pill that opens the menu panel, plus a bell that opens the notifications panel (no tab bar, no sidebar). Teacher app uses a fixed right sidebar at desktop width (`>= 1280px`, user decision 2026-12-23) and the floating pill below 1280 px.
 - Every data view has **loading (skeleton), empty and error states**.
 - Fonts via `next/font/local` (files in `public/fonts/`); images via `next/image`.
 
@@ -228,7 +228,7 @@ Write `docs/changes/YYYY-MM-DD-<slug>.md` before ending (suffix `-2` if it exist
 ## 14. Don't
 
 - ❌ Online assignment submission or student uploads.
-- ❌ Radial graph view; semester switcher inside the graph; a sidebar.
+- ❌ Radial graph view; semester switcher inside the graph; a sidebar in the student app (teacher app uses the right sidebar at >= 1280 px, pill below 1280 px).
 - ❌ Building "later" or "cut" features from `docs/PROJECT_OVERVIEW.md` before the core is finished (streaks, heatmaps, timetable, attendance, ...).
 - ❌ Collecting personal data beyond `docs/database_schema.md` (address, parents, DOB, Aadhaar, caste).
 - ❌ Showing a student's notes to anyone else.

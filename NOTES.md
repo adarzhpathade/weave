@@ -77,3 +77,4 @@ Newest at the bottom. Format: `- YYYY-MM-DD — decision/assumption — why`.
 - 2026-12-23 — An assignment with any recorded marks cannot be deleted (`HAS_MARKS`) — preserves student marking records.
 - 2026-12-23 — Announcements create one `announcements` row per selected division — matches per-division audience scoping and read tracking.
 - 2026-12-23 — Faculty app is designed desktop-first (1440×900) with functional single-column mobile fallback — user decision for this phase.
+- 2026-12-23 — Student app keeps the floating pill with no sidebar; teacher app uses a fixed right sidebar (376 px) at >= 1280 px and the floating pill below 1280 px. — user decision.
