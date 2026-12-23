@@ -20,6 +20,7 @@ import {
   type ComposerKind,
   type SubjectGroup,
 } from "./helpers";
+import { PaperclipIcon } from "./icons";
 
 export type ComposerErrors = {
   divisions?: string | null;
@@ -36,6 +37,8 @@ export type AnnouncementComposerProps = {
   title: string;
   body: string;
   pending: boolean;
+  uploading?: boolean;
+  attachmentFileName?: string | null;
   errors: ComposerErrors;
   titleInputRef: RefObject<HTMLInputElement | null>;
   onSubjectChange: (subjectId: string) => void;
@@ -62,6 +65,8 @@ export function AnnouncementComposer({
   title,
   body,
   pending,
+  uploading = false,
+  attachmentFileName = null,
   errors,
   titleInputRef,
   onSubjectChange,
@@ -127,11 +132,14 @@ export function AnnouncementComposer({
   function handleFormKeyDown(event: KeyboardEvent<HTMLFormElement>) {
     if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
       event.preventDefault();
-      if (!pending) {
+      if (!pending && !uploading) {
         event.currentTarget.requestSubmit();
       }
     }
   }
+
+  const submitBusy = pending || uploading;
+  const submitLabel = pending ? "Posting…" : uploading ? "Uploading…" : buttonLabel;
 
   return (
     <form
@@ -271,6 +279,12 @@ export function AnnouncementComposer({
               <p className="line-clamp-2 text-meta break-words opacity-60">{trimmedBody}</p>
             ) : null}
             <span className="text-meta opacity-60">{previewMeta}</span>
+            {attachmentFileName ? (
+              <span className="mt-1 inline-flex max-w-full items-center gap-1.5 justify-self-start rounded-pill border border-night-line px-2.5 py-0.5 font-mono text-mono-xs text-on-night opacity-85">
+                <PaperclipIcon className="size-3 flex-none opacity-70" />
+                <span className="truncate">{attachmentFileName}</span>
+              </span>
+            ) : null}
           </div>
         </div>
       </div>
@@ -285,9 +299,9 @@ export function AnnouncementComposer({
       ) : null}
 
       <div className="grid gap-2">
-        <Button type="submit" variant="lime" size="wide" disabled={pending} aria-busy={pending}>
-          {pending ? <SpinnerIcon className="size-4 flex-none animate-spin" /> : null}
-          <span className="truncate">{pending ? "Posting…" : buttonLabel}</span>
+        <Button type="submit" variant="lime" size="wide" disabled={submitBusy} aria-busy={submitBusy}>
+          {submitBusy ? <SpinnerIcon className="size-4 flex-none animate-spin" /> : null}
+          <span className="truncate">{submitLabel}</span>
         </Button>
         <p className="hidden text-center font-mono text-mono-xs text-muted lg:block">
           Ctrl + Enter to post

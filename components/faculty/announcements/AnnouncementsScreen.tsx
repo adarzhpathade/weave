@@ -26,6 +26,8 @@ import { createAnnouncement, deleteAnnouncement } from "@/lib/actions/facultyAnn
 import { AnnouncementComposer, type ComposerErrors } from "./AnnouncementComposer";
 import { AnnouncementComposerSheet } from "./AnnouncementComposerSheet";
 import { AnnouncementRow } from "./AnnouncementRow";
+import { PdfAttachmentRow } from "./PdfAttachmentRow";
+import { usePdfAttachment } from "./usePdfAttachment";
 import {
   BODY_MAX,
   TITLE_MAX,
@@ -99,6 +101,13 @@ export function AnnouncementsScreen({
   const [body, setBody] = useState("");
   const [errors, setErrors] = useState<ComposerErrors>({});
   const [posting, setPosting] = useState(false);
+  const {
+    state: attachment,
+    selectFile: handleSelectFile,
+    retry: handleRetryFile,
+    remove: handleRemoveFile,
+    markBadFile,
+  } = usePdfAttachment();
 
   const [kindFilter, setKindFilter] = useState<AnnouncementFilterKind>("all");
   const [subjectFilter, setSubjectFilter] = useState<string | null>(null);
@@ -203,10 +212,15 @@ export function AnnouncementsScreen({
   }
 
   async function handlePost() {
-    if (posting || subjects.length === 0) return;
+    if (posting || attachment.status === "uploading" || subjects.length === 0) return;
 
     const activeSubject = subjects.find((s) => s.subjectId === subjectId) ?? subjects[0];
     if (!activeSubject) return;
+
+    if (attachment.status === "failed") {
+      setErrors({ submit: "Upload stopped. Try again or remove the file before posting." });
+      return;
+    }
 
     const trimmedTitle = title.trim();
     const trimmedBody = body.trim();
@@ -242,16 +256,22 @@ export function AnnouncementsScreen({
         kind,
         title: trimmedTitle,
         body: trimmedBody,
+        fileKey: attachment.status === "ready" ? attachment.fileKey : null,
       });
 
       if (!result.ok) {
-        setErrors({ submit: result.error.message });
+        if (result.error.code === "BAD_FILE") {
+          markBadFile(result.error.message);
+        } else {
+          setErrors({ submit: result.error.message });
+        }
         return;
       }
 
       setTitle("");
       setBody("");
       setErrors({});
+      handleRemoveFile();
       if (kindFilter !== "all" && kindFilter !== kind) {
         setKindFilter("all");
       }
@@ -314,6 +334,29 @@ export function AnnouncementsScreen({
 
   const hasFiltersActive = kindFilter !== "all" || subjectFilter !== null;
   const activeSubjectId = subjectId ?? initialSubject?.subjectId ?? null;
+  const attachmentFileName =
+    attachment.status === "uploading" || attachment.status === "ready"
+      ? attachment.fileName
+      : null;
+
+  const resolvedAttachmentSlot = attachmentSlot ?? (
+    <PdfAttachmentRow
+      state={attachment}
+      disabled={posting}
+      onSelectFile={(file) => {
+        setErrors((prev) => ({ ...prev, submit: null }));
+        handleSelectFile(file);
+      }}
+      onRetry={() => {
+        setErrors((prev) => ({ ...prev, submit: null }));
+        handleRetryFile();
+      }}
+      onRemove={() => {
+        setErrors((prev) => ({ ...prev, submit: null }));
+        handleRemoveFile();
+      }}
+    />
+  );
 
   const composerSharedProps = {
     subjects,
@@ -323,6 +366,8 @@ export function AnnouncementsScreen({
     title,
     body,
     pending: posting,
+    uploading: attachment.status === "uploading",
+    attachmentFileName,
     errors,
     onSubjectChange: handleSubjectChange,
     onDivisionsChange: handleDivisionsChange,
@@ -330,7 +375,7 @@ export function AnnouncementsScreen({
     onTitleChange: handleTitleChange,
     onBodyChange: handleBodyChange,
     onSubmit: handlePost,
-    attachmentSlot,
+    attachmentSlot: resolvedAttachmentSlot,
   };
 
   const groupEntries = useMemo(

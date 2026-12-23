@@ -174,3 +174,19 @@ export function readPercent(readCount: number, audienceCount: number): number {
   const raw = Math.round((readCount / audienceCount) * 100);
   return Math.max(0, Math.min(100, raw));
 }
+
+/** Human-readable file size ("820 B", "420 KB", "2.4 MB"). */
+export function formatFileSize(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) {
+    return "0 B";
+  }
+  if (bytes < 1024) {
+    return `${Math.round(bytes)} B`;
+  }
+  const kb = bytes / 1024;
+  if (kb < 1024) {
+    return `${kb < 10 ? kb.toFixed(1).replace(/\.0$/, "") : Math.round(kb)} KB`;
+  }
+  const mb = kb / 1024;
+  return `${mb.toFixed(1).replace(/\.0$/, "")} MB`;
+}
