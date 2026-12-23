@@ -79,7 +79,7 @@ export function AnnouncementRow({ item, now, index, isFresh, onDeleteRequest }: 
               )}
             </div>
 
-            <h3 className="text-lead font-extrabold tracking-row break-words text-ink">
+            <h3 className="max-w-prose text-lead font-extrabold tracking-row break-words text-ink">
               {item.title}
             </h3>
 
@@ -88,7 +88,7 @@ export function AnnouncementRow({ item, now, index, isFresh, onDeleteRequest }: 
                 <p
                   ref={bodyRef}
                   className={cx(
-                    "text-small break-words whitespace-pre-line text-muted",
+                    "max-w-prose text-small break-words whitespace-pre-line text-muted",
                     !expanded && "line-clamp-3",
                   )}
                 >

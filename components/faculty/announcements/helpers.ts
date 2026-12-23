@@ -136,6 +136,24 @@ export function formatPostButtonLabel(divisionNames: readonly string[]): string 
   return `Post to ${head} and ${last}`;
 }
 
+/** Computes the live Post button label from the active subject, selected divisions, and upload/submit state. */
+export function getComposerSubmitLabel(
+  subjects: readonly SubjectGroup[],
+  subjectId: string | null,
+  divisionIds: readonly string[],
+  pending: boolean,
+  uploading: boolean,
+): string {
+  if (pending) return "Posting…";
+  if (uploading) return "Uploading…";
+  const selectedSubject = subjects.find((s) => s.subjectId === subjectId) ?? subjects[0];
+  if (!selectedSubject) return "Post";
+  const selectedDivisionNames = selectedSubject.divisions
+    .filter((division) => divisionIds.includes(division.id))
+    .map((division) => division.name);
+  return formatPostButtonLabel(selectedDivisionNames);
+}
+
 /** Groups newest-first announcements into "Today", "This week" (last 6 days) and "Earlier" in IST. */
 export function groupAnnouncementsByDate(
   items: readonly FacultyAnnouncement[],

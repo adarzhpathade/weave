@@ -90,7 +90,7 @@ export async function verifyStoredPdf(
       return {
         ok: false,
         reason: "error",
-        shouldDelete: true,
+        shouldDelete: false,
       };
     }
 
@@ -108,7 +108,7 @@ export async function verifyStoredPdf(
     return {
       ok: false,
       reason: "error",
-      shouldDelete: true,
+      shouldDelete: false,
     };
   }
 }
