@@ -89,10 +89,6 @@ export function FacultyShell({ faculty, signOutAction, children }: FacultyShellP
   useEffect(() => {
     if (!menuOpen) return;
     const media = window.matchMedia(XL_MEDIA_QUERY);
-    if (media.matches) {
-      setMenuOpen(false);
-      return;
-    }
     const onChange = (event: MediaQueryListEvent) => {
       if (event.matches) setMenuOpen(false);
     };

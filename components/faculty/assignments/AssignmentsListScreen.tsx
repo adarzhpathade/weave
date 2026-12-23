@@ -47,7 +47,7 @@ type AssignmentGroup = {
 
 const TABLE_COLUMNS = "grid-cols-1 lg:flex lg:items-center lg:gap-x-4";
 
-const COL_CLASS = "min-w-0 lg:w-36 lg:flex-none 2xl:w-44";
+const COL_CLASS = "min-w-0 lg:w-36 lg:flex-none 2xl:w-60";
 const COL_TITLE = "min-w-0 lg:flex-1";
 const COL_DUE = "min-w-0 lg:w-40 lg:flex-none 2xl:w-44";
 const COL_MARKED = "min-w-0 lg:w-40 lg:flex-none 2xl:w-48";

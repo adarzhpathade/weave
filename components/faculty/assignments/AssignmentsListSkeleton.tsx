@@ -74,7 +74,7 @@ export function AssignmentsListSkeleton() {
                   key={row}
                   className="grid min-h-15 grid-cols-1 items-center gap-x-4 gap-y-2 border-b border-line px-3 py-2.5 lg:flex"
                 >
-                  <div className="min-w-0 lg:w-36 lg:flex-none 2xl:w-44">
+                  <div className="min-w-0 lg:w-36 lg:flex-none 2xl:w-60">
                     <SkelBlock className="h-6.5 w-24 rounded-pill" />
                   </div>
                   <div className="grid min-w-0 gap-1.5 lg:flex-1">
