@@ -196,8 +196,9 @@ export function getEffectiveRow(
 
 /**
  * Ranks a student against the Find box query (lower number = better match, `null` = no match).
- * Digits match the END of the enrollment number first (exact roll number before broader suffix,
- * then enrollment substring); letters match any part of the name (start of name/word first).
+ * Digits of length 1–3 match only inside the last 3 characters of the enrollment number
+ * (exact roll number before suffix before inside-last-3), never the shared prefix.
+ * Digits longer than 3 match the whole enrollment number; letters match the name first.
  */
 export function rankStudentMatch(student: MarkingStudent, rawQuery: string): number | null {
   const query = rawQuery.trim().toLowerCase();
@@ -210,15 +211,25 @@ export function rankStudentMatch(student: MarkingStudent, rawQuery: string): num
   const isDigitsOnly = /^\d+$/.test(query);
 
   if (isDigitsOnly) {
-    if (enrollment.endsWith(query)) {
-      if (query.length > 3 || enrollment === query) {
-        return 0;
-      }
+    if (query.length <= 3) {
       const tail = enrollment.slice(-3);
-      if (/^\d+$/.test(tail) && Number.parseInt(tail, 10) === Number.parseInt(query, 10)) {
-        return 0;
+      if (tail.endsWith(query)) {
+        if (
+          tail === query ||
+          (/^\d+$/.test(tail) && Number.parseInt(tail, 10) === Number.parseInt(query, 10))
+        ) {
+          return 0;
+        }
+        return 1;
       }
-      return 1;
+      if (tail.includes(query)) {
+        return 2;
+      }
+      return null;
+    }
+
+    if (enrollment.endsWith(query)) {
+      return 0;
     }
     if (enrollment.includes(query)) {
       return 2;

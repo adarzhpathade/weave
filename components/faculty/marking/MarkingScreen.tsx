@@ -759,7 +759,9 @@ export function MarkingScreen({ initialData }: MarkingScreenProps) {
                     <div role="row">
                       <DataHead columns="@4xl:grid-cols-marking">
                         <span role="columnheader">Student</span>
-                        <span role="columnheader">Status</span>
+                        <span role="columnheader" className="w-status-picker">
+                          Status
+                        </span>
                         {maxMarks !== null ? (
                           <span role="columnheader" className="w-28">
                             Marks

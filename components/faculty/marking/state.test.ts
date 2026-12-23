@@ -89,6 +89,20 @@ describe("marking state reducer and selectors", () => {
       expect(state.activeStudentId).toBe("s-003");
     });
 
+    it("matches 1–3 digit queries only inside the last 3 characters, ignoring shared prefixes", () => {
+      const cohort = [
+        makeStudent({ studentId: "s-001", fullName: "Aarav Sharma", enrollmentNo: "0827CI241001" }),
+        makeStudent({ studentId: "s-024", fullName: "Diya Patel", enrollmentNo: "0827CI241024" }),
+        makeStudent({ studentId: "s-124", fullName: "Kabir Mehta", enrollmentNo: "0827CI241124" }),
+      ];
+      const initial = createInitialMarkingState(makeData(cohort));
+      const state = markingReducer(initial, { type: "SET_QUERY", query: "24" });
+      const visible = getVisibleStudents(state);
+
+      expect(visible.map((s) => s.studentId)).toEqual(["s-024", "s-124"]);
+      expect(state.activeStudentId).toBe("s-024");
+    });
+
     it("matches letters against any part of the name with start-of-name/word prioritized", () => {
       const nameStudents = [
         makeStudent({ studentId: "s-sub", fullName: "Aarav Deshmukh", enrollmentNo: "23CSIT001" }),
