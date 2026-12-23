@@ -141,28 +141,33 @@
 
 /* Dark tokens apply via explicit data-theme="dark" or OS preference when not overridden to light.
    CSS cannot share one declaration block across an unconditional selector and @media, so keep both blocks identical. */
+/* Dark palette: Warm Charcoal (chosen 2026-12-18). */
 :root[data-theme="dark"] {
-  --c-bg: #050506;
-  --c-app: #0B0B0C;
-  --c-surface: #17171A;
-  --c-ink: #F4F4F1;
-  --c-muted: #9C9CA3;
-  --c-line: #2C2C30;
+  --c-bg: #121110;
+  --c-app: #1A1917;
+  --c-surface: #252320;
+  --c-ink: #F4F1EA;
+  --c-muted: #A9A39A;
+  --c-line: #383530;
   --c-scrim: rgba(0, 0, 0, 0.55);
   --shadow-lift: 0 24px 48px -24px rgba(0, 0, 0, 0.8);
+  --c-night: #0E0D0C; /* hero card + notifications sit a step below the page */
+  --c-night-line: #302D29;
   color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --c-bg: #050506;
-    --c-app: #0B0B0C;
-    --c-surface: #17171A;
-    --c-ink: #F4F4F1;
-    --c-muted: #9C9CA3;
-    --c-line: #2C2C30;
+    --c-bg: #121110;
+    --c-app: #1A1917;
+    --c-surface: #252320;
+    --c-ink: #F4F1EA;
+    --c-muted: #A9A39A;
+    --c-line: #383530;
     --c-scrim: rgba(0, 0, 0, 0.55);
     --shadow-lift: 0 24px 48px -24px rgba(0, 0, 0, 0.8);
+    --c-night: #0E0D0C; /* hero card + notifications sit a step below the page */
+    --c-night-line: #302D29;
     color-scheme: dark;
   }
 }
