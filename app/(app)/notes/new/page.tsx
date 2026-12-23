@@ -14,13 +14,13 @@ type NewNotePageProps = {
 async function NewNoteContent({ searchParams }: NewNotePageProps) {
   const [student, resolvedParams] = await Promise.all([getSessionStudent(), searchParams]);
   if (!student) {
-    redirect("/login");
+    redirect("/login?expired=1");
   }
 
   const presetTopicId = typeof resolvedParams.topic === "string" ? resolvedParams.topic : undefined;
   const note = await getNoteEditor(student.studentId, student.userId, null, presetTopicId);
   if (!note) {
-    redirect("/login");
+    redirect("/login?expired=1");
   }
 
   return <NoteEditorScreen note={note} actions={{ save, addLink, removeLink, deleteNote }} />;
