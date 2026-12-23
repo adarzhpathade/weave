@@ -135,7 +135,7 @@ export function AnnouncementComposer({
 
   if (subjects.length === 0) {
     return (
-      <div className={cx(!embedded && "border-t border-line pt-6")}>
+      <div>
         <EmptyState
           title="No classes assigned yet"
           body="You don't teach any classes yet. Ask the department to add you."
@@ -193,7 +193,7 @@ export function AnnouncementComposer({
       onSubmit={handleFormSubmit}
       onKeyDown={handleFormKeyDown}
       aria-label="New announcement"
-      className={cx("grid gap-4", !embedded && "border-t border-line pt-6")}
+      className="grid gap-4"
     >
       {!embedded ? (
         <div className="flex items-baseline justify-between gap-2">
