@@ -11,13 +11,13 @@ import { AiUnavailableError } from "./errors";
 
 vi.mock("server-only", () => ({}));
 
-const mockEnv: {
+const mockEnv = vi.hoisted<{
   GROQ_API_KEY: string | undefined;
   GOOGLE_GENERATIVE_AI_API_KEY: string | undefined;
-} = {
+}>(() => ({
   GROQ_API_KEY: undefined,
   GOOGLE_GENERATIVE_AI_API_KEY: undefined,
-};
+}));
 
 vi.mock("@/lib/env", () => ({
   env: mockEnv,

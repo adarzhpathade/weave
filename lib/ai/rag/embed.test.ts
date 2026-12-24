@@ -21,6 +21,7 @@ function makeVector(fill: number, length = EMBEDDING_DIMENSIONS): number[] {
 describe("lib/ai/rag/embed", () => {
   it("formats document items and checks count and dimensionality", async () => {
     const model = new MockEmbeddingModelV4({
+      maxEmbeddingsPerCall: 100,
       doEmbed: async ({ values }) => ({
         embeddings: values.map((_, idx) => makeVector(idx + 0.1)),
         warnings: [],
@@ -56,6 +57,7 @@ describe("lib/ai/rag/embed", () => {
 
   it("rejects mismatched embedding count or wrong dimensionality", async () => {
     const wrongCountModel = new MockEmbeddingModelV4({
+      maxEmbeddingsPerCall: 100,
       doEmbed: async () => ({
         embeddings: [makeVector(0.5)],
         warnings: [],
