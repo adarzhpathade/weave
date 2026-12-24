@@ -75,8 +75,8 @@ type UnitCardProps = { unit: UnitBlock; index: number; open: boolean; onToggle: 
 
 function UnitCard({ unit, index, open, onToggle }: UnitCardProps) {
   const topicsId = useId();
-  const ratio = unit.total > 0 ? Math.min(1, Math.max(0, unit.covered / unit.total)) : 0;
-  const complete = unit.total > 0 && unit.covered >= unit.total;
+  const percent = clampPercent(unit.percent);
+  const complete = unit.total > 0 && percent >= 100;
 
   return (
     <li style={step(index)} className="grid animate-lift rounded-md bg-surface px-4 py-3.5 delay-list">
@@ -96,7 +96,7 @@ function UnitCard({ unit, index, open, onToggle }: UnitCardProps) {
         </span>
         <span aria-hidden="true" className="block h-2 overflow-hidden rounded-pill bg-line">
           <span
-            style={{ width: `${ratio * 100}%` }}
+            style={{ width: `${percent}%` }}
             className={cn("block h-full origin-left animate-grow rounded-pill", complete ? "bg-lime" : "bg-ink")}
           />
         </span>
@@ -119,10 +119,15 @@ function UnitCard({ unit, index, open, onToggle }: UnitCardProps) {
   );
 }
 
-// Kit .topic: tick turns lime once the topic has a note; tapping opens its notes or starts the first one.
+// Kit .topic: tick turns lime once the topic is covered; tapping opens its notes or starts the first one.
 function TopicLink({ topic }: { topic: TopicRow }) {
-  const done = topic.noteCount > 0;
-  const href = done ? `/notes?topic=${encodeURIComponent(topic.id)}` : `/notes/new?topic=${encodeURIComponent(topic.id)}`;
+  const hasNotes = topic.noteCount > 0;
+  const done = topic.covered;
+  const failedQuizScore =
+    hasNotes && !done && topic.bestQuizScore !== null ? Math.round(topic.bestQuizScore) : null;
+  const href = hasNotes
+    ? `/notes?topic=${encodeURIComponent(topic.id)}`
+    : `/notes/new?topic=${encodeURIComponent(topic.id)}`;
 
   return (
     <li>
@@ -141,7 +146,14 @@ function TopicLink({ topic }: { topic: TopicRow }) {
         </span>
         <span className="min-w-0 flex-1">{topic.title}</span>
         <span className="ml-auto pl-2 font-mono text-mono whitespace-nowrap text-muted">
-          {done ? noteCountText(topic.noteCount) : (
+          {failedQuizScore !== null ? (
+            <>
+              <span>{`Quiz ${failedQuizScore}%`}</span>
+              <span className="sr-only">{`, not covered, ${noteCountText(topic.noteCount)}`}</span>
+            </>
+          ) : hasNotes ? (
+            noteCountText(topic.noteCount)
+          ) : (
             <>
               <span aria-hidden="true">{noteCountText(0)}</span>
               <span className="sr-only">No notes yet, write one</span>

@@ -54,6 +54,12 @@ vi.mock("@/lib/db/schema", () => ({
   },
   noteLinks: { noteId: "nl.noteId", topicId: "nl.topicId" },
   notes: { id: "n.id", ownerId: "n.ownerId" },
+  quizAttempts: {
+    userId: "qa.userId",
+    unitId: "qa.unitId",
+    topicId: "qa.topicId",
+    score: "qa.score",
+  },
   students: {
     id: "s.id",
     userId: "s.userId",
@@ -261,6 +267,67 @@ describe("faculty classes queries", () => {
         mastered: 0,
       });
       expect(cards[1]?.lowestTopic).toBeNull();
+    });
+
+    it("folds scoped quiz bests into class averages, bands, and lowestTopic with one grouped query", async () => {
+      selectQueue.push(
+        // 1. class students (s1/s2 in CN/CSIT-2, s3 in OS/CSIT-1)
+        [
+          { subjectId: SUBJECT_CN, divisionId: DIV_CSIT_2, studentId: "s1", userId: "u1" },
+          { subjectId: SUBJECT_CN, divisionId: DIV_CSIT_2, studentId: "s2", userId: "u2" },
+          { subjectId: SUBJECT_OS, divisionId: DIV_CSIT_1, studentId: "s3", userId: "u3" },
+        ],
+        // 2. units + topics
+        [
+          { subjectId: SUBJECT_CN, unitId: "u1", topicId: "t1", topicTitle: "TCP" },
+          { subjectId: SUBJECT_CN, unitId: "u1", topicId: "t2", topicTitle: "UDP" },
+          { subjectId: SUBJECT_OS, unitId: "u2", topicId: "t3", topicTitle: "Paging" },
+        ],
+        // 3. note coverage pairs: s1 has t1+t2, s2 has t1
+        [
+          { studentId: "s1", topicId: "t1" },
+          { studentId: "s1", topicId: "t2" },
+          { studentId: "s2", topicId: "t1" },
+        ],
+        // 4. assignments
+        [],
+        // 5. past-due marks
+        [],
+        // 6. getBestQuizScores grouped rows:
+        //    s1 failed TCP (40) -> t1 uncovered; s2 passed TCP (80)
+        //    s3 took whole-unit quiz in OS (80) without notes -> 0.3 * 80 = 24%
+        [
+          { userId: "u1", subjectId: SUBJECT_CN, unitId: "u1", topicId: "t1", bestScore: 40 },
+          { userId: "u2", subjectId: SUBJECT_CN, unitId: "u1", topicId: "t1", bestScore: 80 },
+          { userId: "u3", subjectId: SUBJECT_OS, unitId: "u2", topicId: null, bestScore: 80 },
+        ],
+      );
+
+      const cards = await getFacultyClasses(FACULTY);
+
+      // 5 base queries + 1 grouped quiz query (no N+1 per class)
+      expect(mockSelect).toHaveBeenCalledTimes(6);
+
+      // CN:
+      //   s1: 1/2 covered (t1 failed) + quizAvg 40 -> round((0.7*0.5 + 0.3*0.4)*100) = 47% (in_progress)
+      //   s2: 1/2 covered + quizAvg 80 -> round((0.7*0.5 + 0.3*0.8)*100) = 59% (in_progress)
+      //   class avg = round((47 + 59) / 2) = 53%
+      //   TCP covered by s2 only = 50% (< 60%), UDP covered by s1 only = 50% -> lowestTopic = TCP (50%)
+      expect(cards[0]).toMatchObject({
+        studentCount: 2,
+        averagePercent: 53,
+        bands: { not_started: 0, low: 0, in_progress: 2, mastered: 0 },
+        lowestTopic: { title: "TCP", coveredPercent: 50 },
+      });
+
+      // OS:
+      //   s3: 0/1 covered + whole-unit quiz 80 -> 24% (low)
+      expect(cards[1]).toMatchObject({
+        studentCount: 1,
+        averagePercent: 24,
+        bands: { not_started: 0, low: 1, in_progress: 0, mastered: 0 },
+        lowestTopic: { title: "Paging", coveredPercent: 0 },
+      });
     });
   });
 
@@ -632,6 +699,86 @@ describe("faculty classes queries", () => {
         marksCount: 0,
         averageMarks: null,
       });
+    });
+
+    it("applies scoped quiz bests to unit and topic progress without leaking student-level quiz or note keys", async () => {
+      const nowIso = "2026-12-23T12:00:00.000Z";
+      mockGetFacultyAssignments.mockResolvedValueOnce({
+        now: nowIso,
+        items: [],
+      });
+
+      selectQueue.push(
+        // 1. students in class
+        [
+          { studentId: "s1", userId: "u1", fullName: "Aarav Patel", enrollmentNo: "23CSIT001" },
+          { studentId: "s2", userId: "u2", fullName: "Diya Shah", enrollmentNo: "23CSIT002" },
+        ],
+        // 2. units + topics
+        [
+          {
+            unitId: "u1",
+            unitOrder: 1,
+            unitTitle: "Transport",
+            topicId: "t1",
+            topicOrder: 1,
+            topicTitle: "TCP",
+          },
+          {
+            unitId: "u1",
+            unitOrder: 1,
+            unitTitle: "Transport",
+            topicId: "t2",
+            topicOrder: 2,
+            topicTitle: "UDP",
+          },
+        ],
+        // 3. note pairs: s1 has t1+t2, s2 has t1
+        [
+          { studentId: "s1", topicId: "t1" },
+          { studentId: "s1", topicId: "t2" },
+          { studentId: "s2", topicId: "t1" },
+        ],
+        // 4. assignment marks
+        [],
+        // 5. getBestQuizScores grouped rows for class students
+        [
+          { userId: "u1", subjectId: SUBJECT_CN, unitId: "u1", topicId: "t1", bestScore: 40 },
+          { userId: "u2", subjectId: SUBJECT_CN, unitId: "u1", topicId: null, bestScore: 100 },
+        ],
+      );
+
+      const detail = await getFacultyClassDetail(FACULTY, SUBJECT_CN, DIV_CSIT_2);
+      expect(detail).not.toBeNull();
+      if (!detail) return;
+
+      expect(mockSelect).toHaveBeenCalledTimes(5);
+      // s1: 1/2 covered (t1 failed 40%) + avg 40 -> 47%
+      // s2: 1/2 covered + whole-unit quiz 100 -> 65%
+      // class avg = round((47 + 65) / 2) = 56%
+      expect(detail.averagePercent).toBe(56);
+      expect(detail.bands).toEqual({
+        not_started: 0,
+        low: 0,
+        in_progress: 2,
+        mastered: 0,
+      });
+      expect(detail.units).toEqual([
+        {
+          id: "u1",
+          order: 1,
+          title: "Transport",
+          averagePercent: 56,
+          topics: [
+            { id: "t1", order: 1, title: "TCP", coveredPercent: 50 },
+            { id: "t2", order: 2, title: "UDP", coveredPercent: 50 },
+          ],
+        },
+      ]);
+
+      const allKeys = collectAllKeys(detail);
+      expect(allKeys.filter((k) => k.toLowerCase().includes("note"))).toEqual([]);
+      expect(allKeys.filter((k) => k.toLowerCase().includes("quiz"))).toEqual([]);
     });
   });
 });

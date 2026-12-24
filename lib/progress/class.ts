@@ -3,7 +3,11 @@ import {
   computeUnitPercent,
   computeUnitProgress,
   getProgressStatusBand,
+  isTopicCovered,
+  summarizeUnitQuizScopes,
   type ProgressStatusBand,
+  type QuizScopeBest,
+  type UnitQuizSummary,
 } from "./index";
 
 export type ClassProgressUnitInput = {
@@ -16,10 +20,18 @@ export type CoveredStudentTopicPair = {
   topicId: string;
 };
 
+export type StudentQuizScopeBest = {
+  studentId: string;
+  unitId: string;
+  topicId: string | null;
+  bestScore: number;
+};
+
 export type ClassProgressInput = {
   units: readonly ClassProgressUnitInput[];
   studentIds: readonly string[];
   coveredPairs: Iterable<CoveredStudentTopicPair>;
+  quizScopes?: Iterable<StudentQuizScopeBest>;
 };
 
 export type ClassTopicProgressResult = {
@@ -51,7 +63,7 @@ function createEmptyBands(): Record<ProgressStatusBand, number> {
 /**
  * Pure class-level progress calculation built on `lib/progress`.
  *
- * - Students with no login or no linked notes are included in `studentIds` and count as 0%.
+ * - Students with no login, no linked notes, or no quiz attempts are included in `studentIds` and count as 0%.
  * - Empty classes (`studentIds.length === 0`) return zeros everywhere and never `NaN`.
  * - Outputs only class/unit/topic aggregates and band counts (no per-student progress).
  */
@@ -76,19 +88,61 @@ export function computeClassProgress(input: ClassProgressInput): ClassProgressRe
   }
 
   const studentIdSet = new Set(uniqueStudentIds);
-  const coveredTopicsByStudent = new Map<string, Set<string>>();
+  const notedTopicsByStudent = new Map<string, Set<string>>();
 
   for (const pair of input.coveredPairs) {
     if (!studentIdSet.has(pair.studentId)) {
       continue;
     }
 
-    let coveredTopics = coveredTopicsByStudent.get(pair.studentId);
-    if (!coveredTopics) {
-      coveredTopics = new Set<string>();
-      coveredTopicsByStudent.set(pair.studentId, coveredTopics);
+    let notedTopics = notedTopicsByStudent.get(pair.studentId);
+    if (!notedTopics) {
+      notedTopics = new Set<string>();
+      notedTopicsByStudent.set(pair.studentId, notedTopics);
     }
-    coveredTopics.add(pair.topicId);
+    notedTopics.add(pair.topicId);
+  }
+
+  const unitTopicsByUnitId = new Map<string, Set<string>>();
+  for (const unit of input.units) {
+    unitTopicsByUnitId.set(unit.id, new Set(unit.topicIds));
+  }
+
+  const quizScopesByStudentUnit = new Map<string, Map<string, QuizScopeBest[]>>();
+  if (input.quizScopes) {
+    for (const scope of input.quizScopes) {
+      if (!studentIdSet.has(scope.studentId)) {
+        continue;
+      }
+      const unitTopics = unitTopicsByUnitId.get(scope.unitId);
+      if (!unitTopics) {
+        continue;
+      }
+      if (scope.topicId !== null && !unitTopics.has(scope.topicId)) {
+        continue;
+      }
+
+      let byUnit = quizScopesByStudentUnit.get(scope.studentId);
+      if (!byUnit) {
+        byUnit = new Map<string, QuizScopeBest[]>();
+        quizScopesByStudentUnit.set(scope.studentId, byUnit);
+      }
+      let unitScopes = byUnit.get(scope.unitId);
+      if (!unitScopes) {
+        unitScopes = [];
+        byUnit.set(scope.unitId, unitScopes);
+      }
+      unitScopes.push({ topicId: scope.topicId, bestScore: scope.bestScore });
+    }
+  }
+
+  const quizSummaryByStudentUnit = new Map<string, Map<string, UnitQuizSummary>>();
+  for (const [studentId, byUnit] of quizScopesByStudentUnit.entries()) {
+    const summarizedByUnit = new Map<string, UnitQuizSummary>();
+    for (const [unitId, scopes] of byUnit.entries()) {
+      summarizedByUnit.set(unitId, summarizeUnitQuizScopes(scopes));
+    }
+    quizSummaryByStudentUnit.set(studentId, summarizedByUnit);
   }
 
   const unitPercentSums = new Array<number>(input.units.length).fill(0);
@@ -96,18 +150,33 @@ export function computeClassProgress(input: ClassProgressInput): ClassProgressRe
   let subjectPercentSum = 0;
 
   for (const studentId of uniqueStudentIds) {
-    const coveredTopics = coveredTopicsByStudent.get(studentId);
-    const studentUnitProgress = input.units.map((unit, unitIndex) => {
-      const topicNoteCounts = unit.topicIds.map((topicId) => {
-        const covered = coveredTopics?.has(topicId) ?? false;
-        if (covered) {
-          topicCoveredCounts.set(topicId, (topicCoveredCounts.get(topicId) ?? 0) + 1);
-          return 1;
-        }
-        return 0;
-      });
+    const notedTopics = notedTopicsByStudent.get(studentId);
+    const studentQuizzes = quizSummaryByStudentUnit.get(studentId);
 
-      const progress = computeUnitProgress(topicNoteCounts);
+    const studentUnitProgress = input.units.map((unit, unitIndex) => {
+      const topicNoteCounts = unit.topicIds.map((topicId) =>
+        notedTopics?.has(topicId) ? 1 : 0,
+      );
+      const quizSummary = studentQuizzes?.get(unit.id);
+
+      for (let i = 0; i < unit.topicIds.length; i += 1) {
+        const topicId = unit.topicIds[i]!;
+        const noteCount = topicNoteCounts[i] ?? 0;
+        const bestQuizScore = quizSummary?.topicBest.get(topicId) ?? null;
+        if (isTopicCovered(noteCount, bestQuizScore)) {
+          topicCoveredCounts.set(topicId, (topicCoveredCounts.get(topicId) ?? 0) + 1);
+        }
+      }
+
+      const progress = quizSummary
+        ? computeUnitProgress(topicNoteCounts, {
+            topicBestScores: unit.topicIds.map(
+              (topicId) => quizSummary.topicBest.get(topicId) ?? null,
+            ),
+            unitQuizAverage: quizSummary.unitAverage,
+          })
+        : computeUnitProgress(topicNoteCounts);
+
       unitPercentSums[unitIndex] = (unitPercentSums[unitIndex] ?? 0) + progress.percent;
       return progress;
     });

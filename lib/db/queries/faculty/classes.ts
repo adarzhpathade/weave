@@ -29,7 +29,9 @@ import {
   computeClassProgress,
   type ClassProgressUnitInput,
   type CoveredStudentTopicPair,
+  type StudentQuizScopeBest,
 } from "@/lib/progress/class";
+import { getBestQuizScores } from "../quizScores";
 import { getFacultyAssignments } from "./assignments";
 import { assignmentState, takesSubject } from "./shared";
 
@@ -41,7 +43,8 @@ function classKey(subjectId: string, divisionId: string): string {
 
 /**
  * Loads summary cards for every class taught by the signed-in faculty member,
- * ordered exactly as in `f.teaching`. Uses a fixed 5 parallel queries (no N+1).
+ * ordered exactly as in `f.teaching`. Uses a fixed 5 parallel queries plus one
+ * grouped quiz-score query scoped to those students (no N+1).
  */
 export async function getFacultyClasses(f: SessionFaculty): Promise<FacultyClassCard[]> {
   if (f.teaching.length === 0) {
@@ -59,6 +62,7 @@ export async function getFacultyClasses(f: SessionFaculty): Promise<FacultyClass
           subjectId: facultyTeaching.subjectId,
           divisionId: facultyTeaching.divisionId,
           studentId: students.id,
+          userId: students.userId,
         })
         .from(facultyTeaching)
         .innerJoin(divisions, eq(divisions.id, facultyTeaching.divisionId))
@@ -157,6 +161,9 @@ export async function getFacultyClasses(f: SessionFaculty): Promise<FacultyClass
     ]);
 
   const studentIdsByClass = new Map<string, string[]>();
+  const studentIdByUser = new Map<string, string>();
+  const classUserIds: string[] = [];
+
   for (const row of classStudentRows) {
     const key = classKey(row.subjectId, row.divisionId);
     let list = studentIdsByClass.get(key);
@@ -165,6 +172,34 @@ export async function getFacultyClasses(f: SessionFaculty): Promise<FacultyClass
       studentIdsByClass.set(key, list);
     }
     list.push(row.studentId);
+
+    if (typeof row.userId === "string" && row.userId.length > 0) {
+      if (!studentIdByUser.has(row.userId)) {
+        classUserIds.push(row.userId);
+      }
+      studentIdByUser.set(row.userId, row.studentId);
+    }
+  }
+
+  const quizScoreRows = await getBestQuizScores(classUserIds, subjectIds);
+
+  const quizScopesBySubject = new Map<string, StudentQuizScopeBest[]>();
+  for (const row of quizScoreRows) {
+    const studentId = studentIdByUser.get(row.userId);
+    if (!studentId) {
+      continue;
+    }
+    let scopes = quizScopesBySubject.get(row.subjectId);
+    if (!scopes) {
+      scopes = [];
+      quizScopesBySubject.set(row.subjectId, scopes);
+    }
+    scopes.push({
+      studentId,
+      unitId: row.unitId,
+      topicId: row.topicId,
+      bestScore: row.bestScore,
+    });
   }
 
   const unitsBySubject = new Map<string, Map<string, string[]>>();
@@ -223,6 +258,7 @@ export async function getFacultyClasses(f: SessionFaculty): Promise<FacultyClass
   return f.teaching.map((cls) => {
     const key = classKey(cls.subjectId, cls.divisionId);
     const studentIds = studentIdsByClass.get(key) ?? [];
+    const studentSet = new Set(studentIds);
     const studentCount = studentIds.length;
 
     const subjectUnitMap = unitsBySubject.get(cls.subjectId);
@@ -240,10 +276,15 @@ export async function getFacultyClasses(f: SessionFaculty): Promise<FacultyClass
       }
     }
 
+    const classQuizScopes = (quizScopesBySubject.get(cls.subjectId) ?? []).filter((scope) =>
+      studentSet.has(scope.studentId),
+    );
+
     const progress = computeClassProgress({
       units: classUnits,
       studentIds,
       coveredPairs: classCoveredPairs,
+      quizScopes: classQuizScopes,
     });
 
     const lowestTopic = findLowestTopic(
@@ -311,6 +352,7 @@ export async function getFacultyClassDetail(
       db
         .select({
           studentId: students.id,
+          userId: students.userId,
           fullName: students.fullName,
           enrollmentNo: students.enrollmentNo,
         })
@@ -380,6 +422,32 @@ export async function getFacultyClassDetail(
       getFacultyAssignments(f),
     ]);
 
+  const studentIdByUser = new Map<string, string>();
+  const classUserIds: string[] = [];
+  for (const student of classStudents) {
+    if (typeof student.userId === "string" && student.userId.length > 0) {
+      if (!studentIdByUser.has(student.userId)) {
+        classUserIds.push(student.userId);
+      }
+      studentIdByUser.set(student.userId, student.studentId);
+    }
+  }
+
+  const quizScoreRows = await getBestQuizScores(classUserIds, [subjectId]);
+  const quizScopes: StudentQuizScopeBest[] = [];
+  for (const row of quizScoreRows) {
+    const studentId = studentIdByUser.get(row.userId);
+    if (!studentId) {
+      continue;
+    }
+    quizScopes.push({
+      studentId,
+      unitId: row.unitId,
+      topicId: row.topicId,
+      bestScore: row.bestScore,
+    });
+  }
+
   const nowDate = new Date(assignmentsResult.now);
   const nowMs = nowDate.getTime();
   const studentCount = classStudents.length;
@@ -425,6 +493,7 @@ export async function getFacultyClassDetail(
     })),
     studentIds: classStudents.map((student) => student.studentId),
     coveredPairs,
+    quizScopes,
   });
 
   const progressByUnit = new Map(progress.units.map((unit) => [unit.unitId, unit]));

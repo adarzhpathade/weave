@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { computeClassProgress } from "./class";
+import {
+  computeSubjectPercent,
+  computeUnitProgress,
+  summarizeUnitQuizScopes,
+} from "./index";
 
 describe("computeClassProgress", () => {
   it("returns zeros and never NaN for an empty class", () => {
@@ -225,5 +230,105 @@ describe("computeClassProgress", () => {
         },
       ],
     });
+  });
+
+  it("matches the average of what students see when quiz scores are included", () => {
+    const units = [
+      { id: "u1", topicIds: ["t1", "t2"] },
+      { id: "u2", topicIds: ["t3", "t4"] },
+    ];
+
+    const coveredPairs = [
+      // s1: notes on t1, t2, t3
+      { studentId: "s1", topicId: "t1" },
+      { studentId: "s1", topicId: "t2" },
+      { studentId: "s1", topicId: "t3" },
+      // s2: note on t1 only
+      { studentId: "s2", topicId: "t1" },
+      // s3: no notes
+    ];
+
+    const quizScopes = [
+      // s1: failed t1 (40), passed t2 (80), whole-unit u2 (90)
+      { studentId: "s1", unitId: "u1", topicId: "t1", bestScore: 40 },
+      { studentId: "s1", unitId: "u1", topicId: "t2", bestScore: 80 },
+      { studentId: "s1", unitId: "u2", topicId: null, bestScore: 90 },
+      // s2: passed t1 (100), passed t4 without note (90) -> t4 stays uncovered
+      { studentId: "s2", unitId: "u1", topicId: "t1", bestScore: 100 },
+      { studentId: "s2", unitId: "u2", topicId: "t4", bestScore: 90 },
+      // outsider / unknown unit ignored
+      { studentId: "outsider", unitId: "u1", topicId: "t1", bestScore: 100 },
+      { studentId: "s1", unitId: "u-unknown", topicId: null, bestScore: 100 },
+    ];
+
+    const result = computeClassProgress({
+      units,
+      studentIds: ["s1", "s2", "s3"],
+      coveredPairs,
+      quizScopes,
+    });
+
+    // Compute what each student sees independently using lib/progress:
+    // s1: u1 notes=[1,1], quiz={topicBest=[40,80], avg=60} -> covered 1/2 (t1 failed!), unit%=0.7*0.5+0.3*0.6=53
+    //     u2 notes=[1,0], quiz={topicBest=[null,null], avg=90} -> covered 1/2, unit%=0.7*0.5+0.3*0.9=62
+    const s1U1Sum = summarizeUnitQuizScopes([
+      { topicId: "t1", bestScore: 40 },
+      { topicId: "t2", bestScore: 80 },
+    ]);
+    const s1U1 = computeUnitProgress([1, 1], {
+      topicBestScores: [s1U1Sum.topicBest.get("t1") ?? null, s1U1Sum.topicBest.get("t2") ?? null],
+      unitQuizAverage: s1U1Sum.unitAverage,
+    });
+    const s1U2Sum = summarizeUnitQuizScopes([{ topicId: null, bestScore: 90 }]);
+    const s1U2 = computeUnitProgress([1, 0], {
+      topicBestScores: [null, null],
+      unitQuizAverage: s1U2Sum.unitAverage,
+    });
+    const s1Subject = computeSubjectPercent([s1U1, s1U2]); // round((0.53+0.62)/2*100) = 58 (in_progress)
+
+    // s2: u1 notes=[1,0], quiz={topicBest=[100,null], avg=100} -> covered 1/2, unit%=0.7*0.5+0.3*1=65
+    //     u2 notes=[0,0], quiz={topicBest=[null,90], avg=90} -> covered 0/2, unit%=0.7*0+0.3*0.9=27
+    const s2U1 = computeUnitProgress([1, 0], {
+      topicBestScores: [100, null],
+      unitQuizAverage: 100,
+    });
+    const s2U2 = computeUnitProgress([0, 0], {
+      topicBestScores: [null, 90],
+      unitQuizAverage: 90,
+    });
+    const s2Subject = computeSubjectPercent([s2U1, s2U2]); // round((0.65+0.27)/2*100) = 46 (in_progress)
+
+    // s3: 0% (not_started)
+    const expectedClassAverage = Math.round((s1Subject + s2Subject + 0) / 3);
+
+    expect(result.averagePercent).toBe(expectedClassAverage);
+    expect(result.bands).toEqual({
+      not_started: 1,
+      low: 0,
+      in_progress: 2,
+      mastered: 0,
+    });
+    expect(result.units).toEqual([
+      {
+        unitId: "u1",
+        averagePercent: Math.round((s1U1.percent + s2U1.percent + 0) / 3),
+        topics: [
+          // t1 covered only by s2 (s1 failed quiz): 1/3 = 33%
+          { topicId: "t1", coveredPercent: 33 },
+          // t2 covered only by s1: 1/3 = 33%
+          { topicId: "t2", coveredPercent: 33 },
+        ],
+      },
+      {
+        unitId: "u2",
+        averagePercent: Math.round((s1U2.percent + s2U2.percent + 0) / 3),
+        topics: [
+          // t3 covered only by s1: 1/3 = 33%
+          { topicId: "t3", coveredPercent: 33 },
+          // t4 has no notes for anyone: 0%
+          { topicId: "t4", coveredPercent: 0 },
+        ],
+      },
+    ]);
   });
 });
