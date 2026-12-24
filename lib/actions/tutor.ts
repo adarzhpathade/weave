@@ -1,7 +1,6 @@
 "use server";
 
 import { and, eq } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { ActionResult } from "@/lib/actions/types";
 import { getSafeAiErrorSummary } from "@/lib/ai/errors";
@@ -60,7 +59,7 @@ export async function deleteConversation(input: { id: string }): Promise<ActionR
       };
     }
 
-    revalidatePath("/tutor");
+    // No revalidatePath: it would reload the open page, which may show this deleted chat or a running answer.
     return { ok: true, data: null };
   } catch (error) {
     console.warn("tutor.deleteConversation failed:", getSafeAiErrorSummary(error));

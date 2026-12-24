@@ -276,7 +276,7 @@ export function QuizPlayScreen({ quiz }: QuizPlayScreenProps) {
   return (
     <>
       <main className="mx-auto flex w-full max-w-column flex-1 flex-col gap-6 px-4.5 pt-screen pb-screen">
-        <header className="grid gap-3">
+        <header className="grid grid-cols-1 gap-3">
           <div className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-2.5">
               <Link

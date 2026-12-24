@@ -196,7 +196,14 @@ export function TutorScreen({ data, initialSubjectId }: TutorScreenProps) {
     if (id === activeConversationId) return;
 
     setOpenSource(null);
-    router.push(`/tutor?c=${encodeURIComponent(id)}`);
+    const url = `/tutor?c=${encodeURIComponent(id)}`;
+    if (id === data.active?.id) {
+      // The router still holds this chat from its last load, so a push would show it without the newer messages.
+      window.history.replaceState(null, "", url);
+      router.refresh();
+      return;
+    }
+    router.push(url);
   }
 
   function handleDeletedConversation(deletedId: string) {
