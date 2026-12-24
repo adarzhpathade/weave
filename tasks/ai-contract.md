@@ -135,3 +135,30 @@ Similarity = `1 - (embedding <=> query)`. All retrieval filters are in the SQL `
 
 ## 8. Finish
 Touch only `files_allowed`. Do not add, change or delete anything else; put needs under Requests. Write REPORT.md, then print `TASK COMPLETE`.
+
+## 9. Server functions and routes (fixed names; API tasks build them, UI tasks import them)
+```ts
+// lib/actions/facultyMaterials.ts "use server" (teacher)
+createMaterialUploadUrl(input: { fileName: string; size: number }): Promise<ActionResult<{ url: string; fileKey: string }>>;
+createMaterial(input: { title: string; subjectId: string; unitId: string | null; divisionIds: string[]; fileKey: string; fileName: string }): Promise<ActionResult<{ id: string }>>;
+updateMaterial(input: { id: string; title: string; unitId: string | null; divisionIds: string[] }): Promise<ActionResult<null>>;
+retryMaterial(input: { id: string }): Promise<ActionResult<null>>;
+deleteMaterial(input: { id: string }): Promise<ActionResult<null>>;
+// lib/db/queries/faculty/materials.ts   getFacultyMaterials(faculty: SessionFaculty): Promise<FacultyMaterialsPageData>;
+// lib/db/queries/materials.ts           getMaterialsPage(student: SessionStudent): Promise<MaterialsPageData | null>;
+// app/api/files/materials/[resourceId]/route.ts   GET → 302 to a 60 s signed URL (teacher who uploaded it, or a student with access). MaterialRow.href = `/api/files/materials/${id}`
+// lib/ai/rag/ingest.ts                  processResource(resourceId: string): Promise<void>;
+
+// app/api/tutor/route.ts   POST, JSON body { conversationId: string | null; subjectId: string | null; message: string (1–1000 chars) }
+//   200: UI message stream of TutorUIMessage: first transient `data-conversation`, then `data-sources`, the answer text, and `data-suggestion` only when nothing was found.
+//   error before streaming: JSON { error: { code, message } } with 400 INVALID_INPUT, 401 UNAUTHORIZED, 404 NOT_FOUND, 429 LIMIT_STUDENT | LIMIT_GLOBAL, 503 AI_NOT_CONFIGURED | AI_BUSY
+// lib/actions/tutor.ts     deleteConversation(input: { id: string }): Promise<ActionResult<null>>;
+// lib/db/queries/tutor.ts  getTutorPage(student: SessionStudent, input: { conversationId: string | null }): Promise<TutorPageData | null>; // null = conversation not found / not yours
+//   Page URL: /tutor, /tutor?c=<conversationId>, /tutor?subject=<subjectId>
+
+// lib/actions/quizzes.ts "use server"
+startQuiz(input: QuizScope & { another?: boolean }): Promise<ActionResult<{ quizId: string }>>;
+submitQuiz(input: { quizId: string; answers: number[] }): Promise<ActionResult<QuizResult>>;
+// lib/db/queries/quizzes.ts  getQuizzesPage(student): Promise<QuizzesPageData | null>;  getQuizPlay(student, quizId): Promise<QuizPlayData | null>;
+//   Page URLs: /quizzes, /quizzes?subject=<subjectId>, /quizzes/<quizId>
+```
