@@ -15,9 +15,25 @@ export type SubjectCard = {
 
 export type SubjectsPageData = { semester: number; divisionCode: string; subjects: SubjectCard[] };
 
-export type TopicRow = { id: string; order: number; title: string; noteCount: number };
+export type TopicRow = {
+  id: string;
+  order: number;
+  title: string;
+  noteCount: number;
+  covered: boolean;
+  bestQuizScore: number | null;
+};
 
-export type UnitBlock = { id: string; order: number; title: string; covered: number; total: number; topics: TopicRow[] };
+export type UnitBlock = {
+  id: string;
+  order: number;
+  title: string;
+  covered: number;
+  total: number;
+  percent: number;
+  quizAverage: number | null;
+  topics: TopicRow[];
+};
 
 export type SubjectDetail = {
   id: string;
