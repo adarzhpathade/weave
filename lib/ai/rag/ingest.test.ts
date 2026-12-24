@@ -14,6 +14,8 @@ import {
 
 vi.mock("server-only", () => ({}));
 
+vi.mock("@/lib/env", () => ({ env: {} }));
+
 const mockLoadingTaskDestroy = vi.fn(async () => {});
 const mockGetDocumentProxy = vi.fn();
 const mockExtractText = vi.fn();
