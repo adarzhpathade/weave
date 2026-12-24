@@ -2,7 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createUploadUrl } from "@/lib/actions/facultyFiles";
+import type { ActionResult } from "@/lib/actions/types";
 import { hasPdfExtension, MAX_PDF_BYTES } from "@/lib/storage/validation";
+
+export type RequestUploadUrl = (input: {
+  fileName: string;
+  size: number;
+}) => Promise<ActionResult<{ url: string; fileKey: string }>>;
 
 export type PdfAttachmentState =
   | { status: "idle" }
@@ -20,7 +26,7 @@ export type PdfAttachmentState =
 
 const UPLOAD_STOPPED_MESSAGE = "Upload stopped. Try again.";
 
-export function usePdfAttachment() {
+export function usePdfAttachment(requestUploadUrl: RequestUploadUrl = createUploadUrl) {
   const [state, setState] = useState<PdfAttachmentState>({ status: "idle" });
   const xhrRef = useRef<XMLHttpRequest | null>(null);
   const attemptIdRef = useRef(0);
@@ -75,7 +81,7 @@ export function usePdfAttachment() {
       void (async () => {
         let uploadTarget: { url: string; fileKey: string };
         try {
-          const result = await createUploadUrl({ fileName: file.name, size: file.size });
+          const result = await requestUploadUrl({ fileName: file.name, size: file.size });
           if (attemptId !== attemptIdRef.current) {
             return;
           }
@@ -187,7 +193,7 @@ export function usePdfAttachment() {
         xhr.send(file);
       })();
     },
-    [abortActiveUpload],
+    [abortActiveUpload, requestUploadUrl],
   );
 
   const retry = useCallback(() => {
