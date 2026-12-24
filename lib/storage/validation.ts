@@ -49,27 +49,29 @@ export function sanitizePdfFileName(fileName: string): string | null {
   return `${stem}.pdf`;
 }
 
-/** Builds the canonical S3 object key for a teacher's announcement attachment. */
-export function buildAnnouncementFileKey(
+type ScopedPdfPrefix = "announcements" | "materials";
+
+function buildScopedPdfFileKey(
+  prefix: ScopedPdfPrefix,
   userId: string,
   uuid: string,
   safeFileName: string,
 ): string {
-  return `announcements/${userId}/${uuid}/${safeFileName}`;
+  return `${prefix}/${userId}/${uuid}/${safeFileName}`;
 }
 
-/**
- * Verifies that `fileKey` strictly matches `announcements/<userId>/<uuid>/<safe-name>.pdf`
- * for the given teacher with no `..` traversal or extra segments.
- */
-export function isValidAnnouncementFileKey(fileKey: string, userId: string): boolean {
+function isValidScopedPdfFileKey(
+  prefix: ScopedPdfPrefix,
+  fileKey: string,
+  userId: string,
+): boolean {
   if (!fileKey || !UUID_SEGMENT_PATTERN.test(userId)) {
     return false;
   }
   if (fileKey.includes("..")) {
     return false;
   }
-  if (!fileKey.startsWith(`announcements/${userId}/`)) {
+  if (!fileKey.startsWith(`${prefix}/${userId}/`)) {
     return false;
   }
 
@@ -78,8 +80,8 @@ export function isValidAnnouncementFileKey(fileKey: string, userId: string): boo
     return false;
   }
 
-  const [prefix, ownerId, objectId, fileName] = parts;
-  if (prefix !== "announcements" || ownerId !== userId) {
+  const [actualPrefix, ownerId, objectId, fileName] = parts;
+  if (actualPrefix !== prefix || ownerId !== userId) {
     return false;
   }
   if (!objectId || !UUID_SEGMENT_PATTERN.test(objectId)) {
@@ -90,6 +92,40 @@ export function isValidAnnouncementFileKey(fileKey: string, userId: string): boo
   }
 
   return SAFE_PDF_FILE_NAME_PATTERN.test(fileName);
+}
+
+/** Builds the canonical S3 object key for a teacher's announcement attachment. */
+export function buildAnnouncementFileKey(
+  userId: string,
+  uuid: string,
+  safeFileName: string,
+): string {
+  return buildScopedPdfFileKey("announcements", userId, uuid, safeFileName);
+}
+
+/**
+ * Verifies that `fileKey` strictly matches `announcements/<userId>/<uuid>/<safe-name>.pdf`
+ * for the given teacher with no `..` traversal or extra segments.
+ */
+export function isValidAnnouncementFileKey(fileKey: string, userId: string): boolean {
+  return isValidScopedPdfFileKey("announcements", fileKey, userId);
+}
+
+/** Builds the canonical S3 object key for a teacher's course material PDF. */
+export function buildMaterialFileKey(
+  userId: string,
+  uuid: string,
+  safeFileName: string,
+): string {
+  return buildScopedPdfFileKey("materials", userId, uuid, safeFileName);
+}
+
+/**
+ * Verifies that `fileKey` strictly matches `materials/<userId>/<uuid>/<safe-name>.pdf`
+ * for the given teacher with no `..` traversal or extra segments.
+ */
+export function isValidMaterialFileKey(fileKey: string, userId: string): boolean {
+  return isValidScopedPdfFileKey("materials", fileKey, userId);
 }
 
 /** Checks that the first 5 bytes match the PDF file signature (`%PDF-`). */
