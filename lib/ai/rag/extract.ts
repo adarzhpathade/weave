@@ -33,6 +33,8 @@ export function cleanExtractedPageText(text: string): string {
       // Collapse horizontal runs to a single space without touching newlines.
       .replace(/[^\S\n]+/g, " ")
       .replace(/ *\n */g, "\n")
+      // A line that goes on in lowercase was only wrapped by the page width (code lines end in ; { } ) and stay).
+      .replace(/([^\n;{}):])\n(?=[a-z])/g, "$1 ")
       .replace(/\n{3,}/g, "\n\n")
       .trim()
   );

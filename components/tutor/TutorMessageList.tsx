@@ -11,6 +11,7 @@ import {
   extractMessageSources,
   extractMessageSuggestion,
   extractMessageText,
+  pickCitedSources,
   step,
 } from "./format";
 import { CopyIcon } from "./icons";
@@ -87,6 +88,7 @@ export function TutorMessageList({
         }
 
         const isFinished = !isThisStreaming;
+        const listedSources = isFinished ? pickCitedSources(text, sources) : [];
         const copied = copiedId === message.id;
 
         return (
@@ -144,10 +146,10 @@ export function TutorMessageList({
               </div>
             ) : null}
 
-            {isFinished && sources.length > 0 ? (
+            {listedSources.length > 0 ? (
               <div className="mt-1 flex flex-wrap items-center gap-1.5 border-t border-line pt-3">
                 <span className="mr-1 font-mono text-mono-xs tracking-label text-muted uppercase">Sources</span>
-                {sources.map((src) => {
+                {listedSources.map((src) => {
                   const key = `${message.id}:${src.n}`;
                   const triggerId = sourceTriggerId(message.id, src.n, "list");
                   const isOpen = openSourceKey === key;

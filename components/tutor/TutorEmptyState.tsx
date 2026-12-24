@@ -1,23 +1,23 @@
 import Link from "next/link";
 import { ghostButtonSm } from "@/components/notes/styles";
-import type { TutorSubject } from "@/components/tutor/types";
+import type { TutorPageData, TutorSubject } from "@/components/tutor/types";
 import { ArrowIcon } from "@/components/ui/icons";
 import { buildStarterQuestions, step } from "./format";
 
 export type TutorEmptyStateProps = {
   activeSubject: TutorSubject | null;
-  subjects: TutorSubject[];
+  starterTopics: TutorPageData["starterTopics"];
   hasMaterial: boolean;
   onPickQuestion: (question: string) => void;
 };
 
 export function TutorEmptyState({
   activeSubject,
-  subjects,
+  starterTopics,
   hasMaterial,
   onPickQuestion,
 }: TutorEmptyStateProps) {
-  const starters = buildStarterQuestions(activeSubject, subjects);
+  const starters = buildStarterQuestions(activeSubject?.id ?? null, starterTopics);
 
   return (
     <section
@@ -53,25 +53,33 @@ export function TutorEmptyState({
         </div>
       ) : null}
 
-      <div className="grid gap-2 border-t border-line pt-4">
-        <span className="font-mono text-mono-xs tracking-label text-muted uppercase">
-          {activeSubject ? `Try asking about ${activeSubject.shortName}` : "Try asking"}
-        </span>
-        <ul className="grid divide-y divide-line border-b border-line">
-          {starters.map((question) => (
-            <li key={question}>
-              <button
-                type="button"
-                onClick={() => onPickQuestion(question)}
-                className="group flex w-full items-center justify-between gap-3 py-3 text-left text-row font-semibold text-ink transition-colors duration-fast hover:text-muted"
-              >
-                <span className="min-w-0">{question}</span>
-                <ArrowIcon className="size-4 flex-none text-muted transition-transform duration-fast ease-out group-hover:translate-x-0.5 group-hover:text-ink" />
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
+      {hasMaterial && starters.length === 0 && activeSubject ? (
+        <p className="border-t border-line pt-4 text-small text-muted">
+          {`No PDF for ${activeSubject.shortName} yet, so answers come from your own notes.`}
+        </p>
+      ) : null}
+
+      {starters.length > 0 ? (
+        <div className="grid gap-2 border-t border-line pt-4">
+          <span className="font-mono text-mono-xs tracking-label text-muted uppercase">
+            {activeSubject ? `Try asking about ${activeSubject.shortName}` : "Try asking"}
+          </span>
+          <ul className="grid divide-y divide-line border-b border-line">
+            {starters.map((question) => (
+              <li key={question}>
+                <button
+                  type="button"
+                  onClick={() => onPickQuestion(question)}
+                  className="group flex w-full items-center justify-between gap-3 py-3 text-left text-row font-semibold text-ink transition-colors duration-fast hover:text-muted"
+                >
+                  <span className="min-w-0">{question}</span>
+                  <ArrowIcon className="size-4 flex-none text-muted transition-transform duration-fast ease-out group-hover:translate-x-0.5 group-hover:text-ink" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </section>
   );
 }

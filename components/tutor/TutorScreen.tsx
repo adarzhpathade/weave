@@ -424,7 +424,7 @@ export function TutorScreen({ data, initialSubjectId }: TutorScreenProps) {
               initialMessages={initialMessages}
               subjectId={selectedSubjectId}
               activeSubject={activeSubject}
-              subjects={data.subjects}
+              starterTopics={data.starterTopics}
               hasMaterial={data.hasMaterial}
               limitReached={limitReached}
               limitMessage={limitMessage}
@@ -474,7 +474,7 @@ type TutorChatSessionProps = {
   initialMessages: TutorUIMessage[];
   subjectId: string | null;
   activeSubject: TutorSubject | null;
-  subjects: TutorSubject[];
+  starterTopics: TutorPageData["starterTopics"];
   hasMaterial: boolean;
   limitReached: boolean;
   limitMessage: string | null;
@@ -500,7 +500,7 @@ function TutorChatSession({
   initialMessages,
   subjectId,
   activeSubject,
-  subjects,
+  starterTopics,
   hasMaterial,
   limitReached,
   limitMessage,
@@ -714,7 +714,7 @@ function TutorChatSession({
       {messages.length === 0 ? (
         <TutorEmptyState
           activeSubject={activeSubject}
-          subjects={subjects}
+          starterTopics={starterTopics}
           hasMaterial={hasMaterial}
           onPickQuestion={handlePickQuestion}
         />

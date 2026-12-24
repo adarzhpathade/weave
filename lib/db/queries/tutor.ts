@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, inArray, lte } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, lte, or } from "drizzle-orm";
 import type {
   TutorConversationRow,
   TutorPageData,
@@ -22,11 +22,14 @@ import {
   resourceDivisions,
   resources,
   subjects,
+  topics,
+  units,
 } from "@/lib/db/schema";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_CONVERSATIONS = 30;
 const MAX_ACTIVE_MESSAGES = 40;
+const MAX_STARTER_TOPICS = 200;
 
 type StoredMessageRow = {
   id: string;
@@ -178,9 +181,22 @@ export async function getTutorPage(
     getUsage(student.userId, "tutor"),
     scope.subjectIds.length > 0
       ? db
-          .select({ id: resources.id })
+          .selectDistinct({
+            subjectId: resources.subjectId,
+            title: topics.title,
+            unitOrder: units.order,
+            topicOrder: topics.order,
+          })
           .from(resources)
           .innerJoin(resourceDivisions, eq(resourceDivisions.resourceId, resources.id))
+          .leftJoin(
+            units,
+            and(
+              eq(units.subjectId, resources.subjectId),
+              or(isNull(resources.unitId), eq(units.id, resources.unitId)),
+            ),
+          )
+          .leftJoin(topics, eq(topics.unitId, units.id))
           .where(
             and(
               eq(resources.status, "ready"),
@@ -188,7 +204,8 @@ export async function getTutorPage(
               inArray(resources.subjectId, scope.subjectIds),
             ),
           )
-          .limit(1)
+          .orderBy(asc(units.order), asc(topics.order))
+          .limit(MAX_STARTER_TOPICS)
       : Promise.resolve([]),
     db
       .select({ id: notes.id })
@@ -237,5 +254,8 @@ export async function getTutorPage(
     active,
     usage,
     hasMaterial: readyMaterialRows.length > 0 || ownNoteRows.length > 0,
+    starterTopics: readyMaterialRows.flatMap((row) =>
+      row.title !== null ? [{ subjectId: row.subjectId, title: row.title }] : [],
+    ),
   };
 }

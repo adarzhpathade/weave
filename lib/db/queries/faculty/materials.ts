@@ -28,14 +28,18 @@ function getStatusMessage(status: ResourceStatus, errorCode: string | null): str
   return (errorCode && ERROR_STATUS_MESSAGES[errorCode]) || ERROR_STATUS_MESSAGES.failed!;
 }
 
+/** Reading the same file again cannot change these. */
+const PERMANENT_ERROR_CODES = new Set(["no_text", "too_long"]);
+
 function canRetryResource(
   status: ResourceStatus,
+  errorCode: string | null,
   processingStartedAt: Date | null,
   updatedAt: Date,
   now: Date,
 ): boolean {
   if (status === "failed") {
-    return true;
+    return errorCode === null || !PERMANENT_ERROR_CODES.has(errorCode);
   }
   if (status === "processing") {
     const startedAt = processingStartedAt ?? updatedAt;
@@ -172,7 +176,7 @@ export async function getFacultyMaterials(
       sizeBytes: row.sizeBytes,
       status: row.status,
       statusMessage: getStatusMessage(row.status, row.errorCode),
-      canRetry: canRetryResource(row.status, row.processingStartedAt, row.updatedAt, now),
+      canRetry: canRetryResource(row.status, row.errorCode, row.processingStartedAt, row.updatedAt, now),
       createdAt: row.createdAt.toISOString(),
       href: `/api/files/materials/${row.id}`,
     };

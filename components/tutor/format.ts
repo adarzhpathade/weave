@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { APP_LOCALE, APP_TIME_ZONE, calendarDaysBetween } from "@/components/nav/time";
-import type { TutorSource, TutorSubject, TutorSuggestion, TutorUIMessage } from "@/components/tutor/types";
+import type { TutorPageData, TutorSource, TutorSuggestion, TutorUIMessage } from "@/components/tutor/types";
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -89,24 +89,30 @@ export function extractMessageSuggestion(message: TutorUIMessage): TutorSuggesti
   return null;
 }
 
-export function buildStarterQuestions(
-  activeSubject: TutorSubject | null,
-  subjects: TutorSubject[],
-): [string, string, string] {
-  if (activeSubject) {
-    return [
-      `What are the key ideas in ${activeSubject.name}?`,
-      `Explain the core definitions in ${activeSubject.name} from my notes and PDFs.`,
-      `Compare the main methods or concepts covered in ${activeSubject.name}.`,
-    ];
-  }
+const STARTER_COUNT = 3;
 
-  const first = subjects[0];
-  return [
-    "Summarize the key topics across my subjects this semester.",
-    "Which definitions from my notes and PDFs should I review first?",
-    first
-      ? `Explain a foundational concept from ${first.name} using my notes and PDFs.`
-      : "What have I covered so far in my notes and materials?",
-  ];
+/** Up to three questions the tutor can really answer; empty when no PDF covers the chosen subject. */
+export function buildStarterQuestions(
+  subjectId: string | null,
+  starterTopics: TutorPageData["starterTopics"],
+): string[] {
+  const names = new Set<string>();
+  for (const topic of starterTopics) {
+    if (subjectId !== null && topic.subjectId !== subjectId) continue;
+    // Syllabus titles are often lists: "Paging, segmentation, swapping" → "Paging".
+    const name = topic.title.split(/[,(:;]/)[0]?.trim() ?? "";
+    if (name.length >= 3) names.add(name);
+  }
+  return Array.from(names)
+    .slice(0, STARTER_COUNT)
+    .map((name, index) => (index === 1 ? `Give me an example of ${name}.` : `Explain ${name} in simple words.`));
+}
+
+/** Sources the answer cites; all of them when it cites none. */
+export function pickCitedSources(text: string, sources: TutorSource[]): TutorSource[] {
+  const cited = new Set(
+    Array.from(text.matchAll(/\[(\d+(?:\s*,\s*\d+)*)\]/g)).flatMap((match) => (match[1] ?? "").split(",").map(Number)),
+  );
+  const used = sources.filter((source) => cited.has(source.n));
+  return used.length > 0 ? used : sources;
 }
