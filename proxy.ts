@@ -98,6 +98,24 @@ export function proxy(request: NextRequest) {
     });
   }
 
+  if (pathname === "/api/tutor" || pathname.startsWith("/api/tutor/")) {
+    if (isStudent) {
+      return NextResponse.next();
+    }
+    return NextResponse.json(
+      {
+        error: {
+          code: "UNAUTHORIZED",
+          message: "Please sign in to use the AI tutor.",
+        },
+      },
+      {
+        status: 401,
+        headers: { "Cache-Control": "private, no-store" },
+      },
+    );
+  }
+
   if (pathname === "/login" || pathname.startsWith("/login/")) {
     // Layouts redirect to /login?expired=1 when a signed cookie no longer resolves in the DB.
     // Show the login page and clear both cookies instead of bouncing back in a loop.
