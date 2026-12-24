@@ -1,3 +1,4 @@
+export * from "./ai";
 export * from "./announcements";
 export * from "./assignments";
 export * from "./college";
