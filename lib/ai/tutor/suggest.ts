@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import type { TutorSuggestion } from "@/components/tutor/types";
 import { db } from "@/lib/db";
 import { subjects, topics, units } from "@/lib/db/schema";
@@ -54,9 +54,10 @@ export async function findTopicSuggestion(input: {
       ? input.preferredSubjectId
       : null;
 
-  const preferredOrderSql = preferredId
-    ? sql<number>`CASE WHEN ${subjects.id} = ${preferredId}::uuid THEN 1 ELSE 0 END`
-    : sql<number>`0`;
+  // The chosen subject counts double, but a clearly better match in another subject still wins.
+  const scoreSql = preferredId
+    ? sql<number>`${rankSql} * CASE WHEN ${subjects.id} = ${preferredId}::uuid THEN 2 ELSE 1 END`
+    : rankSql;
 
   const [row] = await db
     .select({
@@ -69,7 +70,7 @@ export async function findTopicSuggestion(input: {
     .innerJoin(units, eq(topics.unitId, units.id))
     .innerJoin(subjects, eq(units.subjectId, subjects.id))
     .where(and(inArray(subjects.id, validSubjectIds), sql`${tsVectorSql} @@ ${tsQuerySql}`))
-    .orderBy(desc(preferredOrderSql), desc(rankSql), asc(units.order), asc(topics.order))
+    .orderBy(desc(scoreSql), asc(units.order), asc(topics.order))
     .limit(1);
 
   return row ?? null;

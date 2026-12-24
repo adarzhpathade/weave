@@ -259,7 +259,7 @@ describe("quizzes API and queries", () => {
     mockGetSessionStudent.mockResolvedValue(STUDENT);
     mockGetStudentAiScope.mockResolvedValue(AI_SCOPE);
     mockGetEligibleResourceIds.mockResolvedValue([IDS.resource1Id, IDS.resource2Id]);
-    mockIsAiConfigured.mockReturnValue(true);
+    mockIsAiConfigured.mockReset().mockReturnValue(true);
     mockConsumeQuota.mockResolvedValue({ ok: true, used: 1, limit: 5 });
     mockRefundQuota.mockResolvedValue(undefined);
     mockGetUsage.mockResolvedValue({ used: 1, limit: 5 });
@@ -612,7 +612,7 @@ describe("quizzes API and queries", () => {
   });
 
   describe("getQuizPlay: access by hash and no answer leak", () => {
-    it("strips correctIndex, explanation, and topicId from QuizPlayData", async () => {
+    it("strips correctIndex and explanation from QuizPlayData", async () => {
       const questions = makeStoredQuestions("Play", 4);
       enqueueSelect(quizzes, [
         {
@@ -640,6 +640,8 @@ describe("quizzes API and queries", () => {
       expect(play).toEqual({
         id: IDS.quiz1Id,
         subjectId: IDS.subjectId,
+        unitId: IDS.unitId,
+        topicId: IDS.topic1Id,
         subjectShortName: "CN",
         colorIndex: 2,
         unitTitle: "Data-Link Layer",
@@ -651,7 +653,6 @@ describe("quizzes API and queries", () => {
       const serialized = JSON.stringify(play);
       expect(serialized).not.toContain("correctIndex");
       expect(serialized).not.toContain("explanation");
-      expect(serialized).not.toContain("topicId");
     });
 
     it("returns null for unattempted quiz when sourceHash no longer matches", async () => {

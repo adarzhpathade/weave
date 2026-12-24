@@ -441,6 +441,8 @@ export async function handleTutorRequest(
 
       try {
         for await (const chunk of textStream) {
+          // After "Stop" the model may still deliver a last piece: the student never saw it, so do not keep it.
+          if (streamAbort.signal.aborted) break;
           accumulatedText += chunk;
 
           if (!sentSources && !textStarted) {

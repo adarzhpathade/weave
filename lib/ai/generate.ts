@@ -4,6 +4,10 @@ import type { z } from "zod";
 import { getModels, type AiTask, type ModelChoice } from "./config";
 import { AiUnavailableError, getSafeAiErrorSummary, toAiError } from "./errors";
 
+/** A provider that hangs counts as busy, so the next model gets its turn. */
+const QUIZ_TIMEOUT_MS = 60_000;
+const ANSWER_TIMEOUT = { firstChunkMs: 20_000, chunkMs: 20_000 } as const;
+
 /**
  * Generates a Zod-validated structured object, trying each model choice once
  * with `maxRetries: 0` and falling back on failure.
@@ -32,6 +36,7 @@ export async function generateStructured<T>(input: {
         prompt: input.prompt,
         maxOutputTokens: input.maxOutputTokens,
         maxRetries: 0,
+        timeout: QUIZ_TIMEOUT_MS,
         output: Output.object<T>({ schema: input.schema }),
       });
 
@@ -58,6 +63,7 @@ export async function streamAnswer(input: {
   maxOutputTokens: number;
   abortSignal?: AbortSignal;
   models?: ModelChoice[];
+  timeout?: { firstChunkMs: number; chunkMs: number };
 }): Promise<AsyncIterable<string>> {
   const models = input.models ?? getModels("tutor");
   if (models.length === 0) {
@@ -80,6 +86,7 @@ export async function streamAnswer(input: {
         messages: input.messages,
         maxOutputTokens: input.maxOutputTokens,
         maxRetries: 0,
+        timeout: input.timeout ?? ANSWER_TIMEOUT,
         abortSignal: input.abortSignal,
         onError: () => {
           // Errors are observed via `result.stream` parts and logged safely below.
@@ -108,6 +115,11 @@ export async function streamAnswer(input: {
         if (part.type === "error") {
           preFirstTextError = toAiError(part.error);
           console.warn("AI streamAnswer error before first text:", getSafeAiErrorSummary(part.error));
+          break;
+        }
+        if (part.type === "abort" && !input.abortSignal?.aborted) {
+          preFirstTextError = new AiUnavailableError("busy");
+          console.warn("AI streamAnswer timed out before first text.");
           break;
         }
         if (part.type === "text-delta" && part.text.length > 0) {
@@ -147,6 +159,11 @@ export async function streamAnswer(input: {
               getSafeAiErrorSummary(part.error),
             );
             throw toAiError(part.error);
+          }
+          if (part.type === "abort" && !input.abortSignal?.aborted) {
+            // Our own timeout, not the student's "Stop": a cut answer must not look finished.
+            console.warn("AI streamAnswer timed out after first text.");
+            throw new AiUnavailableError("busy");
           }
           if (part.type === "text-delta" && part.text.length > 0) {
             yield part.text;

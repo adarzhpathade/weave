@@ -76,7 +76,7 @@ function cleanCitationsInProse(
   return cleaned
     .replace(/[ \t]+([.,;:!?])/g, "$1")
     .replace(/(\S)[ \t]{2,}/g, "$1 ")
-    .replace(/[ \t]+$/gm, "");
+    .replace(/[ \t]+(?=\n)/g, "");
 }
 
 /**

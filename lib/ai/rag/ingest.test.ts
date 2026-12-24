@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type * as Config from "../config";
 import { EMBEDDING_DIMENSIONS } from "../config";
 import { AiUnavailableError } from "../errors";
 import { cleanExtractedPageText, extractPdfPages, PdfExtractError } from "./extract";
@@ -27,7 +28,7 @@ vi.mock("unpdf", () => ({
 
 const mockIsAiConfigured = vi.fn<() => boolean>();
 vi.mock("../config", async () => {
-  const actual = await vi.importActual<typeof import("../config")>("../config");
+  const actual = await vi.importActual<typeof Config>("../config");
   return {
     ...actual,
     isAiConfigured: () => mockIsAiConfigured(),
@@ -90,8 +91,8 @@ vi.mock("@/lib/db", () => ({
 const RESOURCE_ID = "77777777-7777-4777-8777-777777777771";
 const FILE_KEY = "materials/11111111-1111-4111-8111-111111111111/55555555-5555-4555-8555-555555555555/slides.pdf";
 
-function makePdfBytes(text = "%PDF-1.7\n"): Uint8Array {
-  return new TextEncoder().encode(text);
+function makePdfBytes(text = "%PDF-1.7\n"): Uint8Array<ArrayBuffer> {
+  return new Uint8Array(new TextEncoder().encode(text));
 }
 
 function makeVector(seed = 0.25): number[] {
@@ -381,7 +382,7 @@ describe("lib/ai/rag/ingest processResource", () => {
       text: Array.from({ length: pageCount }, () => pageText),
     });
 
-    mockEmbedDocuments.mockImplementationOnce(async (items) =>
+    mockEmbedDocuments.mockImplementation(async (items) =>
       items.map((_, index) => makeVector(index * 0.001)),
     );
 

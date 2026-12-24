@@ -1,3 +1,4 @@
+import type { LanguageModelV4StreamPart } from "@ai-sdk/provider";
 import { APICallError, simulateReadableStream } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -352,6 +353,53 @@ describe("lib/ai/generate", () => {
 
       expect(await collectText(stream)).toBe("Fallback text");
       expect(fallback.doStreamCalls).toHaveLength(1);
+    });
+
+    it("treats a provider that hangs as busy: next model before the first text, error after it", async () => {
+      const hanging = (chunks: LanguageModelV4StreamPart[]) =>
+        new MockLanguageModelV4({
+          doStream: async ({ abortSignal }) => ({
+            stream: new ReadableStream<LanguageModelV4StreamPart>({
+              start(controller) {
+                for (const chunk of chunks) controller.enqueue(chunk);
+                abortSignal?.addEventListener("abort", () => controller.error(abortSignal.reason));
+              },
+            }),
+          }),
+        });
+      const start: LanguageModelV4StreamPart = { type: "stream-start", warnings: [] };
+      const fallback = new MockLanguageModelV4({
+        doStream: async () => ({
+          stream: simulateReadableStream({
+            chunks: [
+              start,
+              { type: "text-start", id: "t1" },
+              { type: "text-delta", id: "t1", delta: "Fallback text" },
+              { type: "text-end", id: "t1" },
+              { type: "finish", finishReason: { unified: "stop", raw: undefined }, usage: USAGE },
+            ],
+          }),
+        }),
+      });
+      const timeout = { firstChunkMs: 50, chunkMs: 50 };
+      const base = { instructions: "Tutor", messages, maxOutputTokens: 600, timeout };
+
+      const saved = await streamAnswer({ ...base, models: [{ model: hanging([start]) }, { model: fallback }] });
+      expect(await collectText(saved)).toBe("Fallback text");
+
+      const cut = await streamAnswer({
+        ...base,
+        models: [
+          {
+            model: hanging([
+              start,
+              { type: "text-start", id: "t1" },
+              { type: "text-delta", id: "t1", delta: "Half an ans" },
+            ]),
+          },
+        ],
+      });
+      await expect(collectText(cut)).rejects.toMatchObject({ name: "AiUnavailableError", reason: "busy" });
     });
   });
 });
