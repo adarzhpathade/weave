@@ -11,7 +11,7 @@
 **Weave** is an installable PWA for the students of the CSIT department (programs CSIT and CY, 2nd–4th year).
 It shows their syllabus (Semester → Subject → Unit → Topic) with progress, lets them write private notes linked to topics and other notes,
 and keeps their assignments and deadlines in front of them with push reminders.
-AI features (tutor, quizzes) are **later extras** (Phase 4); a simple SVG graph view is built (interactive tree with notes as diamonds; React Flow layout later).
+AI features (teacher materials, tutor, quizzes) are extras built on branch `feat/ai` (tutor screen still open), not live yet; a simple SVG graph view is built (interactive tree with notes as diamonds; React Flow layout later).
 
 > *"Weave connects your syllabus, your notes and your deadlines into one fabric, and shows you what you know and what you're missing."*
 
@@ -37,7 +37,7 @@ Read `docs/PROJECT_OVERVIEW.md` for the product story and `docs/roadmap.md` for 
 | PWA | `app/manifest.ts` + service worker (**Serwist**, or hand-written `public/sw.js` if Serwist does not support the bundler) + **Web Push** (`web-push`, VAPID) | See `docs/pwa.md` |
 | Database | **Neon Postgres** + **pgvector**, **Drizzle ORM** | Pooled URL for the app, unpooled for migrations |
 | Auth | **Neon Auth** (Managed Better Auth) | Only students on the department list (`students` table) get in; `ALLOWED_EMAIL_DOMAINS` as an extra check |
-| AI (Phase 4) | **Vercel AI SDK** + **Groq** (chat, quizzes — fast) + **Google Gemini** (embeddings, PDF/vision, fallback chat) | Provider routing and model IDs only in `lib/ai/config.ts`; see `docs/ai.md` |
+| AI | **Vercel AI SDK** + **Groq** (tutor, quizzes) + **Google Gemini** (embeddings, fallback for tutor and quizzes); PDF text is read with `unpdf` | Provider routing and model IDs only in `lib/ai/config.ts`; see `docs/ai.md` |
 | Files | Neon Object Storage (private, presigned URLs) | Faculty uploads only |
 | Validation | **Zod** | Every input, every AI structured output |
 | Client data | **TanStack Query** (only where needed) + **Zustand** (small UI state) | |
@@ -68,7 +68,7 @@ lib/
   auth/                  session, guards (role + scope checks)
   actions/               server actions (validate with Zod → call lib/)
   progress/              the ONLY place the progress formula lives
-  ai/                    config.ts, prompts/, rag/, schemas.ts
+  ai/                    config.ts, errors.ts, generate.ts, quota.ts, access.ts, prompts/, rag/, tutor/, quiz/, schemas.ts
   push/                  web push helpers
   utils.ts               cn()
 design/references/       the user's reference images (source of truth for UI)
@@ -145,7 +145,7 @@ Status bands: Not started 0% · Low 1–39% · In progress 40–75% · Mastered 
 - Lazy-load heavy parts (graph, editor, charts, GSAP plugins, Lottie). Never ship Three.js to app screens.
 - DB: pooled connections, indexes for every hot query, paginate lists, no N+1 queries (one query per screen section where possible).
 - Cache per-user reads with Next.js caching + tag revalidation after writes.
-- AI: per-student daily limits, cache quizzes/analyses, friendly rate-limit messages, never crash on quota errors.
+- AI: per-student and department daily limits, cache quizzes, friendly rate-limit messages, never crash on quota errors.
 - Before release: k6 load test with 200 virtual students (see `docs/scalability.md`).
 
 ---
@@ -162,12 +162,12 @@ Status bands: Not started 0% · Low 1–39% · In progress 40–75% · Mastered 
 
 ## 9. AI rules
 
-- Two providers: **Groq** = primary for chat, quizzes and note analysis (speed); **Gemini** = embeddings, PDF/vision, and chat fallback. On 429/timeout/5xx the primary falls back once to the other, then a friendly message.
-- Provider routing and model IDs **only** in `lib/ai/config.ts` (`getModel(task)`); no other file names a provider. Prompts **only** in `lib/ai/prompts/`.
+- Two providers: **Groq** = primary for the tutor and quizzes (speed); **Gemini** = embeddings and fallback for both. If the primary fails before any text arrives, the other is tried once, then a friendly message.
+- Provider routing and model IDs **only** in `lib/ai/config.ts` (`getModels(task)`); no other file names a provider. Prompts **only** in `lib/ai/prompts/`.
 - The embedding model is fixed (changing it means re-embedding everything).
 - Answer **only** from retrieved sources (faculty material for the student's sections + the student's own notes). Cite every claim. If nothing relevant is found, say "Not covered in your material" and suggest a unit/topic.
 - Never send another student's data to a model. RAG retrieval applies the same permission filters as normal queries.
-- Structured outputs (quiz, note analysis, gap finder) are validated with Zod schemas from `lib/ai/schemas.ts`.
+- Structured outputs (quizzes) are validated with Zod schemas from `lib/ai/schemas.ts`.
 - Details: `docs/ai.md`.
 
 ---
