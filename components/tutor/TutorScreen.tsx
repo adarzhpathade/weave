@@ -16,7 +16,7 @@ import type {
   TutorUIMessage,
 } from "@/components/tutor/types";
 import { PlusIcon } from "@/components/ui/icons";
-import { parseTutorError, step } from "./format";
+import { extractMessageText, parseTutorError, step } from "./format";
 import { HistoryIcon } from "./icons";
 import { TutorComposer } from "./TutorComposer";
 import { TutorEmptyState } from "./TutorEmptyState";
@@ -25,6 +25,15 @@ import { HISTORY_PANEL_ID, HistorySidePanel, SourceSidePanel } from "./TutorPane
 
 const HISTORY_TRIGGER_ID = "tutor-history-trigger";
 const BOTTOM_THRESHOLD_PX = 96;
+
+/** The server loads the history itself, so each request carries only the new question and the chat it belongs to. */
+const tutorTransport = new DefaultChatTransport<TutorUIMessage>({
+  api: "/api/tutor",
+  prepareSendMessagesRequest: ({ messages, body }) => {
+    const lastUser = messages.findLast((message) => message.role === "user");
+    return { body: { ...body, message: lastUser ? extractMessageText(lastUser) : "" } };
+  },
+});
 
 type OpenSourceState = {
   source: TutorSource;
@@ -545,34 +554,11 @@ function TutorChatSession({
     }
   }
 
-  const [transport] = useState(
-    () =>
-      new DefaultChatTransport<TutorUIMessage>({
-        api: "/api/tutor",
-        prepareSendMessagesRequest: ({ messages }) => {
-          const lastUser = [...messages].reverse().find((m) => m.role === "user");
-          const message =
-            lastUser?.parts
-              .filter((p): p is { type: "text"; text: string } => p.type === "text")
-              .map((p) => p.text)
-              .join("") ?? "";
-
-          return {
-            body: {
-              conversationId: conversationIdRef.current,
-              subjectId: subjectIdRef.current,
-              message,
-            },
-          };
-        },
-      }),
-  );
-
   const { messages, sendMessage, status, stop, error, regenerate, clearError } =
     useChat<TutorUIMessage>({
       id: chatKey,
       messages: initialMessages,
-      transport,
+      transport: tutorTransport,
       onData: (dataPart) => {
         if (!isMountedRef.current) return;
         if (dataPart.type === "data-conversation") {
@@ -675,6 +661,10 @@ function TutorChatSession({
 
   const showNewText = !pinnedToBottom && (streaming || hasNewTextAfterStream);
 
+  function chatTarget() {
+    return { conversationId: conversationIdRef.current, subjectId: subjectIdRef.current };
+  }
+
   function handleSend() {
     const trimmed = input.trim();
     if (!trimmed || trimmed.length > 1000 || limitReached || waiting || streaming) return;
@@ -684,7 +674,7 @@ function TutorChatSession({
     setHasNewTextAfterStream(false);
     onHasMessagesChange(true);
     setInput("");
-    void sendMessage({ text: trimmed });
+    void sendMessage({ text: trimmed }, { body: chatTarget() });
     requestAnimationFrame(() => scrollDocumentToBottom(true));
   }
 
@@ -693,7 +683,7 @@ function TutorChatSession({
     isAtBottomRef.current = true;
     setPinnedToBottom(true);
     setHasNewTextAfterStream(false);
-    void regenerate();
+    void regenerate({ body: chatTarget() });
   }
 
   function handlePickQuestion(question: string) {
