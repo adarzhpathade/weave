@@ -6,14 +6,15 @@ import Link from "next/link";
 //   # Heading  ·  ## Heading  ·  ### Heading  ·  "- " bullets  ·  "1. " numbered lists
 //   ```fenced code``` (scrolls inside itself)  ·  paragraphs (single newlines become line breaks)
 //   **bold**  ·  *italic*  ·  `code`  ·  [[Note title]] (highlighted; a link when the title matches one of the student's notes)
-//   [n] inline citations when `renderCitation` is provided
+//   [n] / [n, m] inline citations when `renderCitation` is provided
 
 export type ResolveNote = (title: string) => string | null; // note title → href, or null when unknown
 export type RenderCitation = (n: number) => ReactNode;
 
 type Block =
   | { type: "h1" | "h2" | "h3"; text: string }
-  | { type: "ul" | "ol"; items: string[] }
+  | { type: "ul"; items: string[] }
+  | { type: "ol"; start: number; items: string[] }
   | { type: "code"; code: string }
   | { type: "p"; lines: string[] };
 
@@ -22,16 +23,18 @@ function toBlocks(md: string): Block[] {
   let paragraph: string[] = [];
   let ulItems: string[] = [];
   let olItems: string[] = [];
+  let olStart = 1;
   let inCode = false;
   let codeLines: string[] = [];
 
   const flush = () => {
     if (paragraph.length > 0) blocks.push({ type: "p", lines: paragraph });
     if (ulItems.length > 0) blocks.push({ type: "ul", items: ulItems });
-    if (olItems.length > 0) blocks.push({ type: "ol", items: olItems });
+    if (olItems.length > 0) blocks.push({ type: "ol", start: olStart, items: olItems });
     paragraph = [];
     ulItems = [];
     olItems = [];
+    olStart = 1;
   };
 
   for (const raw of md.replace(/\r\n?/g, "\n").split("\n")) {
@@ -58,7 +61,7 @@ function toBlocks(md: string): Block[] {
     const line = raw.trimEnd();
     const heading = /^(#{1,3})\s+(.+)$/.exec(trimmedStart);
     const bullet = /^\s*[-*]\s+(.+)$/.exec(line);
-    const numbered = /^\s*\d+\.\s+(.+)$/.exec(line);
+    const numbered = /^\s*(\d+)\.\s+(.+)$/.exec(line);
 
     if (line.trim() === "") {
       flush();
@@ -74,7 +77,10 @@ function toBlocks(md: string): Block[] {
       ulItems.push(bullet[1] ?? "");
     } else if (numbered) {
       if (paragraph.length > 0 || ulItems.length > 0) flush();
-      olItems.push(numbered[1] ?? "");
+      if (olItems.length === 0) {
+        olStart = Number.parseInt(numbered[1] ?? "1", 10);
+      }
+      olItems.push(numbered[2] ?? "");
     } else {
       if (ulItems.length > 0 || olItems.length > 0) flush();
       paragraph.push(line.trim());
@@ -92,8 +98,8 @@ function toBlocks(md: string): Block[] {
 function stabilizeStreamingLine(line: string): string {
   let out = line;
 
-  // Hold back an incomplete "[1" citation until "]" arrives (keep "[[" wiki links intact).
-  const openBracket = /\[\d*$/.exec(out);
+  // Hold back an incomplete "[1" or "[1, 2" citation until "]" arrives (keep "[[" wiki links intact).
+  const openBracket = /\[(?:\d+(?:\s*,\s*\d*)*)?$/.exec(out);
   if (openBracket && (openBracket.index === 0 || out[openBracket.index - 1] !== "[")) {
     out = out.slice(0, openBracket.index);
   }
@@ -118,7 +124,8 @@ function stabilizeStreamingLine(line: string): string {
 }
 
 // `code` comes first so its contents are shown as typed (no bold/italic/links/citations inside code).
-const INLINE = /`([^`\n]+)`|\[\[([^[\]\n]+)\]\]|\*\*([^*\n]+)\*\*|\*([^*\s][^*\n]*?)\*|\[(\d+)\]/g;
+const INLINE =
+  /`([^`\n]+)`|\[\[([^[\]\n]+)\]\]|\*\*([^*\n]+)\*\*|\*([^*\s][^*\n]*?)\*|\[(\d+(?:\s*,\s*\d+)*)\]/g;
 
 function renderInline(
   text: string,
@@ -160,7 +167,11 @@ function renderInline(
       out.push(<em key={key}>{renderInline(italic, resolve, renderCitation, key)}</em>);
     } else if (citation !== undefined) {
       if (renderCitation) {
-        out.push(<Fragment key={key}>{renderCitation(Number(citation))}</Fragment>);
+        const parts = citation.split(",");
+        for (let idx = 0; idx < parts.length; idx++) {
+          const n = Number.parseInt((parts[idx] ?? "").trim(), 10);
+          out.push(<Fragment key={`${key}-${idx}`}>{renderCitation(n)}</Fragment>);
+        }
       } else {
         out.push(match[0]);
       }
@@ -223,7 +234,11 @@ export function MarkdownPreview({
             );
           case "ol":
             return (
-              <ol key={key} className="m-0 grid list-decimal gap-1 pl-5">
+              <ol
+                key={key}
+                start={block.start === 1 ? undefined : block.start}
+                className="m-0 grid list-decimal gap-1 pl-5"
+              >
                 {block.items.map((item, n) => {
                   const text = isTail && n === block.items.length - 1 ? stabilizeStreamingLine(item) : item;
                   return <li key={`${key}-${n}`}>{renderInline(text, resolve, renderCitation, `${key}-${n}`)}</li>;

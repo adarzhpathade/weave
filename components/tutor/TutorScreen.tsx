@@ -92,8 +92,10 @@ export function TutorScreen({ data, initialSubjectId }: TutorScreenProps) {
   const [signedOut, setSignedOut] = useState(false);
 
   const serverActiveId = data.active?.id ?? null;
+  const [prevDataActive, setPrevDataActive] = useState(data.active);
   const [prevServerActiveId, setPrevServerActiveId] = useState(serverActiveId);
   const [prevInitialSubjectId, setPrevInitialSubjectId] = useState(initialSubjectId);
+  const [activeEpoch, setActiveEpoch] = useState(0);
 
   const [newSeq, setNewSeq] = useState(0);
   const [newChatOverride, setNewChatOverride] = useState<NewChatOverride | null>(null);
@@ -105,9 +107,11 @@ export function TutorScreen({ data, initialSubjectId }: TutorScreenProps) {
     (data.active?.messages.length ?? 0) > 0,
   );
 
-  if (serverActiveId !== prevServerActiveId) {
+  if (data.active !== prevDataActive || serverActiveId !== prevServerActiveId) {
+    setPrevDataActive(data.active);
     setPrevServerActiveId(serverActiveId);
     setPrevInitialSubjectId(initialSubjectId);
+    setActiveEpoch((n) => n + 1);
     setNewChatOverride(null);
     setSelectedSubjectId(data.active?.subjectId ?? initialSubjectId);
     setActiveConversationId(serverActiveId);
@@ -132,10 +136,15 @@ export function TutorScreen({ data, initialSubjectId }: TutorScreenProps) {
   const chatKey = newChatOverride
     ? `new-${newChatOverride.seq}`
     : data.active
-      ? `conv-${data.active.id}`
+      ? `conv-${data.active.id}-${activeEpoch}`
       : "new-0";
   const initialMessages = newChatOverride ? [] : (data.active?.messages ?? []);
   const initialConversationId = newChatOverride ? null : (data.active?.id ?? null);
+
+  const activeChatKeyRef = useRef(chatKey);
+  useEffect(() => {
+    activeChatKeyRef.current = chatKey;
+  }, [chatKey]);
 
   const limit = data.usage.limit;
   const remaining = Math.max(0, limit - usedQuestions);
@@ -177,16 +186,6 @@ export function TutorScreen({ data, initialSubjectId }: TutorScreenProps) {
     setHistoryOpen(false);
     if (id === activeConversationId) return;
 
-    if (data.active && id === data.active.id && newChatOverride !== null) {
-      setNewChatOverride(null);
-      setSelectedSubjectId(data.active.subjectId);
-      setActiveConversationId(data.active.id);
-      setChatHasMessages(data.active.messages.length > 0);
-      setOpenSource(null);
-      window.history.replaceState(null, "", `/tutor?c=${encodeURIComponent(id)}`);
-      return;
-    }
-
     setOpenSource(null);
     router.push(`/tutor?c=${encodeURIComponent(id)}`);
   }
@@ -198,7 +197,8 @@ export function TutorScreen({ data, initialSubjectId }: TutorScreenProps) {
     }
   }
 
-  const handleConversationCreated = useCallback((row: TutorConversationRow) => {
+  const handleConversationCreated = useCallback((key: string, row: TutorConversationRow) => {
+    if (key !== activeChatKeyRef.current) return;
     setActiveConversationId(row.id);
     setConversations((prev) => {
       const rest = prev.filter((item) => item.id !== row.id);
@@ -206,12 +206,26 @@ export function TutorScreen({ data, initialSubjectId }: TutorScreenProps) {
     });
   }, []);
 
-  const handleUsageIncrement = useCallback(() => {
-    setUsedQuestions((prev) => Math.min(limit, prev + 1));
-  }, [limit]);
+  const handleConversationReverted = useCallback(
+    (key: string, provisionalId: string, previousId: string | null) => {
+      setConversations((prev) => prev.filter((item) => item.id !== provisionalId));
+      if (key !== activeChatKeyRef.current) return;
+      setActiveConversationId(previousId);
+    },
+    [],
+  );
+
+  const handleUsageIncrement = useCallback(
+    (key: string) => {
+      if (key !== activeChatKeyRef.current) return;
+      setUsedQuestions((prev) => Math.min(limit, prev + 1));
+    },
+    [limit],
+  );
 
   const handleLimitReached = useCallback(
-    (reason: "student" | "global") => {
+    (key: string, reason: "student" | "global") => {
+      if (key !== activeChatKeyRef.current) return;
       if (reason === "global") {
         setGlobalLimitReached(true);
       } else {
@@ -219,6 +233,24 @@ export function TutorScreen({ data, initialSubjectId }: TutorScreenProps) {
       }
     },
     [limit],
+  );
+
+  const handleNotConfigured = useCallback((key: string) => {
+    if (key !== activeChatKeyRef.current) return;
+    setConfigured(false);
+  }, []);
+
+  const handleUnauthorized = useCallback((key: string) => {
+    if (key !== activeChatKeyRef.current) return;
+    setSignedOut(true);
+  }, []);
+
+  const handleLiveAnnounce = useCallback(
+    (key: string, text: string) => {
+      if (key !== activeChatKeyRef.current) return;
+      announce(text);
+    },
+    [announce],
   );
 
   const handleOpenSource = useCallback((source: TutorSource, key: string, returnFocusId: string) => {
@@ -390,12 +422,13 @@ export function TutorScreen({ data, initialSubjectId }: TutorScreenProps) {
               openSourceKey={openSource?.key ?? null}
               onOpenSource={handleOpenSource}
               onConversationCreated={handleConversationCreated}
+              onConversationReverted={handleConversationReverted}
               onHasMessagesChange={setChatHasMessages}
               onUsageIncrement={handleUsageIncrement}
               onLimitReached={handleLimitReached}
-              onNotConfigured={() => setConfigured(false)}
-              onUnauthorized={() => setSignedOut(true)}
-              onLiveAnnounce={announce}
+              onNotConfigured={handleNotConfigured}
+              onUnauthorized={handleUnauthorized}
+              onLiveAnnounce={handleLiveAnnounce}
             />
           )}
         </div>
@@ -438,13 +471,18 @@ type TutorChatSessionProps = {
   limitMessage: string | null;
   openSourceKey: string | null;
   onOpenSource: (source: TutorSource, key: string, returnFocusId: string) => void;
-  onConversationCreated: (row: TutorConversationRow) => void;
+  onConversationCreated: (key: string, row: TutorConversationRow) => void;
+  onConversationReverted: (
+    key: string,
+    provisionalId: string,
+    previousId: string | null,
+  ) => void;
   onHasMessagesChange: (hasMessages: boolean) => void;
-  onUsageIncrement: () => void;
-  onLimitReached: (reason: "student" | "global") => void;
-  onNotConfigured: () => void;
-  onUnauthorized: () => void;
-  onLiveAnnounce: (text: string) => void;
+  onUsageIncrement: (key: string) => void;
+  onLimitReached: (key: string, reason: "student" | "global") => void;
+  onNotConfigured: (key: string) => void;
+  onUnauthorized: (key: string) => void;
+  onLiveAnnounce: (key: string, text: string) => void;
 };
 
 function TutorChatSession({
@@ -460,6 +498,7 @@ function TutorChatSession({
   openSourceKey,
   onOpenSource,
   onConversationCreated,
+  onConversationReverted,
   onHasMessagesChange,
   onUsageIncrement,
   onLimitReached,
@@ -471,14 +510,40 @@ function TutorChatSession({
   const [pinnedToBottom, setPinnedToBottom] = useState(true);
   const [hasNewTextAfterStream, setHasNewTextAfterStream] = useState(false);
 
+  const isMountedRef = useRef(false);
+  const stopRef = useRef<(() => Promise<void> | void) | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const persistedConversationIdRef = useRef<string | null>(initialConversationId);
+  const provisionalConversationIdRef = useRef<string | null>(null);
   const conversationIdRef = useRef<string | null>(initialConversationId);
   const subjectIdRef = useRef<string | null>(subjectId);
   const isAtBottomRef = useRef(true);
 
   useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      void stopRef.current?.();
+    };
+  }, []);
+
+  useEffect(() => {
     subjectIdRef.current = subjectId;
   }, [subjectId]);
+
+  function revertProvisionalConversation() {
+    const provisionalId = provisionalConversationIdRef.current;
+    if (provisionalId === null) return;
+    provisionalConversationIdRef.current = null;
+    conversationIdRef.current = persistedConversationIdRef.current;
+    onConversationReverted(chatKey, provisionalId, persistedConversationIdRef.current);
+    if (isMountedRef.current) {
+      const restoreUrl = persistedConversationIdRef.current
+        ? `/tutor?c=${encodeURIComponent(persistedConversationIdRef.current)}`
+        : tutorUrl(subjectIdRef.current);
+      window.history.replaceState(null, "", restoreUrl);
+    }
+  }
 
   const [transport] = useState(
     () =>
@@ -509,10 +574,14 @@ function TutorChatSession({
       messages: initialMessages,
       transport,
       onData: (dataPart) => {
+        if (!isMountedRef.current) return;
         if (dataPart.type === "data-conversation") {
           const { id, title } = dataPart.data;
+          if (persistedConversationIdRef.current === null && conversationIdRef.current === null) {
+            provisionalConversationIdRef.current = id;
+          }
           conversationIdRef.current = id;
-          onConversationCreated({
+          onConversationCreated(chatKey, {
             id,
             title,
             subjectId: subjectIdRef.current,
@@ -521,27 +590,55 @@ function TutorChatSession({
           window.history.replaceState(null, "", `/tutor?c=${encodeURIComponent(id)}`);
         }
       },
-      onFinish: ({ isAbort, isError }) => {
-        if (isAbort || isError) return;
-        onUsageIncrement();
-        onLiveAnnounce("Answer ready.");
+      onFinish: ({ message, isAbort, isError }) => {
+        const hasText = extractMessageText(message).trim().length > 0;
+
+        if (!isMountedRef.current) {
+          if (isError || !hasText) {
+            const provisionalId = provisionalConversationIdRef.current;
+            if (provisionalId !== null) {
+              provisionalConversationIdRef.current = null;
+              onConversationReverted(chatKey, provisionalId, persistedConversationIdRef.current);
+            }
+          }
+          return;
+        }
+
+        if (isError || !hasText) {
+          revertProvisionalConversation();
+          return;
+        }
+
+        persistedConversationIdRef.current = conversationIdRef.current;
+        provisionalConversationIdRef.current = null;
+        onUsageIncrement(chatKey);
+
+        if (!isAbort) {
+          onLiveAnnounce(chatKey, "Answer ready.");
+        }
         if (!isAtBottomRef.current) {
           setHasNewTextAfterStream(true);
         }
       },
       onError: (err) => {
+        if (!isMountedRef.current) return;
+        revertProvisionalConversation();
         const parsed = parseTutorError(err);
         if (parsed.code === "UNAUTHORIZED") {
-          onUnauthorized();
+          onUnauthorized(chatKey);
         } else if (parsed.code === "AI_NOT_CONFIGURED") {
-          onNotConfigured();
+          onNotConfigured(chatKey);
         } else if (parsed.code === "LIMIT_STUDENT") {
-          onLimitReached("student");
+          onLimitReached(chatKey, "student");
         } else if (parsed.code === "LIMIT_GLOBAL") {
-          onLimitReached("global");
+          onLimitReached(chatKey, "global");
         }
       },
     });
+
+  useEffect(() => {
+    stopRef.current = stop;
+  }, [stop]);
 
   // Track window scroll so streaming follows only while the reader is at the bottom.
   useEffect(() => {
