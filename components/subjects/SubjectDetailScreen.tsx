@@ -60,7 +60,14 @@ export function SubjectDetailScreen({ subject }: { subject: SubjectDetail }) {
         {subject.units.length > 0 ? (
           <ul aria-label="Units" className="grid gap-2.5">
             {subject.units.map((unit, i) => (
-              <UnitCard key={unit.id} unit={unit} index={i} open={openUnits.has(unit.id)} onToggle={() => toggle(unit.id)} />
+              <UnitCard
+                key={unit.id}
+                subjectId={subject.id}
+                unit={unit}
+                index={i}
+                open={openUnits.has(unit.id)}
+                onToggle={() => toggle(unit.id)}
+              />
             ))}
           </ul>
         ) : (
@@ -71,9 +78,9 @@ export function SubjectDetailScreen({ subject }: { subject: SubjectDetail }) {
   );
 }
 
-type UnitCardProps = { unit: UnitBlock; index: number; open: boolean; onToggle: () => void };
+type UnitCardProps = { subjectId: string; unit: UnitBlock; index: number; open: boolean; onToggle: () => void };
 
-function UnitCard({ unit, index, open, onToggle }: UnitCardProps) {
+function UnitCard({ subjectId, unit, index, open, onToggle }: UnitCardProps) {
   const topicsId = useId();
   const percent = clampPercent(unit.percent);
   const complete = unit.total > 0 && percent >= 100;
@@ -113,6 +120,23 @@ function UnitCard({ unit, index, open, onToggle }: UnitCardProps) {
           ) : (
             <p className="mt-3 border-t border-line py-1.75 text-topic text-muted">Topics not added yet</p>
           )}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line pt-2.5 text-hint font-semibold text-muted">
+            <Link
+              href={`/quizzes?subject=${encodeURIComponent(subjectId)}`}
+              className="transition-colors duration-fast hover:text-ink"
+            >
+              Quiz this unit
+            </Link>
+            <span aria-hidden="true" className="text-line">
+              ·
+            </span>
+            <Link
+              href={`/tutor?subject=${encodeURIComponent(subjectId)}`}
+              className="transition-colors duration-fast hover:text-ink"
+            >
+              Ask the tutor
+            </Link>
+          </div>
         </div>
       </div>
     </li>
