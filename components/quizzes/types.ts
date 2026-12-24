@@ -48,6 +48,8 @@ export type QuizzesPageData = {
 };
 
 export type QuizPlayData = {
+  unitId: string;
+  topicId: string | null;
   id: string;
   subjectId: string;
   subjectShortName: string;

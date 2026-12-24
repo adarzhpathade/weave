@@ -162,3 +162,5 @@ submitQuiz(input: { quizId: string; answers: number[] }): Promise<ActionResult<Q
 // lib/db/queries/quizzes.ts  getQuizzesPage(student): Promise<QuizzesPageData | null>;  getQuizPlay(student, quizId): Promise<QuizPlayData | null>;
 //   Page URLs: /quizzes, /quizzes?subject=<subjectId>, /quizzes/<quizId>
 ```
+
+Addition (24 Dec): `QuizPlayData` also has `unitId: string` and `topicId: string | null` (already in `components/quizzes/types.ts`); `getQuizPlay` returns them.
