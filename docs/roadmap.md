@@ -37,9 +37,9 @@ before the next one starts. Scope is the **core** in `PROJECT_OVERVIEW.md`; extr
 - [ ] 3.5 Pilot with one division; collect feedback
 
 ## Phase 4 — Extras (only if Phases 2–3 are finished)
-- [ ] 4.1 Material ingestion (faculty PDFs → chunks → embeddings)
-- [ ] 4.2 AI tutor (RAG, streaming, citations, quotas)
-- [ ] 4.3 Practice quizzes (feed into progress)
+- [x] 4.1 Material ingestion (faculty PDFs → chunks → embeddings) — built on branch `feat/ai`, not live yet
+- [ ] 4.2 AI tutor (RAG, streaming, citations, quotas) — server built on branch `feat/ai`, screen not on it yet, not live
+- [x] 4.3 Practice quizzes (feed into progress) — built on branch `feat/ai`, not live yet
 - [ ] 4.4 Graph view
 - [ ] 4.5 Offline note editing (IndexedDB queue + sync)
 

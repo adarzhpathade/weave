@@ -89,3 +89,11 @@ Newest at the bottom. Format: `- YYYY-MM-DD — decision/assumption — why`.
 - 2026-12-23 — Migration `0001_useful_shriek` was applied to the live database before PR #31 was merged — it only adds `faculty_teaching`, and the new code needs that table.
 - 2026-12-23 — `DEMO_FACULTY_EMAIL` stays unset in production — that account signs in without a code.
 - 2026-12-23 — Academic documents committed as they were; the claims about the AI tutor, load test and usability study are not reworded yet — waiting for the user.
+- 2026-12-24 — AI daily limits (IST day): 20 tutor questions and 5 new quizzes per student; 300 and 80 for the department. Not yet checked against the providers' current free-tier limits. — keep use inside a small budget.
+- 2026-12-24 — Similarity bars: 0.6 for the tutor (`RETRIEVAL.minSimilarity`), 0.45 for quiz material (`lib/ai/quiz/service.ts`). To be tuned on real material. — starting values, not tuned yet.
+- 2026-12-24 — Chunks are about 1600 characters with 200 overlap and never cross a PDF page; tutor uses at most 5 sources, last 4 messages, 600 output tokens. — page numbers in citations; small token budget.
+- 2026-12-24 — A topic with a note is not covered if its quiz was attempted and the best score is below 50; a whole-unit quiz only changes the unit average. — one definition in `lib/progress`.
+- 2026-12-24 — Notes are indexed only when their owner asks a tutor question (up to 40 changed notes), never on auto-save. — fewer calls, and note text is not sent out unless the student uses the tutor.
+- 2026-12-24 — Scanned PDFs are marked failed for AI but students can still open them. — no OCR; the file is still useful.
+- 2026-12-24 — Migration `0002_dear_captain_britain` (pgvector + AI tables) must be applied before `feat/ai` goes live. — the new code needs these tables.
+- 2026-12-24 — PR #27 (PYQs) must renumber its migration to `0003`. — `0001` and `0002` are taken.

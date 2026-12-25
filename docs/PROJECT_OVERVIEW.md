@@ -13,7 +13,7 @@ Weave puts your syllabus, your notes and your deadlines in one app, and shows ho
 |---|---|---|
 | **Official** | Department / faculty | Syllabus (Subject → Unit → Topic) per program and semester, assignments with due dates and marks |
 | **Personal** | Student | Private notes linked to syllabus topics and other notes |
-| **Progress** | System | Topic / unit / subject / semester progress calculated from the student's notes (and later quizzes) |
+| **Progress** | System | Topic / unit / subject / semester progress calculated from the student's notes (and quiz scores, on branch `feat/ai`) |
 
 ### Core loop
 ```
@@ -50,8 +50,9 @@ Navigation: floating **menu pill** (opens a full-screen menu with all sections a
 7. **Graph** — syllabus tree view (simple SVG tree) with topics and notes as diamonds (tap to highlight connections).
 
 ## Later (only after the core is finished and the faculty side exists)
-- **AI tutor** answering only from faculty material + own notes (needs faculty uploads first).
-- **Practice quizzes** per unit/topic (feed into progress).
+- **Teacher materials** (PDF upload and reading): built on branch `feat/ai`, not live yet.
+- **AI tutor** answering only from faculty material + own notes: server built on branch `feat/ai`, screen not on it yet, not live.
+- **Practice quizzes** per unit/topic (feed into progress): built on branch `feat/ai`, not live yet.
 - **Advanced graph view** (React Flow interactive layout; simple SVG tree is already built).
 - **Editing notes offline** (reading offline is in the core PWA).
 
@@ -67,4 +68,4 @@ Announcements dedicated page (teacher notifications appear in the bell panel ins
 
 ## Technology (summary)
 Next.js + React + TypeScript, Tailwind CSS, Motion/GSAP, Neon Postgres, Drizzle ORM, Neon Auth, Serwist (service worker) + Web Push,
-hosted on Vercel. Later: Vercel AI SDK with Groq + Google Gemini and pgvector for the AI features. Details in `architecture.md`.
+hosted on Vercel. AI features (branch `feat/ai`, not live yet): Vercel AI SDK with Groq + Google Gemini and pgvector. Details in `architecture.md` and `ai.md`.
