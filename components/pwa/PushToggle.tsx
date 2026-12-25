@@ -31,7 +31,7 @@ export function PushToggle(): JSX.Element {
       <div className="flex items-center justify-between gap-4 text-small font-semibold">
         <span id={labelId}>Phone notifications</span>
         {state === "loading" ? (
-          <span aria-hidden="true" className="h-8 w-13 flex-none animate-pulse rounded-pill bg-line" />
+          <span aria-hidden="true" className="my-1.5 h-8 w-13 flex-none animate-pulse rounded-pill bg-line" />
         ) : hasSwitch ? (
           <button
             type="button"
@@ -40,8 +40,13 @@ export function PushToggle(): JSX.Element {
             aria-labelledby={labelId}
             disabled={busy}
             onClick={toggle}
-            className="relative h-8 w-13 flex-none rounded-pill bg-line transition-colors duration-base ease-out after:absolute after:top-0.75 after:left-0.75 after:size-6.5 after:rounded-full after:bg-surface after:shadow-knob after:transition-transform after:duration-base after:ease-spring aria-checked:bg-lime aria-checked:after:translate-x-5 disabled:cursor-progress motion-reduce:transition-none motion-reduce:after:transition-none"
-          />
+            className="group inline-flex min-h-11 min-w-13 flex-none items-center justify-end disabled:cursor-progress"
+          >
+            <span
+              aria-hidden="true"
+              className="relative block h-8 w-13 rounded-pill bg-line transition-colors duration-base ease-out after:absolute after:top-0.75 after:left-0.75 after:size-6.5 after:rounded-full after:bg-surface after:shadow-knob after:transition-transform after:duration-base after:ease-spring group-aria-checked:bg-lime group-aria-checked:after:translate-x-5 motion-reduce:transition-none motion-reduce:after:transition-none"
+            />
+          </button>
         ) : null}
       </div>
       {state === "loading" ? (

@@ -140,7 +140,7 @@ export function CalendarView({
           const due = dayItems.length > 0;
           const isToday = cell.key === todayKey;
           const frame = cx(
-            "grid aspect-cal-day content-start gap-0.5 overflow-hidden rounded-cal px-1.25 py-1 text-left text-cal-day font-bold",
+            "grid min-h-11 aspect-cal-day content-start gap-0.5 overflow-hidden rounded-cal px-1.25 py-1 text-left text-cal-day font-bold",
             dayLook(due, isToday),
           );
           if (!cell.inMonth) {
@@ -203,7 +203,7 @@ function MonthButton({ label, onClick, children }: { label: string; onClick: () 
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="grid size-8 place-items-center rounded-full border border-line bg-app text-ink transition-transform duration-fast ease-out active:scale-90"
+      className="grid size-11 place-items-center rounded-full border border-line bg-app text-ink transition-transform duration-fast ease-out active:scale-90"
     >
       {children}
     </button>

@@ -1,8 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useId, useMemo, useState, type CSSProperties } from "react";
+import { useOnlineStatus } from "@/components/pwa/useOnlineStatus";
 import { PlusIcon, SearchIcon } from "@/components/ui/icons";
+import { listOfflineNotes, type OfflineNoteEntry } from "@/lib/offline/idb";
+import { NOTE_SYNCED_EVENT } from "@/lib/offline/sync";
 import { CloseIcon } from "./icons";
 import { LinkChip, linkKey, subjectBg } from "./LinkChip";
 import { cx, ghostButtonSm, inkButtonSm } from "./styles";
@@ -73,13 +76,72 @@ function groupBySubject(items: NoteListItem[]): SubjectGroup[] {
 }
 
 // Responsive full-width "Your notes" screen: true Masonry wall + By subject view.
-export function NotesScreen({ data }: { data: NotesPageData }) {
+export function NotesScreen({ data, studentId }: { data: NotesPageData; studentId?: string }) {
+  const online = useOnlineStatus();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const [subjectCode, setSubjectCode] = useState<string | null>(null);
   const [view, setView] = useState<ViewMode>("wall");
+  const [offlineEntries, setOfflineEntries] = useState<OfflineNoteEntry[]>([]);
   const searchId = useId();
   const now = new Date(data.now);
+
+  useEffect(() => {
+    if (!studentId) return;
+    let active = true;
+    const load = () => {
+      void listOfflineNotes(studentId).then((entries) => {
+        if (active) setOfflineEntries(entries);
+      });
+    };
+    load();
+    window.addEventListener(NOTE_SYNCED_EVENT, load);
+    return () => {
+      active = false;
+      window.removeEventListener(NOTE_SYNCED_EVENT, load);
+    };
+  }, [studentId]);
+
+  const offlineById = useMemo(
+    () => new Map(offlineEntries.map((entry) => [entry.noteId, entry])),
+    [offlineEntries],
+  );
+
+  const mergedItems = useMemo(() => {
+    const existingIds = new Set(data.items.map((item) => item.id));
+    const localNewItems: Array<NoteListItem & { localOnly?: boolean; isLocalNew?: boolean }> =
+      offlineEntries
+        .filter((entry) => entry.isNew && !existingIds.has(entry.noteId))
+        .map((entry) => ({
+          id: entry.noteId,
+          title: entry.title,
+          excerpt: entry.contentMd.slice(0, 140),
+          preview: entry.contentMd
+            .split("\n")
+            .map((line) => line.trim())
+            .filter(Boolean)
+            .slice(0, 3)
+            .map((text) => ({ kind: "text" as const, text })),
+          updatedAt: new Date(entry.queuedAt).toISOString(),
+          links: [],
+          localOnly: true,
+          isLocalNew: true,
+        }));
+
+    const existingMerged = data.items.map((item) => {
+      const local = offlineById.get(item.id);
+      if (!local) return item;
+      return {
+        ...item,
+        title: local.title,
+        excerpt: local.contentMd.slice(0, 140),
+        updatedAt: new Date(local.queuedAt).toISOString(),
+        localOnly: true,
+      };
+    });
+
+    return [...localNewItems, ...existingMerged];
+  }, [data.items, offlineById, offlineEntries]);
 
   const newHref = data.filterTopic ? `/notes/new?topic=${encodeURIComponent(data.filterTopic.id)}` : "/notes/new";
 
@@ -87,7 +149,7 @@ export function NotesScreen({ data }: { data: NotesPageData }) {
     let linked = 0;
     const subjectMap = new Map<string, SubjectOption>();
 
-    for (const item of data.items) {
+    for (const item of mergedItems) {
       if (item.links.length > 0) linked += 1;
       const seenInNote = new Set<string>();
       for (const link of item.links) {
@@ -102,13 +164,13 @@ export function NotesScreen({ data }: { data: NotesPageData }) {
     }
 
     return {
-      counts: { all: data.items.length, linked, free: data.items.length - linked },
+      counts: { all: mergedItems.length, linked, free: mergedItems.length - linked },
       subjects: Array.from(subjectMap.values()).sort((a, b) => a.code.localeCompare(b.code)),
     };
-  }, [data.items]);
+  }, [mergedItems]);
 
-  const needle = query.trim().toLocaleLowerCase();
-  const visible = data.items.filter((item) => {
+  const needle = online ? query.trim().toLocaleLowerCase() : "";
+  const visible = mergedItems.filter((item) => {
     if (filter === "linked" && item.links.length === 0) return false;
     if (filter === "free" && item.links.length > 0) return false;
     if (subjectCode && !noteSubjectCodes(item).includes(subjectCode)) return false;
@@ -145,26 +207,35 @@ export function NotesScreen({ data }: { data: NotesPageData }) {
           <h1 className="font-display text-screen-title font-black tracking-display">Your notes</h1>
 
           {counts.all > 0 ? (
-            <div className="flex flex-1 items-center gap-2.5 md:max-w-md md:justify-end">
-              <label
-                htmlFor={searchId}
-                className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-pill border border-line bg-surface px-4 text-small text-muted transition-colors duration-fast focus-within:border-ink"
-              >
-                <SearchIcon className="size-4 flex-none" />
-                <span className="sr-only">Search your notes</span>
-                <input
-                  id={searchId}
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search title or notes…"
-                  autoComplete="off"
-                  className="h-full min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-muted"
-                />
-              </label>
-              <div className="hidden md:block">
-                <NewNoteLink href={newHref} />
+            <div className="flex flex-1 flex-col gap-1 md:max-w-md md:items-end">
+              <div className="flex w-full items-center gap-2.5 md:justify-end">
+                <label
+                  htmlFor={searchId}
+                  className={cx(
+                    "flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-pill border border-line bg-surface px-4 text-small text-muted transition-colors duration-fast focus-within:border-ink",
+                    !online && "opacity-60",
+                  )}
+                >
+                  <SearchIcon className="size-4 flex-none" />
+                  <span className="sr-only">Search your notes</span>
+                  <input
+                    id={searchId}
+                    type="search"
+                    disabled={!online}
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder={online ? "Search title or notes…" : "Search unavailable offline"}
+                    autoComplete="off"
+                    className="h-full min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-muted disabled:cursor-not-allowed"
+                  />
+                </label>
+                <div className="hidden md:block">
+                  <NewNoteLink href={newHref} />
+                </div>
               </div>
+              {!online ? (
+                <p className="text-hint text-muted">Search is online-only.</p>
+              ) : null}
             </div>
           ) : (
             <div className="hidden md:block">
@@ -209,7 +280,7 @@ export function NotesScreen({ data }: { data: NotesPageData }) {
                 aria-pressed={view === "wall"}
                 onClick={() => setView("wall")}
                 className={cx(
-                  "h-7.5 rounded-pill px-3 text-toggle font-bold transition-colors duration-fast",
+                  "min-h-11 rounded-pill px-3.5 text-toggle font-bold transition-colors duration-fast",
                   view === "wall" ? "bg-ink text-app" : "bg-transparent text-muted hover:text-ink",
                 )}
               >
@@ -220,7 +291,7 @@ export function NotesScreen({ data }: { data: NotesPageData }) {
                 aria-pressed={view === "subjects"}
                 onClick={() => setView("subjects")}
                 className={cx(
-                  "h-7.5 rounded-pill px-3 text-toggle font-bold transition-colors duration-fast",
+                  "min-h-11 rounded-pill px-3.5 text-toggle font-bold transition-colors duration-fast",
                   view === "subjects" ? "bg-ink text-app" : "bg-transparent text-muted hover:text-ink",
                 )}
               >
@@ -293,7 +364,7 @@ function FilterChip({ label, count, pressed, onClick }: { label: string; count: 
       aria-pressed={pressed}
       onClick={onClick}
       className={cx(
-        "inline-flex h-8.5 items-center gap-1.75 rounded-pill border pr-2 pl-3.5 text-small font-semibold transition-colors duration-fast",
+        "inline-flex min-h-11 items-center gap-1.75 rounded-pill border pr-2.5 pl-3.5 text-small font-semibold transition-colors duration-fast",
         pressed
           ? "border-ink bg-surface text-ink before:size-1.5 before:rounded-full before:bg-ink"
           : "border-line bg-transparent text-muted hover:border-ink hover:text-ink",
@@ -320,7 +391,7 @@ function SubjectFilterChip({
       aria-pressed={pressed}
       onClick={onClick}
       className={cx(
-        "inline-flex h-8.5 items-center gap-1.5 rounded-pill border px-3 text-hint font-bold transition-colors duration-fast active:scale-96",
+        "inline-flex min-h-11 items-center gap-1.5 rounded-pill border px-3.5 text-hint font-bold transition-colors duration-fast active:scale-96",
         pressed
           ? `border-transparent text-on-sub ${subjectBg(subject.colorIndex)}`
           : "border-line bg-surface text-muted hover:border-ink hover:text-ink",
@@ -338,7 +409,7 @@ function TopicFilterChip({ label }: { label: string }) {
     <Link
       href="/notes"
       aria-label={`Topic: ${label}. Clear topic filter`}
-      className="inline-flex h-8.5 max-w-full items-center gap-1.75 rounded-pill border border-ink bg-surface pr-1.5 pl-3.5 text-small font-semibold text-ink"
+      className="inline-flex min-h-11 max-w-full items-center gap-1.75 rounded-pill border border-ink bg-surface pr-2 pl-3.5 text-small font-semibold text-ink"
     >
       <span className="truncate">{`Topic: ${label}`}</span>
       <span aria-hidden="true" className="grid size-6 flex-none place-items-center rounded-full bg-line">
@@ -354,7 +425,15 @@ function linksMeta(count: number): string {
 }
 
 // Neutral minimal surface note card hugging its structured content (no empty voids, no hover lift).
-function NoteCard({ item, index, now }: { item: NoteListItem; index: number; now: Date }) {
+function NoteCard({
+  item,
+  index,
+  now,
+}: {
+  item: NoteListItem & { localOnly?: boolean; isLocalNew?: boolean };
+  index: number;
+  now: Date;
+}) {
   const maxLines = index % 3 === 0 ? 5 : 3;
   const lines = item.preview.slice(0, maxLines);
   const maxChips = index % 3 === 0 ? 3 : 2;
@@ -363,15 +442,24 @@ function NoteCard({ item, index, now }: { item: NoteListItem; index: number; now
 
   return (
     <Link
-      href={`/notes/${item.id}`}
-      className="flex flex-col gap-2.5 rounded-md border border-line bg-surface px-4.5 py-4 transition-colors duration-fast hover:border-ink active:scale-99"
+      href={item.isLocalNew ? "/notes/new" : `/notes/${item.id}`}
+      onClick={() => {
+        if (item.isLocalNew && typeof window !== "undefined") {
+          try {
+            window.sessionStorage.setItem("weave-offline-draft", item.id);
+          } catch {
+            // ignore storage errors
+          }
+        }
+      }}
+      className="flex min-w-0 flex-col gap-2.5 rounded-md border border-line bg-surface px-4.5 py-4 transition-colors duration-fast hover:border-ink active:scale-99"
     >
       <span className="flex items-center justify-between gap-2 font-mono text-mono-xs tracking-status text-muted uppercase">
-        <span>{formatNoteAge(new Date(item.updatedAt), now)}</span>
+        <span>{item.localOnly ? "Saved on this device" : formatNoteAge(new Date(item.updatedAt), now)}</span>
         <span>{linksMeta(item.links.length)}</span>
       </span>
 
-      <b className="text-card-title leading-snug font-extrabold tracking-row text-ink">
+      <b className="text-card-title leading-snug font-extrabold tracking-row break-words text-ink">
         {item.title.trim() || "Untitled"}
       </b>
 

@@ -8,6 +8,8 @@ import { getSessionStudent } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { getVisibleSubjectIds } from "@/lib/db/queries/visibleSubjects";
 import { divisions, noteLinks, notes, students, topics, units } from "@/lib/db/schema";
+import { hitRateLimit } from "@/lib/rateLimit";
+import { buildConflictCopyTitle, hasNoteConflict } from "./notesHelpers";
 
 const uuidSchema = z.string().uuid("Invalid identifier.");
 
@@ -24,9 +26,11 @@ const linkTargetSchema = z.discriminatedUnion("kind", [
 
 const saveNoteSchema = z.object({
   id: uuidSchema.nullable(),
+  isNew: z.boolean().optional(),
   title: z.string().trim().max(200, "Title must be 200 characters or fewer."),
   contentMd: z.string().max(100_000, "Note content must be 100,000 characters or fewer."),
   pendingLinks: z.array(linkTargetSchema).max(50, "Too many links.").default([]),
+  baseUpdatedAt: z.string().datetime().nullable().optional(),
 });
 
 const noteLinkMutationSchema = z.object({
@@ -183,10 +187,18 @@ function revalidateNoteViews(noteIds: string[] = []): void {
 
 export async function save(input: {
   id: string | null;
+  isNew?: boolean;
   title: string;
   contentMd: string;
   pendingLinks: LinkTarget[];
-}): Promise<ActionResult<{ id: string; updatedAt: string }>> {
+  baseUpdatedAt?: string | null;
+}): Promise<
+  ActionResult<{
+    id: string;
+    updatedAt: string;
+    conflictCopy?: { id: string; title: string };
+  }>
+> {
   const student = await getSessionStudent();
   if (!student) {
     return {
@@ -194,6 +206,23 @@ export async function save(input: {
       error: {
         code: "UNAUTHORIZED",
         message: "Please sign in to save your note.",
+      },
+    };
+  }
+
+  const rl = await hitRateLimit({
+    action: "notes.save",
+    subject: student.studentId,
+    limit: 120,
+    windowSeconds: 60,
+  });
+  if (!rl.allowed) {
+    return {
+      ok: false,
+      error: {
+        code: "RATE_LIMITED",
+        message: `Too many saves. Retrying in ${rl.retryAfterSeconds}s.`,
+        retryAfterSeconds: rl.retryAfterSeconds,
       },
     };
   }
@@ -209,19 +238,19 @@ export async function save(input: {
     };
   }
 
-  const { id, contentMd } = parsed.data;
+  const { id, isNew, contentMd, baseUpdatedAt } = parsed.data;
   const title = parsed.data.title || "Untitled";
   const wordCount = countWords(contentMd);
   const now = new Date();
 
   try {
-    if (id === null) {
+    if (id === null || isNew === true) {
       const pendingLinks = dedupeTargets(parsed.data.pendingLinks);
       if (pendingLinks.length > 0) {
         const validation = await validateTargets(
           student.studentId,
           student.userId,
-          null,
+          id,
           pendingLinks,
         );
         if (!validation.ok) {
@@ -232,6 +261,7 @@ export async function save(input: {
       const [inserted] = await db
         .insert(notes)
         .values({
+          ...(id ? { id } : {}),
           ownerId: student.userId,
           title,
           contentMd,
@@ -239,9 +269,46 @@ export async function save(input: {
           createdAt: now,
           updatedAt: now,
         })
+        .onConflictDoNothing({ target: notes.id })
         .returning({ id: notes.id, updatedAt: notes.updatedAt });
 
-      if (!inserted) {
+      if (inserted) {
+        const linkedNoteIds: string[] = [];
+        if (pendingLinks.length > 0) {
+          await db
+            .insert(noteLinks)
+            .values(
+              pendingLinks.map((target) => {
+                if (target.kind === "note") {
+                  linkedNoteIds.push(target.noteId);
+                  return {
+                    noteId: inserted.id,
+                    topicId: null,
+                    targetNoteId: target.noteId,
+                  };
+                }
+                return {
+                  noteId: inserted.id,
+                  topicId: target.topicId,
+                  targetNoteId: null,
+                };
+              }),
+            )
+            .onConflictDoNothing();
+        }
+
+        revalidateNoteViews([inserted.id, ...linkedNoteIds]);
+        return {
+          ok: true,
+          data: {
+            id: inserted.id,
+            updatedAt: inserted.updatedAt.toISOString(),
+          },
+        };
+      }
+
+      // If a client-generated UUID collided on replay, accept it ONLY when owned by this student.
+      if (!id) {
         return {
           ok: false,
           error: {
@@ -250,37 +317,55 @@ export async function save(input: {
           },
         };
       }
+    }
 
-      const linkedNoteIds: string[] = [];
-      if (pendingLinks.length > 0) {
-        await db
-          .insert(noteLinks)
-          .values(
-            pendingLinks.map((target) => {
-              if (target.kind === "note") {
-                linkedNoteIds.push(target.noteId);
-                return {
-                  noteId: inserted.id,
-                  topicId: null,
-                  targetNoteId: target.noteId,
-                };
-              }
-              return {
-                noteId: inserted.id,
-                topicId: target.topicId,
-                targetNoteId: null,
-              };
-            }),
-          )
-          .onConflictDoNothing();
+    const [existing] = await db
+      .select({ id: notes.id, updatedAt: notes.updatedAt })
+      .from(notes)
+      .where(and(eq(notes.id, id), eq(notes.ownerId, student.userId)))
+      .limit(1);
+
+    if (!existing) {
+      return {
+        ok: false,
+        error: {
+          code: "NOT_FOUND",
+          message: "Note not found.",
+        },
+      };
+    }
+
+    if (hasNoteConflict(existing.updatedAt, baseUpdatedAt)) {
+      const copyTitle = buildConflictCopyTitle(title);
+      const [copy] = await db
+        .insert(notes)
+        .values({
+          ownerId: student.userId,
+          title: copyTitle,
+          contentMd,
+          wordCount,
+          createdAt: now,
+          updatedAt: now,
+        })
+        .returning({ id: notes.id, title: notes.title });
+
+      if (!copy) {
+        return {
+          ok: false,
+          error: {
+            code: "SAVE_FAILED",
+            message: "Couldn't save a copy of your note. Please try again.",
+          },
+        };
       }
 
-      revalidateNoteViews([inserted.id, ...linkedNoteIds]);
+      revalidateNoteViews([existing.id, copy.id]);
       return {
         ok: true,
         data: {
-          id: inserted.id,
-          updatedAt: inserted.updatedAt.toISOString(),
+          id: existing.id,
+          updatedAt: existing.updatedAt.toISOString(),
+          conflictCopy: { id: copy.id, title: copy.title },
         },
       };
     }

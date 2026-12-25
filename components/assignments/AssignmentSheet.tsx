@@ -59,9 +59,14 @@ export function AssignmentSheet({
     root.style.overflow = "hidden";
     return () => {
       root.style.overflow = previous;
-      returnFocus?.focus({ preventScroll: true });
+      if (returnFocus && document.contains(returnFocus)) {
+        returnFocus.focus({ preventScroll: true });
+      } else {
+        const fallback = document.querySelector<HTMLElement>(`[data-assignment-id="${item.id}"]`);
+        fallback?.focus({ preventScroll: true });
+      }
     };
-  }, [returnFocus]);
+  }, [returnFocus, item.id]);
 
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
     if (closing) return;
@@ -129,7 +134,7 @@ export function AssignmentSheet({
             type="button"
             aria-label="Close"
             onClick={requestClose}
-            className="grid size-10.5 place-items-center rounded-full border border-line bg-app text-ink transition-transform duration-fast ease-out active:scale-90"
+            className="grid size-11 place-items-center rounded-full border border-line bg-app text-ink transition-transform duration-fast ease-out active:scale-90"
           >
             <CloseIcon className="size-5" />
           </button>

@@ -1,46 +1,41 @@
 # PWA plan
 
 ## Goals
-Installs like an app on Android and iOS, opens instantly, stays readable offline, and reminds students about deadlines with push notifications.
+Installs like an app on Android and iOS, opens instantly, stays readable offline, and reminds students about deadlines and announcements with push notifications.
 
 ## 1. Manifest (`app/manifest.ts`)
-- `name: "Weave"`, `short_name: "Weave"`, `id: "/"`, `start_url: "/dashboard?source=pwa"`, `scope: "/"`
-- `display: "standalone"`, `orientation: "portrait"`, `theme_color` / `background_color` from tokens
-- Icons: 192, 512, 512 maskable (+ monochrome for Android themed icons); `apple-touch-icon` 180
-- `shortcuts`: Assignments, Subjects · `screenshots` (mobile + desktop) for the rich install dialog
-- iOS: `apple-mobile-web-app-capable`, status-bar style, splash images per device size
+- `name: "Weave"`, `short_name: "Weave"`, `start_url: "/"`, `scope: "/"`
+- `display: "standalone"`, `orientation: "portrait"`, `theme_color` / `background_color` from `components/pwa/brand.ts`
+- Icons: 192, 512, 512 maskable (`/icon/192`, `/icon/512`, `/icon/maskable`); `appleWebApp` metadata in `app/layout.tsx`
+- Install UI: `useInstall` captures `beforeinstallprompt` (never shown as a popup on load) and renders an `Install Weave` hairline row in Profile and Onboarding Step 3; hidden when `display-mode: standalone`. On iOS Safari, opens `IosInstallSheet` with the 3 Share → Add to Home Screen → Add steps and explains that iPhone reminders require installing first.
 
-## 2. Service worker
-- Tool: **Serwist** if it supports the current Next.js bundler; otherwise a small hand-written `public/sw.js` (decide in Phase 0, log in NOTES.md).
+## 2. Service worker (`public/sw.js`, version `weave-v4`)
+- Hand-written service worker registered in production by `components/pwa/ServiceWorkerRegister.tsx`. Served with `Cache-Control: no-cache`.
 - Strategies:
   | Request | Strategy |
   |---|---|
-  | App shell, JS/CSS chunks | Precache (versioned) |
-  | Fonts, icons, images | Cache-first, 30 days |
-  | Page navigations | Network-first (3 s timeout) → cached page → `/offline` |
-  | Read APIs / RSC payloads for dashboard, notes, assignments | Stale-while-revalidate |
-  | AI, auth, mutations | Network-only |
-- Teacher pages (`/faculty` and `/faculty/...`) are never cached, so they don't work offline (only `/offline` is shown).
-- Update flow: new SW waits; a toast "New version available — Refresh" calls `skipWaiting`.
+  | `/offline` | Precached in `weave-v4-shell` |
+  | `/_next/static/*`, fonts, images | Cache-first in `weave-v4-assets` (capped at 200 entries) |
+  | Student page navigations | Network-first with a 3 s timeout → cached page → `/offline`; the in-flight network response refreshes the cache in the background via `event.waitUntil` |
+  | `/admin`, `/faculty`, `/onboarding`, `/login`, `/tutor` | Network-only → `/offline` (never cached) |
+  | `/api/*`, mutations | Network-only |
+- Update flow: `sw.js` waits on install (no automatic `skipWaiting()`). `ServiceWorkerRegister` shows `"New version ready — Refresh"` only when an update installs over an active controller (never on first install), posts `{ type: "SKIP_WAITING" }`, and reloads once on `controllerchange`.
+- Sign-out & shared-device privacy (`lib/offline/cache.ts`): before sign-out ends the session, the app clears cached student pages in `weave-*-shell` (keeping `/offline` and `weave-*-assets`) and clears the offline note queue; if unsynced notes exist, it asks for confirmation first. Signing in as a different student on the same browser also clears cached student pages.
 
-## 3. Offline
-- `/offline` page in the app's style.
-- Phase 4 (extra): notes editable offline — edits stored in IndexedDB (`idb-keyval` or similar), replayed on reconnect; conflict rule: last write wins, but if the server copy is newer, keep both (create "conflict copy").
-- Offline banner when `navigator.onLine` is false.
+## 3. Offline & notes queue
+- `/offline` page in `app/offline/page.tsx`.
+- `components/pwa/OfflineBanner.tsx` shows a `role="status"` bar above the floating `NavPill` while `navigator.onLine` is `false` (`"Offline. You see the last saved version."`).
+- `lib/offline/idb.ts` + `lib/offline/sync.ts`: zero-dependency IndexedDB (`weave-offline` / `noteQueue`) keyed by `${studentId}:${noteId}` holding latest `title`, `contentMd`, `baseUpdatedAt`, and `pendingLinks`.
+- `NoteEditorScreen` creates new notes with a client UUID (accepted idempotently for the owner in `lib/actions/notes.ts`), saves locally when offline (`"Saved on this device"`), replays sequentially on app start / `online` / `visibilitychange`, and preserves both copies (`<title> (copy from this device)`) if the server copy is newer than `baseUpdatedAt`. Links, delete, and note search remain online-only with disabled reasons when offline.
 
 ## 4. Push notifications
 - VAPID keys in env (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`).
-- Permission asked from a clear button ("Remind me about deadlines"), never on load.
+- Permission asked from a tap (`PushToggle` in Profile / Onboarding / `AssignmentSheet`), never on load.
 - Subscription saved in `push_subscriptions`; removed when the push service returns 404/410.
-- Triggers: deadline in 2 days, deadline today (cron, 8 AM IST), new assignment, status marked.
-- iOS: push only works for the **installed** app (iOS 16.4+) — the UI explains this and shows install steps.
+- Triggers: deadline in 2 days, deadline today (cron), new assignment, status marked, and announcements (filtered by `students.notify_announcement = true`).
+- iOS: push only works for the **installed** app (iOS 16.4+) — explained in `usePush`, `PushToggle`, and `IosInstallSheet`.
 
 ## 5. App feel
-- `viewport-fit=cover`, safe-area padding for the bottom tab bar, `overscroll-behavior-y: none` on the shell
-- `-webkit-tap-highlight-color: transparent`, no text selection on navigation chrome
-- View transitions between tabs; skeletons appear within 100 ms
-- Custom install prompt (`beforeinstallprompt` on Android; instructions sheet on iOS)
-
-## 6. Checks
-- Lighthouse PWA/installability + performance on a throttled mobile profile
-- Real devices: one Android (Chrome), one iPhone (Safari) — install, offline, push
+- `viewport-fit=cover`, safe-area padding (`pt-safe`, `pb-safe`, `bottom-dock`), `overscroll-behavior: none`
+- `-webkit-tap-highlight-color: transparent`, `touch-action: manipulation`, 44 px minimum touch targets across student screens
+- Reduced-motion support in `app/globals.css`, `useTheme.ts`, and sheet transitions

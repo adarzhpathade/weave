@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type CSSProperties, type ReactNode, type Ref } from "react";
-import { useFormStatus } from "react-dom";
+import { useRef, useState, type CSSProperties, type Ref } from "react";
+import { useSignOutFlow } from "@/components/pwa/useSignOutFlow";
 import { ArrowIcon } from "@/components/ui/icons";
 import { MENU, type MenuPanelItem, type MenuSub } from "./sections";
 import type { ShellStudent } from "./types";
@@ -83,6 +83,7 @@ export function MenuPanel({
                 here={here === item.id}
                 expanded={expanded === item.id}
                 dimmed={expanded !== null && expanded !== item.id}
+                studentId={student?.studentId}
                 onToggle={() => setExpanded((cur) => (cur === item.id ? null : item.id))}
                 onNavigate={onNavigate}
                 signOutAction={signOutAction}
@@ -103,12 +104,25 @@ type MenuRowProps = {
   here: boolean;
   expanded: boolean;
   dimmed: boolean;
+  studentId?: string;
   onToggle: () => void;
   onNavigate: () => void;
   signOutAction: () => Promise<void>;
 };
 
-function MenuRow({ item, metaText, index, open, here, expanded, dimmed, onToggle, onNavigate, signOutAction }: MenuRowProps) {
+function MenuRow({
+  item,
+  metaText,
+  index,
+  open,
+  here,
+  expanded,
+  dimmed,
+  studentId,
+  onToggle,
+  onNavigate,
+  signOutAction,
+}: MenuRowProps) {
   const subId = `menu-sub-${item.id}`;
   const headClass = `grid w-full grid-cols-menu-head items-center gap-2 py-1.75 text-left transition-opacity duration-base ${
     dimmed ? "opacity-35" : ""
@@ -142,6 +156,7 @@ function MenuRow({ item, metaText, index, open, here, expanded, dimmed, onToggle
                 sub={sub}
                 n={i}
                 animate={expanded}
+                studentId={studentId}
                 onNavigate={onNavigate}
                 signOutAction={signOutAction}
               />
@@ -154,7 +169,7 @@ function MenuRow({ item, metaText, index, open, here, expanded, dimmed, onToggle
 }
 
 const SUB_CLASS =
-  "group flex min-h-10 w-full items-center justify-between gap-2.5 border-b border-line pr-0.5 text-left text-lead font-bold text-ink last:border-b-0";
+  "group flex min-h-11 w-full items-center justify-between gap-2.5 border-b border-line pr-0.5 text-left text-lead font-bold text-ink last:border-b-0";
 
 function SubArrow() {
   return (
@@ -166,11 +181,12 @@ type SubRowProps = {
   sub: MenuSub;
   n: number;
   animate: boolean;
+  studentId?: string;
   onNavigate: () => void;
   signOutAction: () => Promise<void>;
 };
 
-function SubRow({ sub, n, animate, onNavigate, signOutAction }: SubRowProps) {
+function SubRow({ sub, n, animate, studentId, onNavigate, signOutAction }: SubRowProps) {
   const motion = animate ? "animate-lift-quick delay-sub" : "";
 
   if (sub.kind === "later") {
@@ -183,13 +199,14 @@ function SubRow({ sub, n, animate, onNavigate, signOutAction }: SubRowProps) {
   }
 
   if (sub.kind === "signout") {
-    // A form action lets Next handle the server action's redirect after sign-out.
     return (
-      <form action={signOutAction} className="contents">
-        <SignOutButton label={sub.label} className={`${SUB_CLASS} ${motion}`} style={step(n)}>
-          <SubArrow />
-        </SignOutButton>
-      </form>
+      <SignOutRow
+        label={sub.label}
+        className={`${SUB_CLASS} ${motion}`}
+        style={step(n)}
+        studentId={studentId}
+        signOutAction={signOutAction}
+      />
     );
   }
 
@@ -201,22 +218,67 @@ function SubRow({ sub, n, animate, onNavigate, signOutAction }: SubRowProps) {
   );
 }
 
-function SignOutButton({
+function SignOutRow({
   label,
   className,
   style,
-  children,
+  studentId,
+  signOutAction,
 }: {
   label: string;
   className: string;
   style: CSSProperties;
-  children: ReactNode;
+  studentId?: string;
+  signOutAction: () => Promise<void>;
 }) {
-  const { pending } = useFormStatus();
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const { unsyncedCount, pending, requestSignOut, confirmSignOut, cancelSignOut } =
+    useSignOutFlow(signOutAction, studentId);
+
+  if (unsyncedCount !== null && unsyncedCount > 0) {
+    return (
+      <div role="alertdialog" aria-label="Unsaved notes" className="grid gap-2 border-b border-line py-2.5 last:border-b-0">
+        <p className="text-small font-semibold text-ink">
+          {`${unsyncedCount} ${unsyncedCount === 1 ? "note is" : "notes are"} not saved online yet. Sign out anyway?`}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => {
+              cancelSignOut();
+              requestAnimationFrame(() => triggerRef.current?.focus());
+            }}
+            className="inline-flex min-h-11 items-center rounded-pill border border-line px-3.5 text-hint font-bold text-ink"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            disabled={pending}
+            aria-busy={pending}
+            onClick={confirmSignOut}
+            className="inline-flex min-h-11 items-center rounded-pill bg-missing px-3.5 text-hint font-bold text-on-status"
+          >
+            {pending ? "Signing out…" : "Sign out anyway"}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <button type="submit" disabled={pending} aria-busy={pending} style={style} className={`${className} disabled:opacity-60`}>
+    <button
+      ref={triggerRef}
+      type="button"
+      disabled={pending}
+      aria-busy={pending}
+      onClick={() => void requestSignOut()}
+      style={style}
+      className={`${className} disabled:opacity-60`}
+    >
       <span>{pending ? "Signing out…" : label}</span>
-      {children}
+      <SubArrow />
     </button>
   );
 }

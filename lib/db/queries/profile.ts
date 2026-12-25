@@ -3,17 +3,20 @@ import { and, eq } from "drizzle-orm";
 import type { ProfileData } from "@/components/profile/types";
 import { db } from "@/lib/db";
 import { divisions, programs, students } from "@/lib/db/schema";
+import { getElectiveGroupsForStudent } from "./electives";
 
 /**
- * Loads the signed-in student's profile details and notification preferences
- * in a single query.
+ * Loads the signed-in student's profile details, open-semester electives, and
+ * notification preferences.
  */
 export async function getProfile(studentId: string): Promise<ProfileData | null> {
   const [row] = await db
     .select({
+      studentId: students.id,
       fullName: students.fullName,
       email: students.email,
       enrollmentNo: students.enrollmentNo,
+      programId: programs.id,
       programCode: programs.code,
       divisionCode: divisions.name,
       semester: divisions.currentSemester,
@@ -21,6 +24,7 @@ export async function getProfile(studentId: string): Promise<ProfileData | null>
       notifyDeadline: students.notifyDeadline,
       notifyNewAssignment: students.notifyNewAssignment,
       notifyStatus: students.notifyStatus,
+      notifyAnnouncement: students.notifyAnnouncement,
     })
     .from(students)
     .innerJoin(divisions, eq(students.divisionId, divisions.id))
@@ -32,7 +36,14 @@ export async function getProfile(studentId: string): Promise<ProfileData | null>
     return null;
   }
 
+  const electives = await getElectiveGroupsForStudent(
+    row.studentId,
+    row.programId,
+    row.semester,
+  );
+
   return {
+    studentId: row.studentId,
     fullName: row.fullName,
     email: row.email,
     enrollmentNo: row.enrollmentNo,
@@ -44,6 +55,8 @@ export async function getProfile(studentId: string): Promise<ProfileData | null>
       deadline: row.notifyDeadline,
       newAssignment: row.notifyNewAssignment,
       status: row.notifyStatus,
+      announcement: row.notifyAnnouncement,
     },
+    electives,
   };
 }

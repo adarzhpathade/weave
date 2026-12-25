@@ -1,3 +1,4 @@
+export { getElectiveGroupsForStudent, getOnboardingData } from "./electives";
 export { getHomeData } from "./home";
 export type {
   HomeData,

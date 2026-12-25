@@ -19,7 +19,7 @@ async function NotesContent({ searchParams }: NotesPageProps) {
   const topicId = typeof resolvedParams.topic === "string" ? resolvedParams.topic : undefined;
   const data = await getNotesPage(student.studentId, student.userId, topicId);
 
-  return <NotesScreen data={data} />;
+  return <NotesScreen data={data} studentId={student.studentId} />;
 }
 
 export default function NotesPage({ searchParams }: NotesPageProps) {

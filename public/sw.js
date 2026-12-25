@@ -1,46 +1,78 @@
 /* Weave service worker (hand-written).
-   - precache the shell pages
-   - network-first for pages, falling back to cache, then /offline
-   - teacher pages (/faculty and /faculty/...) are never cached: network only, then /offline
-   - cache-first for /_next/static and fonts/images */
-const VERSION = "weave-v3";
+   - precache /offline
+   - wait on update until the user taps Refresh (no automatic skipWaiting on install)
+   - network-only (then /offline) for /admin, /faculty, /onboarding, /login, /tutor
+   - network-first with 3 s limit for student pages, refreshing cache even after timeout
+   - cache-first (max 200 entries) for /_next/static, fonts, and images */
+const VERSION = "weave-v4";
 const SHELL_CACHE = `${VERSION}-shell`;
 const ASSET_CACHE = `${VERSION}-assets`;
+const MAX_ASSET_ENTRIES = 200;
+const NETWORK_TIMEOUT_MS = 3000;
+
 // Only /offline is precached: "/" and "/login" redirect depending on the session,
 // and a cached redirect breaks navigations (and can make install fail).
 const SHELL_URLS = ["/offline"];
+const NO_CACHE_PREFIXES = ["/admin", "/faculty", "/onboarding", "/login", "/tutor"];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches
-      .open(SHELL_CACHE)
-      .then((cache) => cache.addAll(SHELL_URLS))
-      .then(() => self.skipWaiting()),
-  );
+  event.waitUntil(caches.open(SHELL_CACHE).then((cache) => cache.addAll(SHELL_URLS)));
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((key) => !key.startsWith(VERSION)).map((key) => caches.delete(key))))
+      .then((keys) =>
+        Promise.all(
+          keys.filter((key) => !key.startsWith(VERSION)).map((key) => caches.delete(key)),
+        ),
+      )
       .then(() => self.clients.claim()),
   );
 });
 
-// Teacher pages hold marks and class lists on shared staff computers, so they are never stored.
-function isFacultyPath(pathname) {
-  return pathname === "/faculty" || pathname.startsWith("/faculty/");
+self.addEventListener("message", (event) => {
+  const type = event.data?.type;
+  if (type === "SKIP_WAITING") {
+    self.skipWaiting();
+    return;
+  }
+  if (type === "CLEAR_PAGE_CACHE") {
+    event.waitUntil(clearCachedPages());
+  }
+});
+
+async function clearCachedPages() {
+  const cache = await caches.open(SHELL_CACHE);
+  const requests = await cache.keys();
+  await Promise.all(
+    requests.map((req) => {
+      const pathname = new URL(req.url).pathname;
+      if (pathname === "/offline") return Promise.resolve(false);
+      return cache.delete(req);
+    }),
+  );
 }
 
-async function networkOnlyFacultyPage(request) {
+function isNoCachePath(pathname) {
+  return NO_CACHE_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+}
+
+async function offlineFallback() {
+  const cache = await caches.open(SHELL_CACHE);
+  const offline = await cache.match("/offline");
+  if (offline) return offline;
+  return new Response("Offline", { status: 503, headers: { "Content-Type": "text/plain" } });
+}
+
+async function networkOnlyPage(request) {
   try {
     return await fetch(request);
   } catch {
-    const cache = await caches.open(SHELL_CACHE);
-    const offline = await cache.match("/offline");
-    if (offline) return offline;
-    return new Response("Offline", { status: 503, headers: { "Content-Type": "text/plain" } });
+    return offlineFallback();
   }
 }
 
@@ -52,28 +84,60 @@ function isStaticAsset(url, request) {
   );
 }
 
-async function cacheFirst(request) {
+async function trimCache(cacheName, maxEntries) {
+  const cache = await caches.open(cacheName);
+  const keys = await cache.keys();
+  if (keys.length <= maxEntries) return;
+  const excess = keys.length - maxEntries;
+  await Promise.all(keys.slice(0, excess).map((key) => cache.delete(key)));
+}
+
+async function cacheFirstAsset(request, event) {
   const cache = await caches.open(ASSET_CACHE);
   const cached = await cache.match(request);
   if (cached) return cached;
   const response = await fetch(request);
-  if (response.ok) cache.put(request, response.clone());
+  if (response.ok) {
+    await cache.put(request, response.clone());
+    event.waitUntil(trimCache(ASSET_CACHE, MAX_ASSET_ENTRIES));
+  }
   return response;
 }
 
-async function networkFirstPage(request) {
-  const cache = await caches.open(SHELL_CACHE);
-  try {
-    const response = await fetch(request);
-    if (response.ok && !response.redirected) cache.put(request, response.clone());
+function networkFirstPage(request, event) {
+  let timedOut = false;
+
+  const fetchPromise = fetch(request).then((response) => {
+    if (response.ok && !response.redirected) {
+      const clone = response.clone();
+      caches.open(SHELL_CACHE).then((cache) => cache.put(request, clone));
+    }
     return response;
-  } catch {
+  });
+
+  const cachedOrOffline = async () => {
+    const cache = await caches.open(SHELL_CACHE);
     const cached = await cache.match(request);
     if (cached) return cached;
-    const offline = await cache.match("/offline");
-    if (offline) return offline;
-    return new Response("Offline", { status: 503, headers: { "Content-Type": "text/plain" } });
-  }
+    return offlineFallback();
+  };
+
+  const timeoutPromise = new Promise((resolve) => {
+    setTimeout(() => {
+      timedOut = true;
+      resolve(cachedOrOffline());
+    }, NETWORK_TIMEOUT_MS);
+  });
+
+  return Promise.race([
+    fetchPromise.catch(() => cachedOrOffline()),
+    timeoutPromise,
+  ]).then((response) => {
+    if (timedOut) {
+      event.waitUntil(fetchPromise.catch(() => {}));
+    }
+    return response;
+  });
 }
 
 self.addEventListener("fetch", (event) => {
@@ -84,15 +148,15 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.startsWith("/api/")) return;
 
   if (isStaticAsset(url, request)) {
-    event.respondWith(cacheFirst(request));
+    event.respondWith(cacheFirstAsset(request, event));
     return;
   }
   if (request.mode === "navigate") {
-    if (isFacultyPath(url.pathname)) {
-      event.respondWith(networkOnlyFacultyPage(request));
+    if (isNoCachePath(url.pathname)) {
+      event.respondWith(networkOnlyPage(request));
       return;
     }
-    event.respondWith(networkFirstPage(request));
+    event.respondWith(networkFirstPage(request, event));
   }
 });
 
@@ -133,7 +197,10 @@ self.addEventListener("push", (event) => {
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const rawUrl = event.notification.data?.url;
-  const targetUrl = typeof rawUrl === "string" && rawUrl.startsWith("/") && !rawUrl.startsWith("//") ? rawUrl : "/";
+  const targetUrl =
+    typeof rawUrl === "string" && rawUrl.startsWith("/") && !rawUrl.startsWith("//")
+      ? rawUrl
+      : "/";
 
   event.waitUntil(
     self.clients
