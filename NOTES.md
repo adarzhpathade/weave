@@ -89,3 +89,4 @@ Newest at the bottom. Format: `- YYYY-MM-DD — decision/assumption — why`.
 - 2026-12-23 — Migration `0001_useful_shriek` was applied to the live database before PR #31 was merged — it only adds `faculty_teaching`, and the new code needs that table.
 - 2026-12-23 — `DEMO_FACULTY_EMAIL` stays unset in production — that account signs in without a code.
 - 2026-12-23 — Academic documents committed as they were; the claims about the AI tutor, load test and usability study are not reworded yet — waiting for the user.
+- 2026-12-26 — "New note" always starts empty, except when the last new note could not be saved. — Next keeps left pages alive; the old editor came back and saved over the previous note.

@@ -109,7 +109,19 @@ function extractHeadings(md: string): TocHeading[] {
 }
 
 // 2-column desktop Note Studio: wide Left-Center document (Title + Links + Body) | Right Table of Contents.
-export function NoteEditorScreen({ note, actions }: { note: NoteEditorData; actions: NoteEditorActions }) {
+export function NoteEditorScreen({
+  note,
+  actions,
+  onAddressChange,
+  onUnsavedText,
+}: {
+  note: NoteEditorData;
+  actions: NoteEditorActions;
+  /** Called just before the editor puts the id of a new note in the address. */
+  onAddressChange?: (noteId: string) => void;
+  /** Tells whether the first save of a new note failed, so its text exists only here. */
+  onUnsavedText?: (unsaved: boolean) => void;
+}) {
   const router = useRouter();
   const [title, setTitle] = useState(note.title);
   const [body, setBody] = useState(note.contentMd);
@@ -137,6 +149,8 @@ export function NoteEditorScreen({ note, actions }: { note: NoteEditorData; acti
   const savingRef = useRef(false);
   const dirtyRef = useRef(false);
   const mountedRef = useRef(true);
+  /** Something was stored since the last refresh, so lists elsewhere are out of date. */
+  const changedRef = useRef(false);
   const flushRef = useRef<() => Promise<void>>(async () => {});
 
   useEffect(() => {
@@ -162,7 +176,9 @@ export function NoteEditorScreen({ note, actions }: { note: NoteEditorData; acti
       if (!result.ok) {
         updateLinks((current) => current.filter((l) => linkKey(l) !== linkKey(link)));
         setLinkError(result.error.message);
+        return;
       }
+      changedRef.current = true;
     },
     [updateLinks],
   );
@@ -183,10 +199,20 @@ export function NoteEditorScreen({ note, actions }: { note: NoteEditorData; acti
           return copy;
         });
         setLinkError(result.error.message);
+        return;
       }
+      changedRef.current = true;
     },
     [updateLinks],
   );
+
+  // Notes, Home and Subjects show this note too. Refresh them once the student has left the editor
+  // and the last save is through; doing it while typing would rebuild this page.
+  const refreshIfLeft = useCallback(() => {
+    if (mountedRef.current || !changedRef.current || savingRef.current || dirtyRef.current) return;
+    changedRef.current = false;
+    router.refresh();
+  }, [router]);
 
   const flush = useCallback(async (): Promise<void> => {
     if (timerRef.current) {
@@ -213,14 +239,20 @@ export function NoteEditorScreen({ note, actions }: { note: NoteEditorData; acti
 
     if (!result.ok) {
       dirtyRef.current = true;
+      if (!id) onUnsavedText?.(true);
       setSave({ kind: "error", message: result.error.message });
       return;
     }
 
+    changedRef.current = true;
     idRef.current = result.data.id;
     setNoteId(result.data.id);
     if (!id) {
-      if (mountedRef.current) window.history.replaceState(null, "", `/notes/${result.data.id}`);
+      onUnsavedText?.(false);
+      if (mountedRef.current) {
+        onAddressChange?.(result.data.id);
+        window.history.replaceState(null, "", `/notes/${result.data.id}`);
+      }
       const sent = new Set(sentLinks.map(linkKey));
       const now = new Set(linksRef.current.map(linkKey));
       linksRef.current.forEach((link) => {
@@ -237,7 +269,8 @@ export function NoteEditorScreen({ note, actions }: { note: NoteEditorData; acti
     } else {
       setSave({ kind: "saved" });
     }
-  }, [persistAdd, persistRemove]);
+    refreshIfLeft();
+  }, [onAddressChange, onUnsavedText, persistAdd, persistRemove, refreshIfLeft]);
 
   useEffect(() => {
     flushRef.current = flush;
@@ -264,8 +297,9 @@ export function NoteEditorScreen({ note, actions }: { note: NoteEditorData; acti
       document.removeEventListener("visibilitychange", onHide);
       window.removeEventListener("beforeunload", onBeforeUnload);
       if (timerRef.current) void flush();
+      refreshIfLeft();
     };
-  }, [flush]);
+  }, [flush, refreshIfLeft]);
 
   function changeTitle(value: string) {
     setTitle(value);
@@ -421,6 +455,7 @@ export function NoteEditorScreen({ note, actions }: { note: NoteEditorData; acti
       setDeleteState({ busy: false, error: result.error.message });
       return;
     }
+    changedRef.current = true;
     router.replace("/notes");
   }
 
