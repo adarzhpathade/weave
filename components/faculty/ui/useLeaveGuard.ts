@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { BEFORE_SIGN_OUT_EVENT } from "@/components/pwa/useSignOutFlow";
 
 function normalizePath(pathname: string): string {
   return (pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname) || "/";
@@ -8,8 +9,8 @@ function normalizePath(pathname: string): string {
 
 /**
  * Intercepts plain left-clicks on internal `<a href>` links anywhere in the document
- * (including navigation links outside the page container) and optional sign-out form
- * submissions in the navigation menu while `active` is true.
+ * (including navigation links outside the page container) and, when `onSignOut` is given,
+ * the menu's sign-out while `active` is true.
  * Calls `event.preventDefault()` without stopping propagation so menus can still close.
  */
 export function useLeaveGuard(
@@ -75,21 +76,17 @@ export function useLeaveGuard(
       onAttemptRef.current(`${url.pathname}${url.search}${url.hash}`);
     }
 
-    function handleSubmit(event: SubmitEvent) {
-      if (event.defaultPrevented || !onSignOutRef.current) return;
-      const form = event.target instanceof HTMLFormElement ? event.target : null;
-      if (!form) return;
-      if (!form.closest('#faculty-menu, [role="dialog"][aria-label="Menu"]')) return;
-
+    function handleBeforeSignOut(event: Event) {
+      if (!onSignOutRef.current) return;
       event.preventDefault();
       onSignOutRef.current();
     }
 
     document.addEventListener("click", handleClick, true);
-    document.addEventListener("submit", handleSubmit, true);
+    window.addEventListener(BEFORE_SIGN_OUT_EVENT, handleBeforeSignOut);
     return () => {
       document.removeEventListener("click", handleClick, true);
-      document.removeEventListener("submit", handleSubmit, true);
+      window.removeEventListener(BEFORE_SIGN_OUT_EVENT, handleBeforeSignOut);
     };
   }, [active]);
 }

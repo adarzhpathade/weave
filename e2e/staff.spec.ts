@@ -12,7 +12,7 @@ test.describe("staff flows (teacher + admin)", () => {
     await page.getByRole("button", { name: /continue/i }).click();
     await page.waitForURL("**/faculty");
 
-    await expect(page.locator("h1")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
 
     const heroMarkingLink = page.locator('section[aria-label="Assignment to mark"] a').first();
     if ((await heroMarkingLink.count()) > 0) {
@@ -51,7 +51,7 @@ test.describe("staff flows (teacher + admin)", () => {
 
     for (const route of adminRoutes) {
       await page.goto(route);
-      await expect(page.locator("h1")).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
     }
 
     await page.goto("/admin/students?import=1");
