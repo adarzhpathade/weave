@@ -27,7 +27,7 @@ test.describe("staff flows (teacher + admin)", () => {
       }
     }
 
-    await expect(page.locator("main")).toBeVisible();
+    await expect(page.getByRole("main")).toBeVisible();
   });
 
   test("admin demo sign-in -> every admin page -> CSV preview with one bad row", async ({
