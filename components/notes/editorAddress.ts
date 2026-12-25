@@ -8,13 +8,21 @@ const NOTE_PATH = /^\/notes\/([^/]+)$/;
  */
 export type EditorFit = "ok" | "start-empty" | "load-page";
 
-export function editorFitsAddress(
-  pathname: string,
-  heldNoteId: string | null,
-  shownBefore: boolean,
-): EditorFit {
-  if (pathname === NEW_NOTE_PATH) return shownBefore ? "start-empty" : "ok";
+export type EditorState = {
+  /** Id of the stored note in the editor, or null when nothing was stored yet. */
+  heldNoteId: string | null;
+  /** The page was already on screen before and is shown again. */
+  shownBefore: boolean;
+  /** The first save failed, so the text exists only in the editor. */
+  unsavedText: boolean;
+};
+
+export function editorFitsAddress(pathname: string, state: EditorState): EditorFit {
+  if (pathname === NEW_NOTE_PATH) {
+    if (!state.shownBefore) return "ok";
+    return state.heldNoteId === null && state.unsavedText ? "ok" : "start-empty";
+  }
   const addressId = NOTE_PATH.exec(pathname)?.[1];
-  if (!addressId || addressId === heldNoteId) return "ok";
+  if (!addressId || addressId === state.heldNoteId) return "ok";
   return "load-page";
 }

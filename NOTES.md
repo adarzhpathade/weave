@@ -110,3 +110,4 @@ Newest at the bottom. Format: `- YYYY-MM-DD — decision/assumption — why`.
 - 2026-12-25 — Offline-created new notes opened from `/notes` pass the draft ID via `sessionStorage` to `/notes/new`. — navigation hits the service worker's cached `/notes/new` shell cleanly.
 - 2026-12-25 — `tests/load/sessions.json` is meant to stay git-ignored via `.gitignore`. — k6 load test writes signed cookies there (outside the student-finish task's allowed files).
 - 2026-12-26 — New pages with a form need `FreshOnReturn`. — Next.js keeps left pages alive (`cacheComponents`), so returning to a form would otherwise show old values.
+- 2026-12-26 — "New note" always starts empty, except when the last new note could not be saved. — Next keeps left pages alive; the old editor came back and saved over the previous note.

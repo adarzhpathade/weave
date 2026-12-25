@@ -39,16 +39,25 @@ export function NoteEditorSlot({
   const [draftId, setDraftId] = useState<string | null>(null);
   const shownBeforeRef = useRef(false);
   const heldIdRef = useRef<string | null>(note.id);
+  const unsavedRef = useRef(false);
   const onAddressChange = useCallback((noteId: string) => {
     heldIdRef.current = noteId;
   }, []);
+  const onUnsavedText = useCallback((unsaved: boolean) => {
+    unsavedRef.current = unsaved;
+  }, []);
 
   useLayoutEffect(() => {
-    const fit = editorFitsAddress(pathname, heldIdRef.current, shownBeforeRef.current);
+    const fit = editorFitsAddress(pathname, {
+      heldNoteId: heldIdRef.current,
+      shownBefore: shownBeforeRef.current,
+      unsavedText: unsavedRef.current,
+    });
     // Read here, not in the editor: a kept-alive old editor would take the id first.
     const picked = pathname === NEW_NOTE_PATH ? takePickedDraft() : null;
     if (fit === "start-empty" || picked) {
       heldIdRef.current = null;
+      unsavedRef.current = false;
       setDraftId(picked);
       setRound((current) => current + 1);
     } else if (fit === "load-page") {
@@ -73,6 +82,7 @@ export function NoteEditorSlot({
       actions={actions}
       draftId={draftId}
       onAddressChange={onAddressChange}
+      onUnsavedText={onUnsavedText}
     />
   );
 }

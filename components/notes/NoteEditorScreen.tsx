@@ -133,6 +133,7 @@ export function NoteEditorScreen({
   actions,
   draftId = null,
   onAddressChange,
+  onUnsavedText,
 }: {
   note: NoteEditorData;
   studentId?: string;
@@ -141,6 +142,8 @@ export function NoteEditorScreen({
   draftId?: string | null;
   /** Called just before the editor puts another note id in the address. */
   onAddressChange?: (noteId: string) => void;
+  /** Tells whether the text of a new note exists only here: not on the server, not on this device. */
+  onUnsavedText?: (unsaved: boolean) => void;
 }) {
   const router = useRouter();
   const online = useOnlineStatus();
@@ -366,6 +369,7 @@ export function NoteEditorScreen({
   const saveLocally = useCallback(
     async (effectiveId: string, t: string, b: string) => {
       if (!studentId) {
+        onUnsavedText?.(isNewRef.current);
         setSave({ kind: "error", message: "Couldn't save offline without an active session." });
         return;
       }
@@ -381,17 +385,19 @@ export function NoteEditorScreen({
           queuedAt: Date.now(),
           lastError: null,
         });
+        onUnsavedText?.(false);
         if (mountedRef.current) {
           setSave({ kind: "local" });
         }
       } catch {
+        onUnsavedText?.(isNewRef.current);
         if (mountedRef.current) {
           dirtyRef.current = true;
           setSave({ kind: "error", message: "Couldn't save on this device." });
         }
       }
     },
-    [studentId],
+    [onUnsavedText, studentId],
   );
 
   const flush = useCallback(async (): Promise<void> => {
@@ -478,6 +484,7 @@ export function NoteEditorScreen({
 
           dirtyRef.current = true;
           outcome = "error";
+          onUnsavedText?.(wasNew);
           setSave({ kind: "error", message: result.error.message });
 
           if (result.error.code === "RATE_LIMITED") {
@@ -491,6 +498,7 @@ export function NoteEditorScreen({
         }
 
         changedRef.current = true;
+        onUnsavedText?.(false);
         isNewRef.current = false;
         idRef.current = result.data.id;
         clientNoteIdRef.current = result.data.id;
@@ -537,6 +545,7 @@ export function NoteEditorScreen({
     refreshIfLeft();
   }, [
     getEffectiveId,
+    onUnsavedText,
     persistAdd,
     persistRemove,
     refreshIfLeft,
