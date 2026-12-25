@@ -8,7 +8,7 @@
 ## Where we are
 - **App:** **Weave**, a PWA for the CSIT department: student app, teacher app, admin app, AI features.
 - **Scope (user, 2026-12-10):** Semester 5 (RGPV), mock data only.
-- **Live:** https://weave-sigma-sepia.vercel.app (public) still runs the release of 2026-12-23. Demo student `demo.student@weave.test`, no code. Every merge to `main` deploys (Vercel project `weave`, team `adarz`).
+- **Live:** https://weave-sigma-sepia.vercel.app (public) runs the release of 2026-12-23 plus the New note fix (PR #35, merged 2026-12-26, live pages checked). Demo student `demo.student@weave.test`, no code. Every merge to `main` deploys (Vercel project `weave`, team `adarz`).
 - **Repo:** https://github.com/adarzhpathade/weave (public; squash-merge).
 - **Faculty credits (user rule):** every academic doc names Guide **Prof. Shweta Gupta** and Coordinators **Prof. Chanchal Bansal**, **Prof. Nidhi Nigam**.
 
@@ -18,9 +18,9 @@ One branch holds everything since the last release:
 - **Admin app** `/admin`: students, teachers, syllabus, classes, CSV import. Details: `docs/admin.md`.
 - **Student finish:** onboarding with electives, offline notes, install and update messages, announcement switch, rate limits, security headers.
 - **Graph:** pan and zoom.
-- **Note fixes:** a second "New note" opened the previous note and overwrote it, and a new note jumped to reading view after its second save. The code on `main` has the same pattern, so **the live app very likely has both bugs**.
+- **Note fixes:** a second "New note" opened the previous note and overwrote it, and a new note jumped to reading view after its second save. Both are **fixed on the live app** since PR #35; `main` is merged into this branch.
 
-**Checked on 2026-12-26 (dev database, production build, fake AI provider):** types, lint, 415 unit tests, 8 repo end-to-end tests (phone + desktop), and browser tests of onboarding, offline notes, conflicts, update toast, quiz, PDF upload, tutor and chats, admin work, teacher forms and marking.
+**Checked on 2026-12-26 (dev database, production build, fake AI provider):** types, lint, 416 unit tests, 8 repo end-to-end tests (phone + desktop), and browser tests of onboarding, offline notes, conflicts, update toast, quiz, PDF upload, tutor and chats, admin work, teacher forms and marking.
 
 **Not tested:** real AI answers (no keys), push on a real phone, install on iOS, load test, Lighthouse, a real email code.
 

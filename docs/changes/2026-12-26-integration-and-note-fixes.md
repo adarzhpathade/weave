@@ -9,6 +9,7 @@
 - `components/ui/FreshOnReturn.tsx`: form pages (new and edit assignment, marking, admin students, teachers, syllabus, classes) start fresh when opened again, so discarded or old values do not return.
 - `lib/offline/sync.ts`: text typed while a conflicting send is running keeps its old base, so it can never overwrite the newer version.
 - `public/sw.js`, `components/pwa/OfflineNoteSync.tsx`: Home, Notes and Assignments are saved for offline use after sign-in (again when older than 12 hours).
+- `components/notes/NoteEditorSlot.tsx`, `NoteEditorScreen.tsx`, `editorAddress.ts`: when the server refuses the first save of a new note, "New note" keeps that text (same rule as PR #35).
 - `public/sw.js`: a page still loading while the student signs out is removed again after it is stored. Before, a copy of Home could stay on a shared device.
 - `components/pwa/useSignOutFlow.ts`, `components/faculty/ui/useLeaveGuard.ts`: signing out with unsaved marks asks first again.
 - `components/admin/syllabus/SyllabusPanel.tsx`: Enter in a unit or topic field runs that field's action.
