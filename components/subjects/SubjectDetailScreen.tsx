@@ -37,7 +37,7 @@ export function SubjectDetailScreen({ subject }: { subject: SubjectDetail }) {
           <Link
             href="/subjects"
             aria-label="Back to subjects"
-            className="grid size-11 place-items-center rounded-full border border-line bg-surface text-ink transition-transform duration-fast ease-out active:scale-90"
+            className="grid size-11 place-items-center rounded-full border border-line bg-surface text-ink transition-transform duration-fast ease-out active:scale-90 lg:size-10"
           >
             <BackIcon className="size-5" />
           </Link>
@@ -92,7 +92,7 @@ function UnitCard({ subjectId, unit, index, open, onToggle }: UnitCardProps) {
         aria-expanded={open}
         aria-controls={topicsId}
         onClick={onToggle}
-        className="grid min-h-11 gap-2.5 rounded-sm text-left"
+        className="grid min-h-11 gap-2.5 rounded-sm text-left lg:min-h-0"
       >
         <span className="flex justify-between gap-2.5 text-small font-bold">
           <span>{`${unit.order} · ${unit.title}`}</span>
@@ -120,10 +120,10 @@ function UnitCard({ subjectId, unit, index, open, onToggle }: UnitCardProps) {
           ) : (
             <p className="mt-3 border-t border-line py-1.75 text-topic text-muted">Topics not added yet</p>
           )}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line pt-1 text-hint font-semibold text-muted">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line pt-1 text-hint font-semibold text-muted lg:pt-2.5">
             <Link
               href={`/quizzes?subject=${encodeURIComponent(subjectId)}`}
-              className="inline-flex min-h-11 items-center transition-colors duration-fast hover:text-ink"
+              className="inline-flex min-h-11 items-center transition-colors duration-fast hover:text-ink lg:min-h-0"
             >
               Quiz this unit
             </Link>
@@ -132,7 +132,7 @@ function UnitCard({ subjectId, unit, index, open, onToggle }: UnitCardProps) {
             </span>
             <Link
               href={`/tutor?subject=${encodeURIComponent(subjectId)}`}
-              className="inline-flex min-h-11 items-center transition-colors duration-fast hover:text-ink"
+              className="inline-flex min-h-11 items-center transition-colors duration-fast hover:text-ink lg:min-h-0"
             >
               Ask the tutor
             </Link>
@@ -157,7 +157,7 @@ function TopicLink({ topic }: { topic: TopicRow }) {
     <li>
       <Link
         href={href}
-        className="flex min-h-11 items-center gap-2.5 border-t border-line py-2.5 text-topic transition-opacity duration-fast active:opacity-60"
+        className="flex min-h-11 items-center gap-2.5 border-t border-line py-2.5 text-topic transition-opacity duration-fast active:opacity-60 lg:min-h-0 lg:py-1.75"
       >
         <span
           aria-hidden="true"

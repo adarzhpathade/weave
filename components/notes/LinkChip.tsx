@@ -21,7 +21,7 @@ export function toTarget(link: NoteLinkChip): LinkTarget {
 }
 
 export const chipBase =
-  "inline-flex min-h-8 max-w-full items-center gap-1.25 rounded-pill border pl-2.5 text-chip font-bold whitespace-nowrap";
+  "inline-flex min-h-8 max-w-full items-center gap-1.25 rounded-pill border pl-2.5 text-chip font-bold whitespace-nowrap lg:min-h-0 lg:h-6.5";
 
 // Kit .lchip: topic chips are filled with their subject's pastel (.syl), note chips are outlined.
 export function LinkChip({
@@ -42,7 +42,7 @@ export function LinkChip({
         chipBase,
         "max-w-full min-w-0",
         isTopic ? `border-transparent text-on-sub ${subjectBg(link.colorIndex)}` : "border-line bg-transparent text-ink",
-        onRemove ? "min-h-11 pr-1" : "pr-2.5",
+        onRemove ? "min-h-11 pr-1 lg:min-h-0" : "pr-2.5",
         pop ? "animate-pop" : null,
       )}
     >
@@ -54,9 +54,9 @@ export function LinkChip({
           disabled={removeDisabled}
           onClick={onRemove}
           aria-label={`Remove link to ${link.label}`}
-          className="grid size-11 flex-none place-items-center rounded-full opacity-60 transition-opacity duration-fast hover:opacity-100 focus-visible:opacity-100 disabled:pointer-events-none disabled:opacity-30"
+          className="grid size-11 flex-none place-items-center rounded-full opacity-60 transition-opacity duration-fast hover:opacity-100 focus-visible:opacity-100 disabled:pointer-events-none disabled:opacity-30 lg:size-5"
         >
-          <CloseIcon className="size-3" />
+          <CloseIcon className="size-3 lg:size-2.5" />
         </button>
       ) : null}
     </span>

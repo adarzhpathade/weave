@@ -7,7 +7,7 @@ export default function SubjectDetailLoading() {
     >
       <div className="grid gap-3.5 rounded-b-hero border-b border-line bg-surface px-4.5 pt-screen pb-5.5">
         <div className="flex items-center justify-between">
-          <span className="skel size-11 rounded-full" />
+          <span className="skel size-11 rounded-full lg:size-10" />
           <span className="skel h-3 w-20 rounded-sm" />
         </div>
         <span className="skel h-10 w-3/4 rounded-sm" />

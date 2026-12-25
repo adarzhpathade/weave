@@ -115,7 +115,7 @@ test("student end-to-end journey: sign-in, menu, offline note sync, delete, sign
 
   // 5. Sign out clears the student page cache (keep /offline & static caches)
   await page.evaluate(async () => {
-    const cache = await caches.open("weave-v4-shell");
+    const cache = await caches.open("weave-v5-shell");
     await cache.put("/home", new Response("cached-home"));
     await cache.put("/offline", new Response("cached-offline"));
   });
@@ -125,7 +125,7 @@ test("student end-to-end journey: sign-in, menu, offline note sync, delete, sign
   await page.waitForURL(/\/login/, { timeout: 15_000 });
 
   const cacheState = await page.evaluate(async () => {
-    const cache = await caches.open("weave-v4-shell");
+    const cache = await caches.open("weave-v5-shell");
     const keys = await cache.keys();
     return keys.map((req) => new URL(req.url).pathname);
   });

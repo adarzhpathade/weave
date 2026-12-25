@@ -11,7 +11,7 @@ vi.mock("server-only", () => ({}));
 
 const mockRevalidatePath = vi.fn();
 vi.mock("next/cache", () => ({
-  revalidatePath: (path: string, type?: string) => mockRevalidatePath(path, type),
+  revalidatePath: (...args: unknown[]) => mockRevalidatePath(...args),
 }));
 
 const mockGetSessionStudent = vi.fn();

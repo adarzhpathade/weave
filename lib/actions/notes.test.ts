@@ -25,6 +25,7 @@ vi.mock("@/lib/db/queries/visibleSubjects", () => ({
 
 let insertReturningRows: Array<Record<string, unknown>> = [];
 let selectExistingRows: Array<Record<string, unknown>> = [];
+let selectQueue: Array<Array<Record<string, unknown>>> = [];
 let updateReturningRows: Array<Record<string, unknown>> = [];
 let capturedInsertValues: Record<string, unknown> | null = null;
 
@@ -38,7 +39,9 @@ const mockInsertValues = vi.fn((vals: Record<string, unknown>) => {
   };
 });
 
-const mockSelectLimit = vi.fn(async () => selectExistingRows);
+const mockSelectLimit = vi.fn(async () =>
+  selectQueue.length > 0 ? selectQueue.shift()! : selectExistingRows,
+);
 const mockSelectWhere = vi.fn(() => ({ limit: mockSelectLimit }));
 const mockSelectFrom = vi.fn(() => ({ where: mockSelectWhere }));
 
@@ -89,6 +92,7 @@ describe("notes.save server action", () => {
     vi.clearAllMocks();
     insertReturningRows = [];
     selectExistingRows = [];
+    selectQueue = [];
     updateReturningRows = [];
     capturedInsertValues = null;
     mockHitRateLimit.mockResolvedValue({ allowed: true, retryAfterSeconds: 60 });
@@ -165,9 +169,20 @@ describe("notes.save server action", () => {
 
   it("saves local text as a conflict copy when server copy is newer", async () => {
     const serverUpdatedAt = new Date("2026-12-25T10:10:00.000Z");
-    selectExistingRows = [{ id: NOTE_ID, updatedAt: serverUpdatedAt }];
+    selectExistingRows = [
+      {
+        id: NOTE_ID,
+        title: "Deadlocks",
+        contentMd: "Server edits",
+        updatedAt: serverUpdatedAt,
+      },
+    ];
     insertReturningRows = [
-      { id: COPY_ID, title: "Deadlocks (copy from this device)" },
+      {
+        id: COPY_ID,
+        title: "Deadlocks (copy from this device)",
+        updatedAt: new Date("2026-12-25T10:20:00.000Z"),
+      },
     ];
 
     const res = await save({
@@ -186,16 +201,88 @@ describe("notes.save server action", () => {
         conflictCopy: {
           id: COPY_ID,
           title: "Deadlocks (copy from this device)",
+          updatedAt: "2026-12-25T10:20:00.000Z",
         },
       },
     });
     expect(mockUpdateSet).not.toHaveBeenCalled();
   });
 
+  it("returns ok with no copy when server copy is newer but title and content match (lost-response retry)", async () => {
+    const serverUpdatedAt = new Date("2026-12-25T10:10:00.000Z");
+    selectExistingRows = [
+      {
+        id: NOTE_ID,
+        title: "Deadlocks",
+        contentMd: "Same body",
+        updatedAt: serverUpdatedAt,
+      },
+    ];
+
+    const res = await save({
+      id: NOTE_ID,
+      title: "Deadlocks",
+      contentMd: "Same body",
+      pendingLinks: [],
+      baseUpdatedAt: "2026-12-25T10:00:00.000Z",
+    });
+
+    expect(res).toEqual({
+      ok: true,
+      data: {
+        id: NOTE_ID,
+        updatedAt: serverUpdatedAt.toISOString(),
+      },
+    });
+    expect(mockInsertValues).not.toHaveBeenCalled();
+    expect(mockUpdateSet).not.toHaveBeenCalled();
+  });
+
+  it("treats a zero-row optimistic update as a conflict when someone saved in between", async () => {
+    const t0 = new Date("2026-12-25T10:00:00.000Z");
+    const tRace = new Date("2026-12-25T10:02:00.000Z");
+    selectQueue = [
+      [{ id: NOTE_ID, title: "Deadlocks", contentMd: "Old", updatedAt: t0 }],
+      [{ id: NOTE_ID, title: "Deadlocks", contentMd: "Saved in between", updatedAt: tRace }],
+    ];
+    updateReturningRows = [];
+    insertReturningRows = [
+      {
+        id: COPY_ID,
+        title: "Deadlocks (copy from this device)",
+        updatedAt: new Date("2026-12-25T10:20:00.000Z"),
+      },
+    ];
+
+    const res = await save({
+      id: NOTE_ID,
+      title: "Deadlocks",
+      contentMd: "My concurrent edit",
+      pendingLinks: [],
+      baseUpdatedAt: t0.toISOString(),
+    });
+
+    expect(mockUpdateWhere).toHaveBeenCalledTimes(1);
+    expect(res).toEqual({
+      ok: true,
+      data: {
+        id: NOTE_ID,
+        updatedAt: tRace.toISOString(),
+        conflictCopy: {
+          id: COPY_ID,
+          title: "Deadlocks (copy from this device)",
+          updatedAt: "2026-12-25T10:20:00.000Z",
+        },
+      },
+    });
+  });
+
   it("updates normally without conflict when baseUpdatedAt matches server updatedAt", async () => {
     const t0 = new Date("2026-12-25T10:00:00.000Z");
     const t1 = new Date("2026-12-25T10:01:00.000Z");
-    selectExistingRows = [{ id: NOTE_ID, updatedAt: t0 }];
+    selectExistingRows = [
+      { id: NOTE_ID, title: "Deadlocks", contentMd: "Old", updatedAt: t0 },
+    ];
     updateReturningRows = [{ id: NOTE_ID, updatedAt: t1 }];
 
     const res = await save({

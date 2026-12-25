@@ -189,7 +189,7 @@ function ElectivesSection({
                     setReturnFocus(event.currentTarget);
                     setEditingGroup(group);
                   }}
-                  className="inline-flex min-h-11 flex-none items-center rounded-pill border border-line px-3.5 text-hint font-bold text-ink transition-colors duration-fast hover:border-ink"
+                  className="inline-flex min-h-11 flex-none items-center rounded-pill border border-line px-3.5 text-hint font-bold text-ink transition-colors duration-fast hover:border-ink lg:min-h-0 lg:h-8.5"
                 >
                   Change
                 </button>
@@ -266,7 +266,7 @@ function NotifySection({
         {NOTIFY_ROWS.map(({ key, label }) => (
           <div
             key={key}
-            className="flex items-center justify-between gap-4 border-b border-line py-1.5 text-small font-semibold"
+            className="flex items-center justify-between gap-4 border-b border-line py-1.5 text-small font-semibold lg:py-2.5"
           >
             <span id={`notify-${key}`}>{label}</span>
             <button
@@ -276,7 +276,7 @@ function NotifySection({
               aria-labelledby={`notify-${key}`}
               disabled={saving}
               onClick={() => toggle(key)}
-              className="group inline-flex min-h-11 min-w-13 flex-none items-center justify-end disabled:cursor-progress"
+              className="group inline-flex min-h-11 min-w-13 flex-none items-center justify-end disabled:cursor-progress lg:min-h-0"
             >
               <span
                 aria-hidden="true"

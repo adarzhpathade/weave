@@ -46,7 +46,7 @@ export const options = isSmoke
       },
     };
 
-export default function () {
+export default function studentFlow() {
   if (!sessions || sessions.length === 0) {
     throw new Error("tests/load/sessions.json is empty. Run tsx tests/load/makeSessions.ts first.");
   }

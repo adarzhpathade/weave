@@ -4,7 +4,7 @@
    - network-only (then /offline) for /admin, /faculty, /onboarding, /login, /tutor
    - network-first with 3 s limit for student pages, refreshing cache even after timeout
    - cache-first (max 200 entries) for /_next/static, fonts, and images */
-const VERSION = "weave-v4";
+const VERSION = "weave-v5";
 const SHELL_CACHE = `${VERSION}-shell`;
 const ASSET_CACHE = `${VERSION}-assets`;
 const MAX_ASSET_ENTRIES = 200;
@@ -68,9 +68,13 @@ async function offlineFallback() {
   return new Response("Offline", { status: 503, headers: { "Content-Type": "text/plain" } });
 }
 
-async function networkOnlyPage(request) {
+async function networkOnlyPage(request, event, pathname) {
   try {
-    return await fetch(request);
+    const response = await fetch(request);
+    if ((pathname === "/login" || pathname.startsWith("/login/")) && response.ok && !response.redirected) {
+      event.waitUntil(clearCachedPages());
+    }
+    return response;
   } catch {
     return offlineFallback();
   }
@@ -153,7 +157,7 @@ self.addEventListener("fetch", (event) => {
   }
   if (request.mode === "navigate") {
     if (isNoCachePath(url.pathname)) {
-      event.respondWith(networkOnlyPage(request));
+      event.respondWith(networkOnlyPage(request, event, url.pathname));
       return;
     }
     event.respondWith(networkFirstPage(request, event));

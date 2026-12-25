@@ -11,6 +11,7 @@ import { initInstallCapture } from "./useInstall";
 export function ServiceWorkerRegister(): JSX.Element | null {
   const [waitingWorker, setWaitingWorker] = useState<ServiceWorker | null>(null);
   const reloadedRef = useRef(false);
+  const userRequestedUpdateRef = useRef(false);
 
   useEffect(() => {
     const cleanupInstall = initInstallCapture();
@@ -26,6 +27,10 @@ export function ServiceWorkerRegister(): JSX.Element | null {
     const hadController = Boolean(navigator.serviceWorker.controller);
 
     const onControllerChange = () => {
+      if (!userRequestedUpdateRef.current) {
+        setWaitingWorker(null);
+        return;
+      }
       if (reloadedRef.current) return;
       reloadedRef.current = true;
       window.location.reload();
@@ -68,6 +73,7 @@ export function ServiceWorkerRegister(): JSX.Element | null {
 
   function applyUpdate() {
     if (!waitingWorker) return;
+    userRequestedUpdateRef.current = true;
     waitingWorker.postMessage({ type: "SKIP_WAITING" });
   }
 

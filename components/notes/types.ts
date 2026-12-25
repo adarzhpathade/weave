@@ -52,7 +52,7 @@ export type NoteEditorActions = {
     ActionResult<{
       id: string;
       updatedAt: string;
-      conflictCopy?: { id: string; title: string };
+      conflictCopy?: { id: string; title: string; updatedAt: string };
     }>
   >;
   addLink: (input: { noteId: string; target: LinkTarget }) => Promise<ActionResult<null>>;

@@ -87,7 +87,7 @@ export function SubjectsScreen({ data }: { data: SubjectsPageData }) {
                   aria-pressed={pressed}
                   onClick={() => setFilter(f.id)}
                   // Plain string, not cn(): the class merger can read the custom size text-small as a color and drop it.
-                  className={`inline-flex min-h-11 items-center gap-1.75 rounded-pill border pr-2.5 pl-3.5 text-small font-semibold transition-colors duration-fast ${
+                  className={`inline-flex min-h-11 items-center gap-1.75 rounded-pill border pr-2.5 pl-3.5 text-small font-semibold transition-colors duration-fast lg:min-h-0 lg:h-8.5 lg:pr-2 ${
                     pressed ? "border-ink bg-surface text-ink" : "border-line bg-transparent text-muted"
                   }`}
                 >
@@ -216,7 +216,7 @@ function SubjectStackCard({ subject, index, open, shifted, onOpen }: CardProps) 
         </span>
         <Link
           href={`/subjects/${subject.id}`}
-          className="relative inline-flex min-h-11 items-center gap-1.5 justify-self-start rounded-pill bg-night px-4 text-hint font-bold text-on-night transition-transform duration-fast ease-out active:scale-95"
+          className="relative inline-flex min-h-11 items-center gap-1.5 justify-self-start rounded-pill bg-night px-4 text-hint font-bold text-on-night transition-transform duration-fast ease-out active:scale-95 lg:min-h-0 lg:h-8.5 lg:px-3.5"
         >
           Open
           <span className="sr-only">{subject.name}</span>

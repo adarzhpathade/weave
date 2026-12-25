@@ -7,7 +7,7 @@ export default function AssignmentsLoading() {
     >
       <div className="flex items-center justify-between gap-2.5">
         <span className="skel h-3 w-36 rounded-sm" />
-        <span className="skel h-11 w-36 rounded-pill" />
+        <span className="skel h-11 w-36 rounded-pill lg:h-9" />
       </div>
       <span className="skel h-12 w-48 rounded-sm" />
       <div className="grid gap-2.5">

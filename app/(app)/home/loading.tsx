@@ -8,8 +8,8 @@ export default function HomeLoading() {
       <div className="flex items-center justify-between gap-2.5">
         <span className="skel h-3 w-36 rounded-sm" />
         <div className="flex items-center gap-2">
-          <span className="skel size-11 rounded-full" />
-          <span className="skel size-11 rounded-full" />
+          <span className="skel size-11 rounded-full lg:size-10" />
+          <span className="skel size-11 rounded-full lg:size-10" />
         </div>
       </div>
       <div className="grid gap-2">

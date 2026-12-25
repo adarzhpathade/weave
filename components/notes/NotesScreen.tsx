@@ -5,7 +5,7 @@ import { useEffect, useId, useMemo, useState, type CSSProperties } from "react";
 import { useOnlineStatus } from "@/components/pwa/useOnlineStatus";
 import { PlusIcon, SearchIcon } from "@/components/ui/icons";
 import { listOfflineNotes, type OfflineNoteEntry } from "@/lib/offline/idb";
-import { NOTE_SYNCED_EVENT } from "@/lib/offline/sync";
+import { NOTE_CONFLICT_EVENT, NOTE_QUEUE_ERROR_EVENT, NOTE_SYNCED_EVENT } from "@/lib/offline/sync";
 import { CloseIcon } from "./icons";
 import { LinkChip, linkKey, subjectBg } from "./LinkChip";
 import { cx, ghostButtonSm, inkButtonSm } from "./styles";
@@ -96,9 +96,13 @@ export function NotesScreen({ data, studentId }: { data: NotesPageData; studentI
     };
     load();
     window.addEventListener(NOTE_SYNCED_EVENT, load);
+    window.addEventListener(NOTE_CONFLICT_EVENT, load);
+    window.addEventListener(NOTE_QUEUE_ERROR_EVENT, load);
     return () => {
       active = false;
       window.removeEventListener(NOTE_SYNCED_EVENT, load);
+      window.removeEventListener(NOTE_CONFLICT_EVENT, load);
+      window.removeEventListener(NOTE_QUEUE_ERROR_EVENT, load);
     };
   }, [studentId]);
 
@@ -109,24 +113,26 @@ export function NotesScreen({ data, studentId }: { data: NotesPageData; studentI
 
   const mergedItems = useMemo(() => {
     const existingIds = new Set(data.items.map((item) => item.id));
-    const localNewItems: Array<NoteListItem & { localOnly?: boolean; isLocalNew?: boolean }> =
-      offlineEntries
-        .filter((entry) => entry.isNew && !existingIds.has(entry.noteId))
-        .map((entry) => ({
-          id: entry.noteId,
-          title: entry.title,
-          excerpt: entry.contentMd.slice(0, 140),
-          preview: entry.contentMd
-            .split("\n")
-            .map((line) => line.trim())
-            .filter(Boolean)
-            .slice(0, 3)
-            .map((text) => ({ kind: "text" as const, text })),
-          updatedAt: new Date(entry.queuedAt).toISOString(),
-          links: [],
-          localOnly: true,
-          isLocalNew: true,
-        }));
+    const localNewItems: Array<
+      NoteListItem & { localOnly?: boolean; isLocalNew?: boolean; syncError?: string | null }
+    > = offlineEntries
+      .filter((entry) => entry.isNew && !existingIds.has(entry.noteId))
+      .map((entry) => ({
+        id: entry.noteId,
+        title: entry.title,
+        excerpt: entry.contentMd.slice(0, 140),
+        preview: entry.contentMd
+          .split("\n")
+          .map((line) => line.trim())
+          .filter(Boolean)
+          .slice(0, 3)
+          .map((text) => ({ kind: "text" as const, text })),
+        updatedAt: new Date(entry.queuedAt).toISOString(),
+        links: [],
+        localOnly: true,
+        isLocalNew: true,
+        syncError: entry.lastError,
+      }));
 
     const existingMerged = data.items.map((item) => {
       const local = offlineById.get(item.id);
@@ -137,6 +143,7 @@ export function NotesScreen({ data, studentId }: { data: NotesPageData; studentI
         excerpt: local.contentMd.slice(0, 140),
         updatedAt: new Date(local.queuedAt).toISOString(),
         localOnly: true,
+        syncError: local.lastError,
       };
     });
 
@@ -280,7 +287,7 @@ export function NotesScreen({ data, studentId }: { data: NotesPageData; studentI
                 aria-pressed={view === "wall"}
                 onClick={() => setView("wall")}
                 className={cx(
-                  "min-h-11 rounded-pill px-3.5 text-toggle font-bold transition-colors duration-fast",
+                  "min-h-11 rounded-pill px-3.5 text-toggle font-bold transition-colors duration-fast lg:min-h-0 lg:h-7.5 lg:px-3",
                   view === "wall" ? "bg-ink text-app" : "bg-transparent text-muted hover:text-ink",
                 )}
               >
@@ -291,7 +298,7 @@ export function NotesScreen({ data, studentId }: { data: NotesPageData; studentI
                 aria-pressed={view === "subjects"}
                 onClick={() => setView("subjects")}
                 className={cx(
-                  "min-h-11 rounded-pill px-3.5 text-toggle font-bold transition-colors duration-fast",
+                  "min-h-11 rounded-pill px-3.5 text-toggle font-bold transition-colors duration-fast lg:min-h-0 lg:h-7.5 lg:px-3",
                   view === "subjects" ? "bg-ink text-app" : "bg-transparent text-muted hover:text-ink",
                 )}
               >
@@ -364,7 +371,7 @@ function FilterChip({ label, count, pressed, onClick }: { label: string; count: 
       aria-pressed={pressed}
       onClick={onClick}
       className={cx(
-        "inline-flex min-h-11 items-center gap-1.75 rounded-pill border pr-2.5 pl-3.5 text-small font-semibold transition-colors duration-fast",
+        "inline-flex min-h-11 items-center gap-1.75 rounded-pill border pr-2.5 pl-3.5 text-small font-semibold transition-colors duration-fast lg:min-h-0 lg:h-8.5 lg:pr-2",
         pressed
           ? "border-ink bg-surface text-ink before:size-1.5 before:rounded-full before:bg-ink"
           : "border-line bg-transparent text-muted hover:border-ink hover:text-ink",
@@ -391,7 +398,7 @@ function SubjectFilterChip({
       aria-pressed={pressed}
       onClick={onClick}
       className={cx(
-        "inline-flex min-h-11 items-center gap-1.5 rounded-pill border px-3.5 text-hint font-bold transition-colors duration-fast active:scale-96",
+        "inline-flex min-h-11 items-center gap-1.5 rounded-pill border px-3.5 text-hint font-bold transition-colors duration-fast active:scale-96 lg:min-h-0 lg:h-8.5 lg:px-3",
         pressed
           ? `border-transparent text-on-sub ${subjectBg(subject.colorIndex)}`
           : "border-line bg-surface text-muted hover:border-ink hover:text-ink",
@@ -409,7 +416,7 @@ function TopicFilterChip({ label }: { label: string }) {
     <Link
       href="/notes"
       aria-label={`Topic: ${label}. Clear topic filter`}
-      className="inline-flex min-h-11 max-w-full items-center gap-1.75 rounded-pill border border-ink bg-surface pr-2 pl-3.5 text-small font-semibold text-ink"
+      className="inline-flex min-h-11 max-w-full items-center gap-1.75 rounded-pill border border-ink bg-surface pr-2 pl-3.5 text-small font-semibold text-ink lg:min-h-0 lg:h-8.5 lg:pr-1.5"
     >
       <span className="truncate">{`Topic: ${label}`}</span>
       <span aria-hidden="true" className="grid size-6 flex-none place-items-center rounded-full bg-line">
@@ -430,7 +437,7 @@ function NoteCard({
   index,
   now,
 }: {
-  item: NoteListItem & { localOnly?: boolean; isLocalNew?: boolean };
+  item: NoteListItem & { localOnly?: boolean; isLocalNew?: boolean; syncError?: string | null };
   index: number;
   now: Date;
 }) {
@@ -455,13 +462,23 @@ function NoteCard({
       className="flex min-w-0 flex-col gap-2.5 rounded-md border border-line bg-surface px-4.5 py-4 transition-colors duration-fast hover:border-ink active:scale-99"
     >
       <span className="flex items-center justify-between gap-2 font-mono text-mono-xs tracking-status text-muted uppercase">
-        <span>{item.localOnly ? "Saved on this device" : formatNoteAge(new Date(item.updatedAt), now)}</span>
+        {item.syncError ? (
+          <span className="inline-flex items-center gap-1.5 font-bold text-ink before:size-1.5 before:flex-none before:rounded-full before:bg-missing">
+            Couldn&apos;t sync
+          </span>
+        ) : (
+          <span>{item.localOnly ? "Saved on this device" : formatNoteAge(new Date(item.updatedAt), now)}</span>
+        )}
         <span>{linksMeta(item.links.length)}</span>
       </span>
 
       <b className="text-card-title leading-snug font-extrabold tracking-row break-words text-ink">
         {item.title.trim() || "Untitled"}
       </b>
+
+      {item.syncError ? (
+        <p className="text-hint break-words text-muted">{item.syncError}</p>
+      ) : null}
 
       {lines.length > 0 ? (
         <div className="grid gap-1.5">
@@ -563,23 +580,23 @@ export function NotesSkeleton() {
       <div className="grid gap-4">
         <div className="flex items-center justify-between">
           <span className="skel h-3 w-28 rounded-sm" />
-          <span className="skel h-9 w-28 rounded-pill md:hidden" />
+          <span className="skel h-11 w-28 rounded-pill md:hidden" />
         </div>
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <span className="skel h-12 w-56 rounded-sm" />
           <div className="flex items-center gap-2.5 md:w-96">
             <span className="skel h-11 flex-1 rounded-pill" />
-            <span className="skel hidden h-9 w-28 rounded-pill md:block" />
+            <span className="skel hidden h-11 w-28 rounded-pill md:block lg:h-9" />
           </div>
         </div>
       </div>
       <div className="flex justify-between gap-2 border-y border-line py-3">
         <div className="flex gap-1.5">
-          <span className="skel h-8.5 w-18 rounded-pill" />
-          <span className="skel h-8.5 w-22 rounded-pill" />
-          <span className="skel h-8.5 w-18 rounded-pill" />
+          <span className="skel h-11 w-18 rounded-pill lg:h-8.5" />
+          <span className="skel h-11 w-22 rounded-pill lg:h-8.5" />
+          <span className="skel h-11 w-18 rounded-pill lg:h-8.5" />
         </div>
-        <span className="skel h-9 w-36 rounded-pill" />
+        <span className="skel h-11 w-36 rounded-pill lg:h-9" />
       </div>
       <div className="columns-1 gap-4 md:columns-2 lg:columns-3 xl:columns-4">
         {cards.map((card, i) => (

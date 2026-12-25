@@ -22,7 +22,12 @@ import {
   putOfflineNote,
   removeOfflineNote,
 } from "@/lib/offline/idb";
-import { NOTE_CONFLICT_EVENT, NOTE_SYNCED_EVENT } from "@/lib/offline/sync";
+import {
+  NOTE_CONFLICT_EVENT,
+  NOTE_SYNCED_EVENT,
+  withNoteLock,
+  type ConflictInfo,
+} from "@/lib/offline/sync";
 import { BackIcon, CloseIcon, LinkIcon, MoreIcon } from "./icons";
 import { chipBase, LinkChip, linkKey, toTarget } from "./LinkChip";
 import { LinkPicker } from "./LinkPicker";
@@ -139,7 +144,7 @@ export function NoteEditorScreen({
   const [links, setLinks] = useState<NoteLinkChip[]>(note.links);
   const [noteId, setNoteId] = useState<string | null>(note.id);
   const [save, setSave] = useState<SaveState>({ kind: "idle" });
-  const [conflictCopy, setConflictCopy] = useState<{ id: string; title: string } | null>(null);
+  const [conflict, setConflict] = useState<{ originalId: string | null } | null>(null);
   const [mode, setMode] = useState<Mode>(note.contentMd.trim() ? "preview" : "write");
   const [pickerOpen, setPickerOpen] = useState(false);
   const [poppedKey, setPoppedKey] = useState<string | null>(null);
@@ -191,6 +196,28 @@ export function NoteEditorScreen({
     }
     return clientNoteIdRef.current;
   }, []);
+
+  // After a conflict this editor goes on with the copy. Staying on the original would let the
+  // next keystroke overwrite the newer version that was saved elsewhere.
+  const switchToCopy = useCallback(
+    (copy: { id: string; title: string; updatedAt: string }, originalId: string | null) => {
+      idRef.current = copy.id;
+      clientNoteIdRef.current = copy.id;
+      isNewRef.current = false;
+      baseUpdatedAtRef.current = copy.updatedAt;
+      linksRef.current = [];
+      if (copy.title.startsWith(draftRef.current.title.trim())) {
+        draftRef.current = { ...draftRef.current, title: copy.title };
+      }
+      if (!mountedRef.current) return;
+      setNoteId(copy.id);
+      setLinks([]);
+      setTitle(draftRef.current.title);
+      setConflict({ originalId });
+      window.history.replaceState(null, "", `/notes/${copy.id}`);
+    },
+    [],
+  );
 
   // Hydrate unsynced local draft from IndexedDB on mount and listen for background sync completions.
   useEffect(() => {
@@ -252,12 +279,18 @@ export function NoteEditorScreen({
 
     const onConflict = (event: Event) => {
       const detail = (
-        event as CustomEvent<{ originalNoteId: string; copyId: string; copyTitle: string }>
+        event as CustomEvent<ConflictInfo>
       ).detail;
       if (!detail) return;
       const currentId = idRef.current ?? clientNoteIdRef.current;
       if (currentId && detail.originalNoteId === currentId) {
-        setConflictCopy({ id: detail.copyId, title: detail.copyTitle });
+        switchToCopy(
+          { id: detail.copyId, title: detail.copyTitle, updatedAt: detail.copyUpdatedAt },
+          detail.originalDeleted ? null : detail.originalNoteId,
+        );
+        if (!dirtyRef.current && !savingRef.current) {
+          setSave({ kind: "saved" });
+        }
       }
     };
 
@@ -269,7 +302,7 @@ export function NoteEditorScreen({
       window.removeEventListener(NOTE_SYNCED_EVENT, onSynced);
       window.removeEventListener(NOTE_CONFLICT_EVENT, onConflict);
     };
-  }, [note.id, studentId]);
+  }, [note.id, studentId, switchToCopy]);
 
   const updateLinks = useCallback((next: (current: NoteLinkChip[]) => NoteLinkChip[]) => {
     linksRef.current = next(linksRef.current);
@@ -354,91 +387,136 @@ export function NoteEditorScreen({
       retryTimerRef.current = null;
     }
     if (savingRef.current) return;
-    const { title: t, body: b } = draftRef.current;
-    const existingServerId = idRef.current;
-    if (!existingServerId && isNewRef.current && !t.trim() && !b.trim()) {
+    const initialDraft = draftRef.current;
+    if (!idRef.current && isNewRef.current && !initialDraft.title.trim() && !initialDraft.body.trim()) {
       dirtyRef.current = false;
       return;
     }
 
     const effectiveId = getEffectiveId();
-
-    if (typeof navigator !== "undefined" && !navigator.onLine) {
-      dirtyRef.current = false;
-      await saveLocally(effectiveId, t, b);
-      return;
-    }
-
     savingRef.current = true;
-    dirtyRef.current = false;
-    setSave({ kind: "saving" });
-    const sentLinks = isNewRef.current ? linksRef.current : [];
-    const result = await run(
-      () =>
-        actionsRef.current.save({
-          id: effectiveId,
-          isNew: isNewRef.current,
-          title: t,
-          contentMd: b,
-          pendingLinks: sentLinks.map(toTarget),
-          baseUpdatedAt: baseUpdatedAtRef.current,
-        }),
-      "Couldn't save. Check your connection.",
-    );
-    savingRef.current = false;
 
-    if (!result.ok) {
-      if (result.error.code === "network") {
-        await saveLocally(effectiveId, t, b);
-        return;
-      }
+    let outcome = "skipped" as "saved" | "local" | "error" | "skipped";
+    let rateLimitWaitMs: number | null = null;
 
-      dirtyRef.current = true;
-      setSave({ kind: "error", message: result.error.message });
+    try {
+      await withNoteLock(effectiveId, async () => {
+        const { title: t, body: b } = draftRef.current;
+        if (!idRef.current && isNewRef.current && !t.trim() && !b.trim()) {
+          dirtyRef.current = false;
+          outcome = "skipped";
+          return;
+        }
 
-      if (result.error.code === "RATE_LIMITED") {
-        const waitMs = Math.max(1, result.error.retryAfterSeconds ?? 5) * 1000;
-        retryTimerRef.current = setTimeout(() => {
-          if (mountedRef.current) void flushRef.current();
-        }, waitMs);
-      }
+        if (studentId) {
+          const queued = await getOfflineNote(studentId, effectiveId);
+          if (
+            queued &&
+            !queued.isNew &&
+            queued.baseUpdatedAt &&
+            (isNewRef.current ||
+              !baseUpdatedAtRef.current ||
+              Date.parse(queued.baseUpdatedAt) > Date.parse(baseUpdatedAtRef.current))
+          ) {
+            isNewRef.current = false;
+            idRef.current = queued.noteId;
+            clientNoteIdRef.current = queued.noteId;
+            baseUpdatedAtRef.current = queued.baseUpdatedAt;
+            setNoteId(queued.noteId);
+          }
+        }
+
+        if (typeof navigator !== "undefined" && !navigator.onLine) {
+          dirtyRef.current = false;
+          await saveLocally(effectiveId, t, b);
+          outcome = "local";
+          return;
+        }
+
+        dirtyRef.current = false;
+        setSave({ kind: "saving" });
+        const wasNew = isNewRef.current;
+        const sentLinks = wasNew ? linksRef.current : [];
+        const baseUpdatedAt = baseUpdatedAtRef.current;
+
+        const result = await run(
+          () =>
+            actionsRef.current.save({
+              id: effectiveId,
+              isNew: wasNew,
+              title: t,
+              contentMd: b,
+              pendingLinks: sentLinks.map(toTarget),
+              baseUpdatedAt,
+            }),
+          "Couldn't save. Check your connection.",
+        );
+
+        if (!result.ok) {
+          if (result.error.code === "network") {
+            await saveLocally(effectiveId, t, b);
+            outcome = "local";
+            return;
+          }
+
+          dirtyRef.current = true;
+          outcome = "error";
+          setSave({ kind: "error", message: result.error.message });
+
+          if (result.error.code === "RATE_LIMITED") {
+            rateLimitWaitMs = Math.max(1, result.error.retryAfterSeconds ?? 5) * 1000;
+          }
+          return;
+        }
+
+        if (studentId) {
+          await removeOfflineNote(offlineEntryKey(studentId, effectiveId)).catch(() => {});
+        }
+
+        isNewRef.current = false;
+        idRef.current = result.data.id;
+        clientNoteIdRef.current = result.data.id;
+        baseUpdatedAtRef.current = result.data.updatedAt;
+        setNoteId(result.data.id);
+
+        if (result.data.conflictCopy) {
+          switchToCopy(result.data.conflictCopy, result.data.id);
+        }
+
+        if (wasNew) {
+          if (mountedRef.current) window.history.replaceState(null, "", `/notes/${result.data.id}`);
+          const sent = new Set(sentLinks.map(linkKey));
+          const now = new Set(linksRef.current.map(linkKey));
+          linksRef.current.forEach((link) => {
+            if (!sent.has(linkKey(link))) void persistAdd(link);
+          });
+          sentLinks.forEach((link, index) => {
+            if (!now.has(linkKey(link))) void persistRemove(link, index);
+          });
+        }
+
+        outcome = "saved";
+      });
+    } finally {
+      savingRef.current = false;
+    }
+
+    if (rateLimitWaitMs !== null && mountedRef.current) {
+      retryTimerRef.current = setTimeout(() => {
+        if (mountedRef.current) void flushRef.current();
+      }, rateLimitWaitMs);
       return;
     }
 
-    if (studentId) {
-      void removeOfflineNote(offlineEntryKey(studentId, effectiveId)).catch(() => {});
+    if (outcome === "saved") {
+      if (dirtyRef.current) {
+        setSave({ kind: "saving" });
+        if (!timerRef.current) void flushRef.current();
+      } else {
+        setSave({ kind: "saved" });
+      }
     }
-
-    const wasNew = isNewRef.current;
-    isNewRef.current = false;
-    idRef.current = result.data.id;
-    clientNoteIdRef.current = result.data.id;
-    baseUpdatedAtRef.current = result.data.updatedAt;
-    setNoteId(result.data.id);
-
-    if (result.data.conflictCopy) {
-      setConflictCopy(result.data.conflictCopy);
-    }
-
-    if (wasNew) {
-      if (mountedRef.current) window.history.replaceState(null, "", `/notes/${result.data.id}`);
-      const sent = new Set(sentLinks.map(linkKey));
-      const now = new Set(linksRef.current.map(linkKey));
-      linksRef.current.forEach((link) => {
-        if (!sent.has(linkKey(link))) void persistAdd(link);
-      });
-      sentLinks.forEach((link, index) => {
-        if (!now.has(linkKey(link))) void persistRemove(link, index);
-      });
-    }
-
-    if (dirtyRef.current) {
-      setSave({ kind: "saving" });
-      if (!timerRef.current) void flushRef.current();
-    } else {
-      setSave({ kind: "saved" });
-    }
-  }, [getEffectiveId, persistAdd, persistRemove, saveLocally, studentId]);
+  }, [getEffectiveId, persistAdd, persistRemove, saveLocally, studentId, switchToCopy]);
 
   useEffect(() => {
     flushRef.current = flush;
@@ -673,7 +751,7 @@ export function NoteEditorScreen({
         <Link
           href="/notes"
           aria-label="Back to notes"
-          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface px-3.5 text-small font-bold text-ink transition-colors duration-fast hover:border-ink active:scale-95"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface px-3.5 text-small font-bold text-ink transition-colors duration-fast hover:border-ink active:scale-95 lg:min-h-0 lg:h-10"
         >
           <BackIcon className="size-4" />
           <span className="hidden sm:inline">Your notes</span>
@@ -706,39 +784,45 @@ export function NoteEditorScreen({
             onClick={() => openDeleteConfirm(moreDeleteRef.current)}
             aria-label={online ? "More: delete note" : "Delete note unavailable offline"}
             title={!online ? "Deleting is available when online" : undefined}
-            className="grid size-11 flex-none place-items-center rounded-full border border-line bg-surface text-ink transition-colors duration-fast hover:border-ink active:scale-90 disabled:pointer-events-none disabled:opacity-40"
+            className="grid size-11 flex-none place-items-center rounded-full border border-line bg-surface text-ink transition-colors duration-fast hover:border-ink active:scale-90 disabled:pointer-events-none disabled:opacity-40 lg:size-10"
           >
             <MoreIcon className="size-5" />
           </button>
         ) : (
-          <span aria-hidden="true" className="size-11 flex-none" />
+          <span aria-hidden="true" className="size-11 flex-none lg:size-10" />
         )}
       </div>
 
-      {conflictCopy ? (
+      {conflict ? (
         <div
           role="status"
           className="flex items-center justify-between gap-3 rounded-md border border-late bg-surface p-4"
         >
           <div className="grid min-w-0 gap-1">
             <b className="text-small font-bold text-ink">
-              A newer version was saved elsewhere.
+              {conflict.originalId
+                ? "A newer version was saved elsewhere."
+                : "This note was deleted on another device."}
             </b>
             <p className="text-hint text-muted">
-              Your edits from this device were saved as{" "}
-              <Link
-                href={`/notes/${conflictCopy.id}`}
-                className="font-bold text-ink underline underline-offset-2"
-              >
-                {conflictCopy.title}
-              </Link>
-              .
+              You are now editing your own copy.
+              {conflict.originalId ? (
+                <>
+                  {" "}
+                  <Link
+                    href={`/notes/${conflict.originalId}`}
+                    className="font-bold text-ink underline underline-offset-2"
+                  >
+                    Open the other version
+                  </Link>
+                </>
+              ) : null}
             </p>
           </div>
           <button
             type="button"
             aria-label="Dismiss copy notice"
-            onClick={() => setConflictCopy(null)}
+            onClick={() => setConflict(null)}
             className="grid size-11 flex-none place-items-center rounded-full text-muted hover:text-ink"
           >
             <CloseIcon className="size-4" />
@@ -805,13 +889,13 @@ export function NoteEditorScreen({
                   onClick={() => (showPicker ? closePicker() : setPickerOpen(true))}
                   className={cx(
                     chipBase,
-                    "min-h-11 px-3.5 transition-colors duration-fast disabled:pointer-events-none disabled:opacity-45",
+                    "min-h-11 pr-3.5 transition-colors duration-fast disabled:pointer-events-none disabled:opacity-45 lg:min-h-0 lg:pr-2.5",
                     showPicker
                       ? "border-solid border-ink text-ink"
                       : "border-dashed border-line text-muted hover:border-ink hover:text-ink",
                   )}
                 >
-                  <PlusIcon className="size-3.5 flex-none" />
+                  <PlusIcon className="size-3.5 flex-none lg:size-3" />
                   Link
                 </button>
               </li>
@@ -856,7 +940,7 @@ export function NoteEditorScreen({
                 aria-pressed={mode === "write"}
                 onClick={() => setMode("write")}
                 className={cx(
-                  "min-h-11 rounded-pill px-3.5 text-toggle font-bold transition-colors duration-fast",
+                  "min-h-11 rounded-pill px-3.5 text-toggle font-bold transition-colors duration-fast lg:min-h-0 lg:h-7 lg:px-3",
                   mode === "write" ? "bg-ink text-app" : "bg-transparent text-muted hover:text-ink",
                 )}
               >
@@ -867,7 +951,7 @@ export function NoteEditorScreen({
                 aria-pressed={mode === "split"}
                 onClick={() => setMode("split")}
                 className={cx(
-                  "hidden min-h-11 rounded-pill px-3.5 text-toggle font-bold transition-colors duration-fast xl:inline-flex xl:items-center",
+                  "hidden min-h-11 rounded-pill px-3.5 text-toggle font-bold transition-colors duration-fast lg:min-h-0 lg:h-7 lg:px-3 xl:inline-flex xl:items-center",
                   mode === "split" ? "bg-ink text-app" : "bg-transparent text-muted hover:text-ink",
                 )}
               >
@@ -878,7 +962,7 @@ export function NoteEditorScreen({
                 aria-pressed={mode === "preview"}
                 onClick={() => setMode("preview")}
                 className={cx(
-                  "min-h-11 rounded-pill px-3.5 text-toggle font-bold transition-colors duration-fast",
+                  "min-h-11 rounded-pill px-3.5 text-toggle font-bold transition-colors duration-fast lg:min-h-0 lg:h-7 lg:px-3",
                   mode === "preview"
                     ? "bg-ink text-app"
                     : mode === "split"
@@ -932,14 +1016,14 @@ export function NoteEditorScreen({
           <nav aria-label="Table of contents" className="grid gap-2.5">
             <span className="font-mono text-mono-xs tracking-label text-muted uppercase">Table of contents</span>
             {headings.length > 0 ? (
-              <ul className="grid gap-1">
+              <ul className="grid gap-1 lg:gap-1.5">
                 {headings.map((h) => (
                   <li key={`${h.blockIndex}-${h.lineIndex}`}>
                     <button
                       type="button"
                       onClick={() => jumpToHeading(h)}
                       className={cx(
-                        "min-h-11 w-full truncate text-left text-excerpt underline decoration-line underline-offset-4 transition-colors duration-fast hover:text-ink hover:decoration-ink",
+                        "min-h-11 w-full truncate text-left text-excerpt underline decoration-line underline-offset-4 transition-colors duration-fast hover:text-ink hover:decoration-ink lg:min-h-0",
                         h.level === 1 ? "font-bold text-ink" : "pl-3.5 font-medium text-muted",
                       )}
                     >
@@ -961,7 +1045,7 @@ export function NoteEditorScreen({
                   <li key={b.noteId}>
                     <Link
                       href={`/notes/${b.noteId}`}
-                      className="flex min-h-11 items-center gap-1.5 py-1 text-excerpt font-bold text-ink transition-colors duration-fast hover:text-muted"
+                      className="flex min-h-11 items-center gap-1.5 py-1 text-excerpt font-bold text-ink transition-colors duration-fast hover:text-muted lg:min-h-0 lg:py-0.5"
                     >
                       <LinkIcon className="size-3.5 flex-none text-muted" />
                       <span className="truncate">{b.title.trim() || "Untitled"}</span>
@@ -1105,7 +1189,7 @@ function ToolbarButton({
       aria-label={title}
       onClick={onClick}
       className={cx(
-        "inline-flex min-h-11 min-w-11 items-center justify-center rounded-pill border border-transparent px-2.5 text-hint text-muted transition-colors duration-fast hover:border-line hover:bg-app hover:text-ink active:scale-95",
+        "inline-flex min-h-11 min-w-11 items-center justify-center rounded-pill border border-transparent px-2.5 text-hint text-muted transition-colors duration-fast hover:border-line hover:bg-app hover:text-ink active:scale-95 lg:min-h-0 lg:min-w-0 lg:h-7",
         bold ? "font-black" : "font-bold",
         italic && "italic",
         mono && "font-mono",
@@ -1140,16 +1224,16 @@ export function NoteEditorSkeleton() {
       className="flex w-full flex-1 flex-col gap-5 px-4.5 pt-screen pb-screen lg:px-8 xl:px-10"
     >
       <div className="flex items-center justify-between">
-        <span className="skel h-11 w-28 rounded-full" />
+        <span className="skel h-11 w-28 rounded-full lg:h-10" />
         <span className="skel h-3 w-20 rounded-sm" />
-        <span className="skel size-11 rounded-full" />
+        <span className="skel size-11 rounded-full lg:size-10" />
       </div>
       <div className="grid flex-1 grid-cols-1 gap-6 lg:grid-cols-editor lg:gap-8">
         <div className="grid min-h-editor-sheet content-start gap-4 rounded-md border border-line bg-surface p-6 md:rounded-lg md:p-8">
           <span className="skel h-10 w-2/3 rounded-sm" />
           <div className="flex gap-1.5">
-            <span className="skel h-8 w-36 rounded-pill" />
-            <span className="skel h-8 w-28 rounded-pill" />
+            <span className="skel h-8 w-36 rounded-pill lg:h-6.5" />
+            <span className="skel h-8 w-28 rounded-pill lg:h-6.5" />
           </div>
           <span className="skel h-4 w-full rounded-sm" />
           <span className="skel h-4 w-11/12 rounded-sm" />

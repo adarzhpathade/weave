@@ -189,6 +189,7 @@ const STUDENT: SessionStudent = {
   divisionCode: "CSIT-1",
   programCode: "CSIT",
   semester: 4,
+  onboardedAt: new Date("2026-08-01T00:00:00Z"),
 };
 
 const AI_SCOPE = {

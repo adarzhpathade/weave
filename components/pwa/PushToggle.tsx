@@ -31,7 +31,7 @@ export function PushToggle(): JSX.Element {
       <div className="flex items-center justify-between gap-4 text-small font-semibold">
         <span id={labelId}>Phone notifications</span>
         {state === "loading" ? (
-          <span aria-hidden="true" className="my-1.5 h-8 w-13 flex-none animate-pulse rounded-pill bg-line" />
+          <span aria-hidden="true" className="my-1.5 h-8 w-13 flex-none animate-pulse rounded-pill bg-line lg:my-0" />
         ) : hasSwitch ? (
           <button
             type="button"
@@ -40,7 +40,7 @@ export function PushToggle(): JSX.Element {
             aria-labelledby={labelId}
             disabled={busy}
             onClick={toggle}
-            className="group inline-flex min-h-11 min-w-13 flex-none items-center justify-end disabled:cursor-progress"
+            className="group inline-flex min-h-11 min-w-13 flex-none items-center justify-end disabled:cursor-progress lg:min-h-0"
           >
             <span
               aria-hidden="true"

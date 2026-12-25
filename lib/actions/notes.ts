@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { ActionResult, LinkTarget } from "@/components/notes/types";
@@ -185,6 +185,55 @@ function revalidateNoteViews(noteIds: string[] = []): void {
   }
 }
 
+async function createConflictCopy(input: {
+  ownerId: string;
+  existingId: string;
+  existingUpdatedAt: Date;
+  title: string;
+  contentMd: string;
+  wordCount: number;
+  now: Date;
+}): Promise<
+  ActionResult<{
+    id: string;
+    updatedAt: string;
+    conflictCopy?: { id: string; title: string; updatedAt: string };
+  }>
+> {
+  const copyTitle = buildConflictCopyTitle(input.title);
+  const [copy] = await db
+    .insert(notes)
+    .values({
+      ownerId: input.ownerId,
+      title: copyTitle,
+      contentMd: input.contentMd,
+      wordCount: input.wordCount,
+      createdAt: input.now,
+      updatedAt: input.now,
+    })
+    .returning({ id: notes.id, title: notes.title, updatedAt: notes.updatedAt });
+
+  if (!copy) {
+    return {
+      ok: false,
+      error: {
+        code: "SAVE_FAILED",
+        message: "Couldn't save a copy of your note. Please try again.",
+      },
+    };
+  }
+
+  revalidateNoteViews([input.existingId, copy.id]);
+  return {
+    ok: true,
+    data: {
+      id: input.existingId,
+      updatedAt: input.existingUpdatedAt.toISOString(),
+      conflictCopy: { id: copy.id, title: copy.title, updatedAt: copy.updatedAt.toISOString() },
+    },
+  };
+}
+
 export async function save(input: {
   id: string | null;
   isNew?: boolean;
@@ -196,7 +245,7 @@ export async function save(input: {
   ActionResult<{
     id: string;
     updatedAt: string;
-    conflictCopy?: { id: string; title: string };
+    conflictCopy?: { id: string; title: string; updatedAt: string };
   }>
 > {
   const student = await getSessionStudent();
@@ -320,7 +369,12 @@ export async function save(input: {
     }
 
     const [existing] = await db
-      .select({ id: notes.id, updatedAt: notes.updatedAt })
+      .select({
+        id: notes.id,
+        title: notes.title,
+        contentMd: notes.contentMd,
+        updatedAt: notes.updatedAt,
+      })
       .from(notes)
       .where(and(eq(notes.id, id), eq(notes.ownerId, student.userId)))
       .limit(1);
@@ -336,38 +390,24 @@ export async function save(input: {
     }
 
     if (hasNoteConflict(existing.updatedAt, baseUpdatedAt)) {
-      const copyTitle = buildConflictCopyTitle(title);
-      const [copy] = await db
-        .insert(notes)
-        .values({
-          ownerId: student.userId,
-          title: copyTitle,
-          contentMd,
-          wordCount,
-          createdAt: now,
-          updatedAt: now,
-        })
-        .returning({ id: notes.id, title: notes.title });
-
-      if (!copy) {
+      if (existing.title === title && existing.contentMd === contentMd) {
         return {
-          ok: false,
-          error: {
-            code: "SAVE_FAILED",
-            message: "Couldn't save a copy of your note. Please try again.",
+          ok: true,
+          data: {
+            id: existing.id,
+            updatedAt: existing.updatedAt.toISOString(),
           },
         };
       }
-
-      revalidateNoteViews([existing.id, copy.id]);
-      return {
-        ok: true,
-        data: {
-          id: existing.id,
-          updatedAt: existing.updatedAt.toISOString(),
-          conflictCopy: { id: copy.id, title: copy.title },
-        },
-      };
+      return createConflictCopy({
+        ownerId: student.userId,
+        existingId: existing.id,
+        existingUpdatedAt: existing.updatedAt,
+        title,
+        contentMd,
+        wordCount,
+        now,
+      });
     }
 
     const [updated] = await db
@@ -378,17 +418,56 @@ export async function save(input: {
         wordCount,
         updatedAt: now,
       })
-      .where(and(eq(notes.id, id), eq(notes.ownerId, student.userId)))
+      .where(
+        and(
+          eq(notes.id, id),
+          eq(notes.ownerId, student.userId),
+          sql`date_trunc('milliseconds', ${notes.updatedAt}) = ${existing.updatedAt.toISOString()}::timestamptz`,
+        ),
+      )
       .returning({ id: notes.id, updatedAt: notes.updatedAt });
 
     if (!updated) {
-      return {
-        ok: false,
-        error: {
-          code: "NOT_FOUND",
-          message: "Note not found.",
-        },
-      };
+      const [latest] = await db
+        .select({
+          id: notes.id,
+          title: notes.title,
+          contentMd: notes.contentMd,
+          updatedAt: notes.updatedAt,
+        })
+        .from(notes)
+        .where(and(eq(notes.id, id), eq(notes.ownerId, student.userId)))
+        .limit(1);
+
+      if (!latest) {
+        return {
+          ok: false,
+          error: {
+            code: "NOT_FOUND",
+            message: "Note not found.",
+          },
+        };
+      }
+
+      if (latest.title === title && latest.contentMd === contentMd) {
+        return {
+          ok: true,
+          data: {
+            id: latest.id,
+            updatedAt: latest.updatedAt.toISOString(),
+          },
+        };
+      }
+
+      return createConflictCopy({
+        ownerId: student.userId,
+        existingId: latest.id,
+        existingUpdatedAt: latest.updatedAt,
+        title,
+        contentMd,
+        wordCount,
+        now,
+      });
     }
 
     revalidateNoteViews([updated.id]);

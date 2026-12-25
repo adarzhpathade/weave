@@ -8,9 +8,9 @@ export default function SubjectsLoading() {
       <span className="skel h-3 w-36 rounded-sm" />
       <span className="skel h-12 w-48 rounded-sm" />
       <div className="flex gap-1.5">
-        <span className="skel h-11 w-20 rounded-pill" />
-        <span className="skel h-11 w-20 rounded-pill" />
-        <span className="skel h-11 w-24 rounded-pill" />
+        <span className="skel h-11 w-20 rounded-pill lg:h-8.5" />
+        <span className="skel h-11 w-20 rounded-pill lg:h-8.5" />
+        <span className="skel h-11 w-24 rounded-pill lg:h-8.5" />
       </div>
       <span className="skel h-12 w-full rounded-pill" />
       <div className="grid gap-3">

@@ -1,7 +1,17 @@
 import { clearOfflineQueue } from "./idb";
 
 const LAST_STUDENT_KEY = "weave-last-student";
+const OFFLINE_DRAFT_SESSION_KEY = "weave-offline-draft";
 const SHELL_CACHE_PATTERN = /^weave-.*-shell$/;
+
+function clearOfflineDraftSession(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.removeItem(OFFLINE_DRAFT_SESSION_KEY);
+  } catch {
+    // sessionStorage may be unavailable in restricted contexts.
+  }
+}
 
 /**
  * Removes all cached student pages from the SW shell cache while keeping `/offline`
@@ -45,6 +55,7 @@ export async function syncActiveStudentBrowserSession(studentId: string): Promis
   try {
     const previous = window.localStorage.getItem(LAST_STUDENT_KEY);
     if (previous && previous !== studentId) {
+      clearOfflineDraftSession();
       await clearStudentPageCache();
     }
     window.localStorage.setItem(LAST_STUDENT_KEY, studentId);
@@ -54,8 +65,10 @@ export async function syncActiveStudentBrowserSession(studentId: string): Promis
 }
 
 /**
- * Clears student page caches and offline note queue before ending the server session.
+ * Clears student page caches, offline draft state, and offline note queue
+ * before ending the server session.
  */
 export async function clearStudentOfflineStateBeforeSignOut(studentId?: string): Promise<void> {
+  clearOfflineDraftSession();
   await Promise.all([clearStudentPageCache(), clearOfflineQueue(studentId)]);
 }

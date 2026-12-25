@@ -169,7 +169,7 @@ function MenuRow({
 }
 
 const SUB_CLASS =
-  "group flex min-h-11 w-full items-center justify-between gap-2.5 border-b border-line pr-0.5 text-left text-lead font-bold text-ink last:border-b-0";
+  "group flex min-h-11 w-full items-center justify-between gap-2.5 border-b border-line pr-0.5 text-left text-lead font-bold text-ink last:border-b-0 lg:min-h-10";
 
 function SubArrow() {
   return (

@@ -41,7 +41,7 @@ export function InstallRow(): JSX.Element | null {
           type="button"
           disabled={busy}
           onClick={(event) => void handleClick(event.currentTarget)}
-          className="flex min-h-11 w-full items-center justify-between gap-4 text-left text-small font-semibold text-ink transition-opacity duration-fast disabled:opacity-50"
+          className="flex min-h-11 w-full items-center justify-between gap-4 text-left text-small font-semibold text-ink transition-opacity duration-fast disabled:opacity-50 lg:min-h-0"
         >
           <span>Install Weave</span>
           <span className="inline-flex items-center gap-1.5 font-mono text-label tracking-label text-muted uppercase">

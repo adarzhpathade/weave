@@ -134,7 +134,7 @@ export function AssignmentSheet({
             type="button"
             aria-label="Close"
             onClick={requestClose}
-            className="grid size-11 place-items-center rounded-full border border-line bg-app text-ink transition-transform duration-fast ease-out active:scale-90"
+            className="grid size-11 place-items-center rounded-full border border-line bg-app text-ink transition-transform duration-fast ease-out active:scale-90 lg:size-10.5"
           >
             <CloseIcon className="size-5" />
           </button>
