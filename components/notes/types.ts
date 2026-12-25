@@ -6,7 +6,9 @@ export type NoteLinkChip =
 
 export type LinkTarget = { kind: "topic"; topicId: string } | { kind: "note"; noteId: string };
 
-export type ActionResult<T> = { ok: true; data: T } | { ok: false; error: { code: string; message: string } };
+export type ActionResult<T> =
+  | { ok: true; data: T }
+  | { ok: false; error: { code: string; message: string; retryAfterSeconds?: number } };
 
 export type NotePreviewLine =
   | { kind: "heading"; text: string }
@@ -41,10 +43,18 @@ export type NoteEditorData = {
 export type NoteEditorActions = {
   save: (input: {
     id: string | null;
+    isNew?: boolean;
     title: string;
     contentMd: string;
     pendingLinks: LinkTarget[];
-  }) => Promise<ActionResult<{ id: string; updatedAt: string }>>;
+    baseUpdatedAt?: string | null;
+  }) => Promise<
+    ActionResult<{
+      id: string;
+      updatedAt: string;
+      conflictCopy?: { id: string; title: string; updatedAt: string };
+    }>
+  >;
   addLink: (input: { noteId: string; target: LinkTarget }) => Promise<ActionResult<null>>;
   removeLink: (input: { noteId: string; target: LinkTarget }) => Promise<ActionResult<null>>;
   deleteNote: (input: { id: string }) => Promise<ActionResult<null>>;

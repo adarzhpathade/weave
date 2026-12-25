@@ -15,6 +15,8 @@ export type StudentByEmail = {
   notifyDeadline: boolean;
   notifyNewAssignment: boolean;
   notifyStatus: boolean;
+  notifyAnnouncement: boolean;
+  onboardedAt: Date | null;
   division: {
     id: string;
     name: string;
@@ -55,6 +57,8 @@ export async function getStudentByEmail(email: string): Promise<StudentByEmail |
       notifyDeadline: students.notifyDeadline,
       notifyNewAssignment: students.notifyNewAssignment,
       notifyStatus: students.notifyStatus,
+      notifyAnnouncement: students.notifyAnnouncement,
+      onboardedAt: students.onboardedAt,
       divisionId: divisions.id,
       divisionName: divisions.name,
       admissionYear: divisions.admissionYear,
@@ -88,6 +92,8 @@ export async function getStudentByEmail(email: string): Promise<StudentByEmail |
     notifyDeadline: row.notifyDeadline,
     notifyNewAssignment: row.notifyNewAssignment,
     notifyStatus: row.notifyStatus,
+    notifyAnnouncement: row.notifyAnnouncement,
+    onboardedAt: row.onboardedAt ?? null,
     division: {
       id: row.divisionId,
       name: row.divisionName,

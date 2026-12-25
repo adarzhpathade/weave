@@ -33,7 +33,7 @@ subject in a different `semester`, and CY's extra subjects simply have no CSIT r
 | Table | Purpose | Key columns |
 |---|---|---|
 | `users` | Anyone who can log in | `id` (= Neon Auth user id), `email` (unique), `name`, `role` enum (`student` / `faculty` / `admin`), `image_url` (nullable) |
-| `students` | The department's student list (CSV) — exists **before** the student signs in | `id`, `user_id` (nullable, unique → `users`, set null), `email` (unique), `full_name`, `enrollment_no` (unique — the only college ID we store), `division_id` (→ `divisions`, restrict), `phone` (nullable), `status` enum (`active` / `inactive`), `notify_deadline`, `notify_new_assignment`, `notify_status` (booleans, default `true`) |
+| `students` | The department's student list (CSV) — exists **before** the student signs in | `id`, `user_id` (nullable, unique → `users`, set null), `email` (unique), `full_name`, `enrollment_no` (unique — the only college ID we store), `division_id` (→ `divisions`, restrict), `phone` (nullable), `status` enum (`active` / `inactive`), `notify_deadline`, `notify_new_assignment`, `notify_status`, `notify_announcement` (booleans, default `true`), `onboarded_at` (`timestamptz`, nullable — null until first-run onboarding completes) |
 | `student_electives` | The elective option a student picked per group | `id`, `student_id` (→ `students`, cascade), `program_id` (→ `programs`, restrict), `elective_group`, `subject_id` (→ `subjects`, restrict) — unique `(student_id, elective_group)` |
 | `faculty_teaching` | Which subject + division pairs a faculty member teaches | `id`, `user_id` (→ `users`, cascade), `subject_id` (→ `subjects`, restrict), `division_id` (→ `divisions`, restrict) — unique `(user_id, subject_id, division_id)` |
 
@@ -69,6 +69,11 @@ Not found → sign out with "Ask your department to add you". This also limits t
 |---|---|---|
 | `push_subscriptions` | Web push endpoints per device | `id`, `user_id` (→ `users`, cascade), `endpoint` (unique), `p256dh`, `auth`, `user_agent` (nullable), `last_success_at` (nullable) |
 | `push_log` | Stops duplicate deadline/status reminders | `id`, `assignment_id` (→ `assignments`, cascade), `student_id` (→ `students`, cascade), `kind` enum (`due_2d` / `due_today` / `new` / `status`), `sent_at` — unique `(assignment_id, student_id, kind)` |
+
+### Rate limits (`lib/db/schema/limits.ts`, migration `0003`)
+| Table | Purpose | Key columns |
+|---|---|---|
+| `rate_limits` | Fixed-window request counters shared across serverless instances | `key` (primary key `"<action>:<sha256(subject)>:<windowStart>"`), `count` (integer, default `1`), `expires_at` (`timestamptz`) |
 
 ### AI (`lib/db/schema/ai.ts`, migration `0002`, branch `feat/ai`, not live yet)
 Every table has `created_at` / `updated_at`. `id` is a UUID primary key unless noted.
@@ -173,6 +178,7 @@ erDiagram
 - `assignments (subject_id, due_at)`, `assignment_divisions (assignment_id, division_id)` unique, `assignment_divisions (division_id)`, `assignment_marks (assignment_id, student_id)` unique, `assignment_marks (student_id)`
 - `announcements (division_id, created_at desc)`, `announcements (subject_id, created_at desc)`, `announcements (created_at desc)`, `announcement_reads (user_id, announcement_id)` unique, `announcement_reads (announcement_id)`
 - `push_subscriptions (endpoint)` unique, `push_subscriptions (user_id)`, `push_log (assignment_id, student_id, kind)` unique, `push_log (student_id)`
+- `rate_limits (expires_at)`
 - `resources (file_key)` unique, `resources (subject_id, created_at desc)`; `resource_divisions (resource_id, division_id)` unique, `resource_divisions (division_id)`; `resource_chunks (resource_id, chunk_index)` unique
 - `note_chunks (note_id, chunk_index)` unique, `note_chunks (owner_id)`; `note_index (owner_id)`
 - `ai_conversations (owner_id, updated_at desc)`; `ai_messages (conversation_id, created_at)`

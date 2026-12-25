@@ -27,6 +27,7 @@ export function AssignmentCard({
   return (
     <button
       type="button"
+      data-assignment-id={item.id}
       aria-haspopup="dialog"
       onClick={(event) => onOpen(item.id, event.currentTarget)}
       style={step(n)}

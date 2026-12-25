@@ -129,8 +129,8 @@ function ViewToggle({ view, onChange }: { view: View; onChange: (view: View) => 
             onClick={() => onChange(value)}
             className={
               pressed
-                ? "h-7.5 rounded-pill bg-ink px-3 text-hint font-bold text-app transition-colors duration-fast"
-                : "h-7.5 rounded-pill bg-transparent px-3 text-hint font-bold text-muted transition-colors duration-fast"
+                ? "min-h-11 rounded-pill bg-ink px-3.5 text-hint font-bold text-app transition-colors duration-fast lg:min-h-0 lg:h-7.5 lg:px-3"
+                : "min-h-11 rounded-pill bg-transparent px-3.5 text-hint font-bold text-muted transition-colors duration-fast lg:min-h-0 lg:h-7.5 lg:px-3"
             }
           >
             {label}

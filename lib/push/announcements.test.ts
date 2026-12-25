@@ -6,12 +6,17 @@ vi.mock("server-only", () => ({}));
 let nextRecipientRows: unknown = [];
 let shouldRejectQuery = false;
 
+let lastWhereArg: unknown = null;
+
 function createThenableQuery(rows: unknown, reject: boolean) {
   const query = {
     from: vi.fn(() => query),
     leftJoin: vi.fn(() => query),
     innerJoin: vi.fn(() => query),
-    where: vi.fn(() => query),
+    where: vi.fn((condition: unknown) => {
+      lastWhereArg = condition;
+      return query;
+    }),
     then: (
       onFulfilled: (value: unknown) => unknown,
       onRejected?: (reason: unknown) => unknown,
@@ -25,6 +30,17 @@ function createThenableQuery(rows: unknown, reject: boolean) {
 }
 
 const mockSelectDistinct = vi.fn(() => createThenableQuery(nextRecipientRows, shouldRejectQuery));
+const mockEq = vi.fn((col: unknown, val: unknown) => ({ op: "eq", col, val }));
+const mockAnd = vi.fn((...args: unknown[]) => ({ op: "and", args }));
+
+vi.mock("drizzle-orm", () => ({
+  and: (...args: unknown[]) => mockAnd(...args),
+  eq: (col: unknown, val: unknown) => mockEq(col, val),
+  inArray: vi.fn((col: unknown, vals: unknown) => ({ op: "inArray", col, vals })),
+  isNull: vi.fn((col: unknown) => ({ op: "isNull", col })),
+  or: vi.fn((...args: unknown[]) => ({ op: "or", args })),
+  sql: vi.fn(() => "sql_expr"),
+}));
 
 vi.mock("@/lib/db", () => ({
   db: {
@@ -42,7 +58,13 @@ vi.mock("@/lib/db/schema", () => ({
   },
   divisions: { id: "d.id" },
   pushSubscriptions: { userId: "ps.userId" },
-  students: { id: "s.id", userId: "s.userId", divisionId: "s.divisionId", status: "s.status" },
+  students: {
+    id: "s.id",
+    userId: "s.userId",
+    divisionId: "s.divisionId",
+    status: "s.status",
+    notifyAnnouncement: "s.notifyAnnouncement",
+  },
   subjects: { id: "sub.id", shortName: "sub.shortName" },
 }));
 
@@ -62,6 +84,7 @@ describe("announcement push notifications", () => {
     vi.clearAllMocks();
     nextRecipientRows = [];
     shouldRejectQuery = false;
+    lastWhereArg = null;
   });
 
   describe("buildAnnouncementPushPayload", () => {
@@ -203,6 +226,24 @@ describe("announcement push notifications", () => {
       expect(result).toEqual({ sent: 0, failed: 0 });
       expect(errorSpy).toHaveBeenCalledTimes(1);
       errorSpy.mockRestore();
+    });
+
+    it("filters recipients to active students with notifyAnnouncement = true", async () => {
+      nextRecipientRows = [];
+
+      await notifyAnnouncement([ANN_1]);
+
+      expect(mockEq).toHaveBeenCalledWith("s.status", "active");
+      expect(mockEq).toHaveBeenCalledWith("s.notifyAnnouncement", true);
+      expect(lastWhereArg).toEqual(
+        expect.objectContaining({
+          op: "and",
+          args: expect.arrayContaining([
+            { op: "eq", col: "s.status", val: "active" },
+            { op: "eq", col: "s.notifyAnnouncement", val: true },
+          ]),
+        }),
+      );
     });
   });
 });

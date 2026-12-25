@@ -6,7 +6,7 @@ export function cx(...parts: Array<string | false | null | undefined>): string {
 }
 
 const pillButton =
-  "inline-flex h-9 items-center justify-center gap-1.5 rounded-pill px-3.5 text-excerpt font-bold whitespace-nowrap select-none transition-transform duration-fast ease-out active:scale-95 disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-pill px-4 text-excerpt font-bold whitespace-nowrap select-none transition-transform duration-fast ease-out active:scale-95 disabled:pointer-events-none disabled:opacity-50 lg:min-h-0 lg:h-9 lg:px-3.5";
 
 /** Kit .btn.btn-ink at the compact size used in the notes header (36px, 13px). */
 export const inkButtonSm = `${pillButton} bg-ink text-app`;

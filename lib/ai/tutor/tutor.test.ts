@@ -47,6 +47,7 @@ const STUDENT: SessionStudent = {
   divisionCode: "CSIT-1",
   programCode: "CSIT",
   semester: 5,
+  onboardedAt: new Date("2026-08-01T00:00:00Z"),
 };
 
 const SUBJECT_OS = "33333333-3333-4333-8333-333333333333";

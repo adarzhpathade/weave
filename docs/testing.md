@@ -3,14 +3,14 @@
 ## Levels
 | Level | Tool | What |
 |---|---|---|
-| Unit | Vitest | `lib/progress` formula, Zod schemas, link parsing, countdown formatting, quota logic |
+| Unit | Vitest | `lib/progress` formula, Zod schemas, elective validation & onboarding gate (`lib/actions/onboarding.test.ts`), note save/conflict/replay (`lib/actions/notes.test.ts`, `lib/offline/sync.test.ts`), announcement notification filter (`lib/push/announcements.test.ts`), rate limiting (`lib/rateLimit.test.ts`) |
 | Integration | Vitest + Neon test branch | Server actions with guards (student can't read others' notes, future semester locked) |
-| E2E | Playwright | Main flows on mobile (390×844) and desktop (1440×900) |
+| E2E | Playwright | Main flows on mobile (390×844) and desktop (1440×900) in `e2e/smoke.spec.ts` and `e2e/student.spec.ts`. Target refuses `weave-sigma-sepia.vercel.app` and `*.vercel.app` (`e2e/helpers.ts`). Uses `E2E_BASE_URL` when provided (without starting `webServer`), else `http://localhost:3000` |
 | Visual | Playwright screenshots | Each screen vs. approved reference / baseline |
 | Accessibility | axe (Playwright) | No serious violations per screen |
 | Performance | Lighthouse (mobile) | Budgets from `AGENTS.md` §7 |
 | PWA | Lighthouse + real devices | Install, offline, push on Android + iOS |
-| Load | k6 | See `scalability.md` |
+| Load | k6 | `tests/load/makeSessions.ts` (signs student cookies into git-ignored `tests/load/sessions.json`) + `tests/load/student-flow.js` (`SMOKE=1` 5 VUs/30 s, default 0→200 VUs over 2 m + hold 5 m, `p95 < 800 ms`, `errors < 1%`). Both refuse `*.vercel.app` |
 
 ## Test cases (to be expanded per feature)
 | ID | Req | Case | Expected |
@@ -27,6 +27,8 @@
 | TC-10 | FR-8.2 | Go offline, open Home | Last data or branded offline page |
 | TC-11 | NFR-2 | k6 200 VUs | p95 < 800 ms, errors < 1% |
 | TC-12 | FR-1.3 | Sem 5 student picks "Artificial Intelligence" as open elective | Subjects shows AI, not Cyber Security or Web Technology |
+| TC-13 | FR-5.3 | Edit a note offline, reconnect, reload | Shows `"Saved on this device"` offline, syncs on reconnect (`"Saved"`), persists after reload |
+| TC-14 | NFR-5 | Sign out after viewing student pages | Student page cache (`weave-*-shell` excluding `/offline`) and offline note queue cleared |
 
 ## Results
-_(filled as features are finished)_
+not run yet

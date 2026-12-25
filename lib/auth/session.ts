@@ -25,6 +25,7 @@ export type SessionStudent = {
   divisionCode: string;
   programCode: string;
   semester: number;
+  onboardedAt: Date | null;
 };
 
 function getSessionSecret(): string {
@@ -98,6 +99,7 @@ export const getSessionStudent = cache(async (): Promise<SessionStudent | null> 
       divisionName: divisions.name,
       programCode: programs.code,
       currentSemester: divisions.currentSemester,
+      onboardedAt: students.onboardedAt,
     })
     .from(students)
     .innerJoin(divisions, eq(students.divisionId, divisions.id))
@@ -126,5 +128,6 @@ export const getSessionStudent = cache(async (): Promise<SessionStudent | null> 
     divisionCode: row.divisionName,
     programCode: row.programCode,
     semester: row.currentSemester,
+    onboardedAt: row.onboardedAt ?? null,
   };
 });

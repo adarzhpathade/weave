@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { takesSubject } from "@/lib/db/queries/faculty/shared";
 import { announcements, divisions, pushSubscriptions, students, subjects } from "@/lib/db/schema";
@@ -66,9 +66,11 @@ export async function notifyAnnouncement(
       .where(
         and(
           inArray(announcements.id, uniqueIds),
+          eq(students.status, "active"),
+          eq(students.notifyAnnouncement, true),
           or(
-            and(isNull(announcements.subjectId), eq(students.status, "active")),
-            and(isNotNull(announcements.subjectId), takesSubject(announcements.subjectId)),
+            isNull(announcements.subjectId),
+            takesSubject(announcements.subjectId),
           ),
         ),
       );

@@ -23,7 +23,13 @@ async function NewNoteContent({ searchParams }: NewNotePageProps) {
     redirect("/login?expired=1");
   }
 
-  return <NoteEditorScreen note={note} actions={{ save, addLink, removeLink, deleteNote }} />;
+  return (
+    <NoteEditorScreen
+      note={note}
+      studentId={student.studentId}
+      actions={{ save, addLink, removeLink, deleteNote }}
+    />
+  );
 }
 
 export default function NewNotePage({ searchParams }: NewNotePageProps) {

@@ -77,6 +77,7 @@ const STUDENT: SessionStudent = {
   divisionCode: "CSIT-2",
   programCode: "CSIT",
   semester: 5,
+  onboardedAt: new Date("2026-08-01T00:00:00Z"),
 };
 
 function makeRequest(id: string): [NextRequest, { params: Promise<{ announcementId: string }> }] {
