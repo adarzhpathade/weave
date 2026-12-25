@@ -20,18 +20,18 @@ One branch holds everything since the last release:
 - **Graph:** pan and zoom.
 - **Note fixes:** a second "New note" opened the previous note and overwrote it, and a new note jumped to reading view after its second save. The code on `main` has the same pattern, so **the live app very likely has both bugs**.
 
-**Checked on 2026-12-26 (dev database, production build, fake AI provider):** types, lint, 415 unit tests, 8 repo end-to-end tests (phone + desktop), and browser tests of onboarding, offline notes, conflicts, update toast, quiz, chats, admin work, teacher forms and marking.
+**Checked on 2026-12-26 (dev database, production build, fake AI provider):** types, lint, 415 unit tests, 8 repo end-to-end tests (phone + desktop), and browser tests of onboarding, offline notes, conflicts, update toast, quiz, PDF upload, tutor and chats, admin work, teacher forms and marking.
 
 **Not tested:** real AI answers (no keys), push on a real phone, install on iOS, load test, Lighthouse, a real email code.
 
 ### Release steps (each needs a yes from the user)
-1. Push `feat/ai`, open the PR.
-2. Live database: apply `0002_dear_captain_britain`, then `0003_student_finish`, **before** the merge.
+1. Live database: apply `0002_dear_captain_britain`, then `0003_student_finish`. Do this **before the push**: Vercel previews use the live database, and a preview without these tables shows errors. The current live app does not use the new tables.
+2. Push `feat/ai`, open the PR.
 3. Vercel: Groq and Gemini keys. Without them the AI pages say that AI is not set up; the rest works.
 4. Merge (this deploys). Create the first admin with `lib/db/createAdmin.ts` (`docs/admin.md`).
 5. The admin adds the teachers in `/admin/teachers`; test one marking page with a real code.
 6. Reminder schedule for `/api/cron/push-reminders`, 8 AM Asia/Kolkata. It sends pushes to real devices.
-- **Never run `db:seed` on live.** Keep `DEMO_FACULTY_EMAIL` and `DEMO_ADMIN_EMAIL` unset in production (those accounts sign in without a code).
+- **Never run `db:seed` on live.** Keep `DEMO_FACULTY_EMAIL` and `DEMO_ADMIN_EMAIL` unset in Production **and Preview** on Vercel (those accounts sign in without a code).
 - Existing students see the onboarding once after the release (`students.onboarded_at` is empty).
 
 ### Rules of the teacher UI (user decisions, do not change)
