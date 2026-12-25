@@ -13,7 +13,7 @@ Weave puts your syllabus, your notes and your deadlines in one app, and shows ho
 |---|---|---|
 | **Official** | Department / faculty | Syllabus (Subject → Unit → Topic) per program and semester, assignments with due dates and marks |
 | **Personal** | Student | Private notes linked to syllabus topics and other notes |
-| **Progress** | System | Topic / unit / subject / semester progress calculated from the student's notes (and quiz scores, on branch `feat/ai`) |
+| **Progress** | System | Topic / unit / subject / semester progress calculated from the student's notes (and quiz scores; quizzes are built, tested with a fake provider only, real keys missing) |
 
 ### Core loop
 ```
@@ -50,11 +50,11 @@ Navigation: floating **menu pill** (opens a full-screen menu with all sections a
 7. **Graph** — syllabus tree view (simple SVG tree) with topics and notes as diamonds (tap to highlight connections).
 
 ## Later (only after the core is finished and the faculty side exists)
-- **Teacher materials** (PDF upload and reading): built on branch `feat/ai`, not live yet.
-- **AI tutor** answering only from faculty material + own notes: built on branch `feat/ai`, not live yet.
-- **Practice quizzes** per unit/topic (feed into progress): built on branch `feat/ai`, not live yet.
-- **Advanced graph view** (React Flow interactive layout; simple SVG tree is already built).
-- **Editing notes offline** (reading offline is in the core PWA).
+- **Teacher materials** (PDF upload and reading): built, not live with real AI keys yet.
+- **AI tutor** answering only from faculty material + own notes: built, tested with a fake provider only, real keys missing.
+- **Practice quizzes** per unit/topic (feed into progress): built, tested with a fake provider only, real keys missing.
+- **Advanced graph view** (React Flow interactive layout; SVG syllabus tree and desktop pan/zoom canvas are built).
+- **Editing notes offline** (IndexedDB queue, sync, and conflict copies): built alongside offline reading.
 
 ## Cut (not planned)
 Announcements dedicated page (teacher notifications appear in the bell panel instead), streaks, activity heatmap, "weak topics", gap finder,
@@ -62,10 +62,10 @@ Announcements dedicated page (teacher notifications appear in the bell panel ins
 
 ## What makes it "department-ready"
 - Installable PWA, fast on mid-range Android phones and campus Wi-Fi; last-seen data readable offline.
-- Handles 100+ students concurrently (load-tested), runs on free/low-cost cloud tiers.
+- Handles 100+ students concurrently (k6 load-test script exists, not run yet), runs on free/low-cost cloud tiers.
 - Private by design: notes are never visible to anyone else; faculty see only progress and assignment status.
 - Minimal personal data (see `database_schema.md`); real data enters through the department's CSV lists.
 
 ## Technology (summary)
-Next.js + React + TypeScript, Tailwind CSS, Motion/GSAP, Neon Postgres, Drizzle ORM, Neon Auth, Serwist (service worker) + Web Push,
-hosted on Vercel. AI features (branch `feat/ai`, not live yet): Vercel AI SDK with Groq + Google Gemini and pgvector. Details in `architecture.md` and `ai.md`.
+Next.js + React + TypeScript, Tailwind CSS, Motion/GSAP, Neon Postgres, Drizzle ORM, Neon Auth, hand-written service worker (`public/sw.js`) + Web Push,
+hosted on Vercel. AI features (built, tested with a fake provider only, real keys missing): Vercel AI SDK with Groq + Google Gemini and pgvector. Details in `architecture.md` and `ai.md`.

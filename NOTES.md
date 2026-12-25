@@ -100,3 +100,13 @@ Newest at the bottom. Format: `- YYYY-MM-DD — decision/assumption — why`.
 - 2026-12-25 — Migration `0003_student_finish`: `students.notify_announcement`, `students.onboarded_at`, table `rate_limits`. Applied on the dev database only. — onboarding, the announcement switch and rate limits need them.
 - 2026-12-25 — Rate limits are fixed windows counted in Postgres (`lib/rateLimit.ts`), subjects stored hashed. — in-memory counters do not hold across Vercel instances; no new service needed.
 - 2026-12-25 — Sign-in lookup order: admin, student, teacher. One email has one role. — `users.email` is unique.
+- 2026-12-25 — Rate-limit error copy uses `"1 minute"` when `N === 1` and `"${N} minutes"` otherwise. — clean English when `hitRateLimit` rejects a request.
+- 2026-12-25 — `lib/db/createAdmin.ts` refuses emails already in `students`. — one email cannot belong to both a student and an admin.
+- 2026-12-25 — Teachers CSV import requires each `subject_code` to belong to the division's current semester in `program_subjects`. — keeps teacher assignments aligned with the active semester plan.
+- 2026-12-25 — `lib/actions/auth.ts` calls `destroyAdminSession()` before `createSession()`. — `lib/auth/session.ts` was outside the admin task's allowed files.
+- 2026-12-25 — `OnboardingFlow` Step 3 uses app-surface tokens for `PushToggle` and `InstallRow` instead of login's forced-dark `bg-night`. — `PushToggle` uses light/dark surface tokens.
+- 2026-12-25 — `InstallRow` sits inside the Notifications hairline list in Profile (matching Onboarding Step 3). — avoids an empty heading when running in standalone mode.
+- 2026-12-25 — Background offline sync dispatches `CustomEvent` (`weave:note-synced`, `weave:note-conflict`) on `window`. — open `NoteEditorScreen` and `NotesScreen` instances react immediately on reconnect.
+- 2026-12-25 — Offline-created new notes opened from `/notes` pass the draft ID via `sessionStorage` to `/notes/new`. — navigation hits the service worker's cached `/notes/new` shell cleanly.
+- 2026-12-25 — `tests/load/sessions.json` is meant to stay git-ignored via `.gitignore`. — k6 load test writes signed cookies there (outside the student-finish task's allowed files).
+- 2026-12-26 — New pages with a form need `FreshOnReturn`. — Next.js keeps left pages alive (`cacheComponents`), so returning to a form would otherwise show old values.
