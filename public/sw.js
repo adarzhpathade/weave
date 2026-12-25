@@ -53,6 +53,14 @@ self.addEventListener("message", (event) => {
 // Goes up on every clear, so a page still loading at sign-out is not saved afterwards.
 let clearCount = 0;
 
+// Pages arrive in pieces, so storing one can take seconds. If the student signed out meanwhile,
+// the stored copy is removed again: it must not stay on a shared device.
+async function savePage(cache, request, response, startedAt) {
+  if (!response.ok || response.redirected || clearCount !== startedAt) return;
+  await cache.put(request, response);
+  if (clearCount !== startedAt) await cache.delete(request);
+}
+
 async function saveCorePages() {
   const startedAt = clearCount;
   const cache = await caches.open(SHELL_CACHE);
@@ -62,8 +70,8 @@ async function saveCorePages() {
     if (Date.now() - savedAt < CORE_PAGE_MAX_AGE_MS) continue;
     try {
       const response = await fetch(path, { headers: { Accept: "text/html" } });
+      await savePage(cache, path, response, startedAt);
       if (clearCount !== startedAt) return;
-      if (response.ok && !response.redirected) await cache.put(path, response);
     } catch {
       return; // Offline: the next app start tries again.
     }
@@ -141,10 +149,13 @@ function networkFirstPage(request, event) {
 
   const startedAt = clearCount;
   const fetchPromise = fetch(request).then((response) => {
-    if (response.ok && !response.redirected && clearCount === startedAt) {
-      const clone = response.clone();
-      caches.open(SHELL_CACHE).then((cache) => cache.put(request, clone));
-    }
+    const copy = response.clone();
+    event.waitUntil(
+      caches
+        .open(SHELL_CACHE)
+        .then((cache) => savePage(cache, request, copy, startedAt))
+        .catch(() => {}),
+    );
     return response;
   });
 

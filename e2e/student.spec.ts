@@ -125,12 +125,14 @@ test("student end-to-end journey: sign-in, menu, offline note sync, delete, sign
   await page.getByRole("button", { name: "Sign out" }).click();
   await page.waitForURL(/\/login/, { timeout: 15_000 });
 
+  // Give a page that was still loading at sign-out the time to arrive.
+  await page.waitForTimeout(4_000);
   const cacheState = await page.evaluate(async () => {
     const cache = await caches.open("weave-v5-shell");
     const keys = await cache.keys();
     return keys.map((req) => new URL(req.url).pathname);
   });
 
-  expect(cacheState).not.toContain("/home");
+  expect(cacheState.filter((path) => path !== "/offline")).toEqual([]);
   expect(consoleErrors).toEqual([]);
 });
