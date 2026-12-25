@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ClassesScreen } from "@/components/admin/classes/ClassesScreen";
 import { ClassesSkeleton } from "@/components/admin/classes/ClassesSkeleton";
+import { FreshOnReturn } from "@/components/ui/FreshOnReturn";
 import { getSessionAdmin } from "@/lib/auth/admin";
 import { getAdminClassesData } from "@/lib/db/queries/admin/classes";
 
@@ -14,7 +15,11 @@ async function AdminClassesContent() {
     redirect("/login?expired=1");
   }
 
-  return <ClassesScreen data={data} />;
+  return (
+    <FreshOnReturn data={data}>
+      <ClassesScreen data={data} />
+    </FreshOnReturn>
+  );
 }
 
 export default function AdminClassesPage() {

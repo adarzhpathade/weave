@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState, type JSX } from "react";
 import { CloseIcon } from "@/components/notes/icons";
 import { save } from "@/lib/actions/notes";
@@ -18,6 +19,7 @@ type ConflictNotice = {
  * background replay created a conflict copy.
  */
 export function OfflineNoteSync({ studentId }: { studentId?: string }): JSX.Element | null {
+  const router = useRouter();
   const [conflict, setConflict] = useState<ConflictNotice | null>(null);
 
   useEffect(() => {
@@ -25,7 +27,10 @@ export function OfflineNoteSync({ studentId }: { studentId?: string }): JSX.Elem
 
     const triggerSync = () => {
       if (typeof navigator !== "undefined" && !navigator.onLine) return;
-      void runOfflineNoteSync(studentId, save);
+      void runOfflineNoteSync(studentId, save).then((summary) => {
+        // The editor updates itself; every other page needs the new data from the server.
+        if (summary.synced > 0 && !window.location.pathname.startsWith("/notes/")) router.refresh();
+      });
     };
 
     const onVisibility = () => {
@@ -60,7 +65,7 @@ export function OfflineNoteSync({ studentId }: { studentId?: string }): JSX.Elem
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener(NOTE_CONFLICT_EVENT, onConflict);
     };
-  }, [studentId]);
+  }, [router, studentId]);
 
   if (!conflict) {
     return null;

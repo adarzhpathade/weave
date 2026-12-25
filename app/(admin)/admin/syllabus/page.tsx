@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { SyllabusScreen } from "@/components/admin/syllabus/SyllabusScreen";
 import { SyllabusSkeleton } from "@/components/admin/syllabus/SyllabusSkeleton";
+import { FreshOnReturn } from "@/components/ui/FreshOnReturn";
 import { getSessionAdmin } from "@/lib/auth/admin";
 import { getAdminSyllabusData } from "@/lib/db/queries/admin/syllabus";
 
@@ -35,11 +36,13 @@ async function AdminSyllabusContent({
   const openImport = firstParam(params.import) === "1";
 
   return (
-    <SyllabusScreen
-      data={data}
-      initialOpenSubjectId={openSubjectId}
-      initialOpenImport={openImport}
-    />
+    <FreshOnReturn data={data}>
+      <SyllabusScreen
+        data={data}
+        initialOpenSubjectId={openSubjectId}
+        initialOpenImport={openImport}
+      />
+    </FreshOnReturn>
   );
 }
 

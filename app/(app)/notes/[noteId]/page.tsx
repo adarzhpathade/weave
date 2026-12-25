@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
-import { NoteEditorScreen } from "@/components/notes/NoteEditorScreen";
+import { NoteEditorSlot } from "@/components/notes/NoteEditorSlot";
 import { addLink, deleteNote, removeLink, save } from "@/lib/actions/notes";
 import { getSessionStudent } from "@/lib/auth/session";
 import { getNoteEditor, isValidUuid } from "@/lib/db/queries/notes";
@@ -27,7 +27,7 @@ async function NoteDetailContent({ params }: NoteDetailPageProps) {
   }
 
   return (
-    <NoteEditorScreen
+    <NoteEditorSlot
       note={note}
       studentId={student.studentId}
       actions={{ save, addLink, removeLink, deleteNote }}

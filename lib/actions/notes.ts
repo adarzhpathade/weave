@@ -1,7 +1,6 @@
 "use server";
 
 import { and, eq, inArray, sql } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { ActionResult, LinkTarget } from "@/components/notes/types";
 import { getSessionStudent } from "@/lib/auth/session";
@@ -176,15 +175,6 @@ async function validateTargets(
   return { ok: true, data: null };
 }
 
-function revalidateNoteViews(noteIds: string[] = []): void {
-  revalidatePath("/notes");
-  revalidatePath("/home");
-  revalidatePath("/subjects");
-  for (const id of noteIds) {
-    revalidatePath(`/notes/${id}`);
-  }
-}
-
 async function createConflictCopy(input: {
   ownerId: string;
   existingId: string;
@@ -223,7 +213,9 @@ async function createConflictCopy(input: {
     };
   }
 
-  revalidateNoteViews([input.existingId, copy.id]);
+// No revalidatePath in this file: it rebuilds the open page after every auto-save, which swaps
+// a new note's editor for the reading view. NoteEditorScreen refreshes once when it is left.
+
   return {
     ok: true,
     data: {
@@ -346,7 +338,6 @@ export async function save(input: {
             .onConflictDoNothing();
         }
 
-        revalidateNoteViews([inserted.id, ...linkedNoteIds]);
         return {
           ok: true,
           data: {
@@ -470,7 +461,6 @@ export async function save(input: {
       });
     }
 
-    revalidateNoteViews([updated.id]);
     return {
       ok: true,
       data: {
@@ -555,7 +545,6 @@ export async function addLink(input: {
       }
     }
 
-    revalidateNoteViews(target.kind === "note" ? [noteId, target.noteId] : [noteId]);
     return { ok: true, data: null };
   } catch (error) {
     console.error("notes.addLink failed:", error);
@@ -622,7 +611,6 @@ export async function removeLink(input: {
           : and(eq(noteLinks.noteId, noteId), eq(noteLinks.targetNoteId, target.noteId)),
       );
 
-    revalidateNoteViews(target.kind === "note" ? [noteId, target.noteId] : [noteId]);
     return { ok: true, data: null };
   } catch (error) {
     console.error("notes.removeLink failed:", error);
@@ -675,7 +663,6 @@ export async function deleteNote(input: { id: string }): Promise<ActionResult<nu
       };
     }
 
-    revalidateNoteViews();
     return { ok: true, data: null };
   } catch (error) {
     console.error("notes.deleteNote failed:", error);

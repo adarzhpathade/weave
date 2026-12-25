@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AssignmentFormScreen } from "@/components/faculty/assignments/AssignmentFormScreen";
 import { AssignmentFormSkeleton } from "@/components/faculty/assignments/AssignmentFormSkeleton";
+import { FreshOnReturn } from "@/components/ui/FreshOnReturn";
 import { getSessionFaculty } from "@/lib/auth/faculty";
 import { getAssignmentFormOptions } from "@/lib/db/queries/faculty/assignments";
 
@@ -30,12 +31,14 @@ async function NewFacultyAssignmentContent({ searchParams }: NewFacultyAssignmen
   const divisionId = firstParam(resolvedParams.division);
 
   return (
-    <AssignmentFormScreen
-      mode="new"
-      facultyName={faculty.name}
-      options={options}
-      prefill={{ subjectId, divisionId }}
-    />
+    <FreshOnReturn>
+      <AssignmentFormScreen
+        mode="new"
+        facultyName={faculty.name}
+        options={options}
+        prefill={{ subjectId, divisionId }}
+      />
+    </FreshOnReturn>
   );
 }
 

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { StudentsScreen, type StudentStatusFilter } from "@/components/admin/students/StudentsScreen";
 import { StudentsSkeleton } from "@/components/admin/students/StudentsSkeleton";
+import { FreshOnReturn } from "@/components/ui/FreshOnReturn";
 import { getSessionAdmin } from "@/lib/auth/admin";
 import { getAdminStudentsPage } from "@/lib/db/queries/admin/students";
 
@@ -56,15 +57,17 @@ async function AdminStudentsContent({
     openNew && data.divisions.some((d) => d.id === divisionParam) ? divisionParam : null;
 
   return (
-    <StudentsScreen
-      data={data}
-      initialQuery={q}
-      initialDivisionId={validDivisionFilter}
-      initialStatus={status}
-      initialOpenNew={openNew}
-      initialOpenImport={openImport}
-      initialNewDivisionId={defaultNewDivision}
-    />
+    <FreshOnReturn data={data}>
+      <StudentsScreen
+        data={data}
+        initialQuery={q}
+        initialDivisionId={validDivisionFilter}
+        initialStatus={status}
+        initialOpenNew={openNew}
+        initialOpenImport={openImport}
+        initialNewDivisionId={defaultNewDivision}
+      />
+    </FreshOnReturn>
   );
 }
 

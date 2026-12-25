@@ -2,11 +2,11 @@ import { expect, test } from "@playwright/test";
 import { assertSafeE2eTarget, getDemoStudentEmail } from "./helpers";
 
 test("student end-to-end journey: sign-in, menu, offline note sync, delete, sign-out", async ({
-  test.setTimeout(90_000); // One long journey: sign-in to sign-out.
   page,
   context,
   baseURL,
 }) => {
+  test.setTimeout(90_000); // One long journey: sign-in to sign-out.
   assertSafeE2eTarget(baseURL ?? "http://localhost:3000");
 
   const consoleErrors: string[] = [];

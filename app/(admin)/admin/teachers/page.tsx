@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { TeachersScreen } from "@/components/admin/teachers/TeachersScreen";
 import { TeachersSkeleton } from "@/components/admin/teachers/TeachersSkeleton";
+import { FreshOnReturn } from "@/components/ui/FreshOnReturn";
 import { getSessionAdmin } from "@/lib/auth/admin";
 import { getAdminTeachersData } from "@/lib/db/queries/admin/teachers";
 
@@ -36,12 +37,14 @@ async function AdminTeachersContent({
   const openImport = firstParam(params.import) === "1";
 
   return (
-    <TeachersScreen
-      data={data}
-      initialOpenId={openId}
-      initialOpenNew={openNew}
-      initialOpenImport={openImport}
-    />
+    <FreshOnReturn data={data}>
+      <TeachersScreen
+        data={data}
+        initialOpenId={openId}
+        initialOpenNew={openNew}
+        initialOpenImport={openImport}
+      />
+    </FreshOnReturn>
   );
 }
 

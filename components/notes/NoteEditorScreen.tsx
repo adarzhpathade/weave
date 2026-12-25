@@ -132,10 +132,13 @@ export function NoteEditorScreen({
   note,
   studentId = "",
   actions,
+  onAddressChange,
 }: {
   note: NoteEditorData;
   studentId?: string;
   actions: NoteEditorActions;
+  /** Called just before the editor puts another note id in the address. */
+  onAddressChange?: (noteId: string) => void;
 }) {
   const router = useRouter();
   const online = useOnlineStatus();
@@ -178,6 +181,8 @@ export function NoteEditorScreen({
   const savingRef = useRef(false);
   const dirtyRef = useRef(false);
   const mountedRef = useRef(true);
+  /** Something was stored since the last refresh, so lists elsewhere are out of date. */
+  const changedRef = useRef(false);
   const flushRef = useRef<() => Promise<void>>(async () => {});
 
   useEffect(() => {
@@ -198,6 +203,14 @@ export function NoteEditorScreen({
     return clientNoteIdRef.current;
   }, []);
 
+  const showAddress = useCallback(
+    (id: string) => {
+      onAddressChange?.(id);
+      window.history.replaceState(null, "", `/notes/${id}`);
+    },
+    [onAddressChange],
+  );
+
   // After a conflict this editor goes on with the copy. Staying on the original would let the
   // next keystroke overwrite the newer version that was saved elsewhere.
   const switchToCopy = useCallback(
@@ -215,9 +228,9 @@ export function NoteEditorScreen({
       setLinks([]);
       setTitle(draftRef.current.title);
       setConflict({ originalId });
-      window.history.replaceState(null, "", `/notes/${copy.id}`);
+      showAddress(copy.id);
     },
-    [],
+    [showAddress],
   );
 
   // Hydrate unsynced local draft from IndexedDB on mount and listen for background sync completions.
@@ -271,7 +284,7 @@ export function NoteEditorScreen({
       baseUpdatedAtRef.current = detail.updatedAt;
       setNoteId(detail.serverId);
       if (wasNew && mountedRef.current) {
-        window.history.replaceState(null, "", `/notes/${detail.serverId}`);
+        showAddress(detail.serverId);
       }
       if (!dirtyRef.current && !savingRef.current) {
         setSave({ kind: "saved" });
@@ -303,7 +316,7 @@ export function NoteEditorScreen({
       window.removeEventListener(NOTE_SYNCED_EVENT, onSynced);
       window.removeEventListener(NOTE_CONFLICT_EVENT, onConflict);
     };
-  }, [note.id, studentId, switchToCopy]);
+  }, [note.id, showAddress, studentId, switchToCopy]);
 
   const updateLinks = useCallback((next: (current: NoteLinkChip[]) => NoteLinkChip[]) => {
     linksRef.current = next(linksRef.current);
@@ -321,7 +334,9 @@ export function NoteEditorScreen({
       if (!result.ok) {
         updateLinks((current) => current.filter((l) => linkKey(l) !== linkKey(link)));
         setLinkError(result.error.message);
+        return;
       }
+      changedRef.current = true;
     },
     [updateLinks],
   );
@@ -342,10 +357,20 @@ export function NoteEditorScreen({
           return copy;
         });
         setLinkError(result.error.message);
+        return;
       }
+      changedRef.current = true;
     },
     [updateLinks],
   );
+
+  // Notes, Home and Subjects show this note too. Refresh them once the student has left the editor
+  // and the last save is through; doing it while typing would rebuild this page.
+  const refreshIfLeft = useCallback(() => {
+    if (mountedRef.current || !changedRef.current || savingRef.current || dirtyRef.current) return;
+    changedRef.current = false;
+    router.refresh();
+  }, [router]);
 
   const saveLocally = useCallback(
     async (effectiveId: string, t: string, b: string) => {
@@ -474,6 +499,7 @@ export function NoteEditorScreen({
           await removeOfflineNote(offlineEntryKey(studentId, effectiveId)).catch(() => {});
         }
 
+        changedRef.current = true;
         isNewRef.current = false;
         idRef.current = result.data.id;
         clientNoteIdRef.current = result.data.id;
@@ -485,7 +511,7 @@ export function NoteEditorScreen({
         }
 
         if (wasNew) {
-          if (mountedRef.current) window.history.replaceState(null, "", `/notes/${result.data.id}`);
+          if (mountedRef.current) showAddress(result.data.id);
           const sent = new Set(sentLinks.map(linkKey));
           const now = new Set(linksRef.current.map(linkKey));
           linksRef.current.forEach((link) => {
@@ -517,7 +543,17 @@ export function NoteEditorScreen({
         setSave({ kind: "saved" });
       }
     }
-  }, [getEffectiveId, persistAdd, persistRemove, saveLocally, studentId, switchToCopy]);
+    refreshIfLeft();
+  }, [
+    getEffectiveId,
+    persistAdd,
+    persistRemove,
+    refreshIfLeft,
+    saveLocally,
+    showAddress,
+    studentId,
+    switchToCopy,
+  ]);
 
   useEffect(() => {
     flushRef.current = flush;
@@ -545,8 +581,9 @@ export function NoteEditorScreen({
       window.removeEventListener("beforeunload", onBeforeUnload);
       if (timerRef.current) void flush();
       if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+      refreshIfLeft();
     };
-  }, [flush]);
+  }, [flush, refreshIfLeft]);
 
   function changeTitle(value: string) {
     setTitle(value);
@@ -722,6 +759,7 @@ export function NoteEditorScreen({
       setDeleteState({ busy: false, error: result.error.message });
       return;
     }
+    changedRef.current = true;
     router.replace("/notes");
   }
 
