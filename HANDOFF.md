@@ -1,39 +1,38 @@
 # HANDOFF — start here (new session)
 
-> Last updated 2026-12-23 (night). Previous handoff: 2026-12-18.
+> Last updated 2026-12-26. Previous handoff: 2026-12-23.
 > Read this, then `AGENTS.md`, `CLAUDE.md`, `NOTES.md` (decision log) and
-> `docs/changes/2026-12-23-faculty-app.md` + `docs/changes/2026-12-23-release-and-docs.md`.
+> `docs/changes/2026-12-26-integration-and-note-fixes.md`.
 > Update this file at the end of each session.
 
 ## Where we are
-- **App:** **Weave**, a PWA for the CSIT department. Student side: syllabus with progress, private linked notes, assignments, notifications, graph. Teacher side: marking, assignments, announcements, class progress.
+- **App:** **Weave**, a PWA for the CSIT department: student app, teacher app, admin app, AI features.
 - **Scope (user, 2026-12-10):** Semester 5 (RGPV), mock data only.
-- **Live:** https://weave-sigma-sepia.vercel.app (public). Demo student sign-in `demo.student@weave.test`, no code. Every merge to `main` deploys (Vercel project `weave`, team `adarz`). Share only the sigma-sepia address.
-- **Static pages:** team `/team/index.html`, deck `/deck/index.html`, ER `/er/index.html`.
+- **Live:** https://weave-sigma-sepia.vercel.app (public) still runs the release of 2026-12-23. Demo student `demo.student@weave.test`, no code. Every merge to `main` deploys (Vercel project `weave`, team `adarz`).
 - **Repo:** https://github.com/adarzhpathade/weave (public; squash-merge).
 - **Faculty credits (user rule):** every academic doc names Guide **Prof. Shweta Gupta** and Coordinators **Prof. Chanchal Bansal**, **Prof. Nidhi Nigam**.
 
-## Released on 2026-12-23
-| PR | What |
-|---|---|
-| #31 | Whole teacher app: UI + backend (tables, sign-in, access checks, marking, assignments, announcements, PDF upload) |
-| #30 | Graph: desktop layout + student progress |
-| #32 | Dark palette "Warm Charcoal" |
-| #33 | Notes: masonry wall + By subject view |
-| docs PR | Academic documents, task files, this handoff |
+## Ready, not released: branch `feat/ai` (worktree `../weave-wt/faculty-app`)
+One branch holds everything since the last release:
+- **AI:** teacher Materials (PDF), tutor with sources, quizzes. Details: `docs/ai.md`.
+- **Admin app** `/admin`: students, teachers, syllabus, classes, CSV import. Details: `docs/admin.md`.
+- **Student finish:** onboarding with electives, offline notes, install and update messages, announcement switch, rate limits, security headers.
+- **Graph:** pan and zoom.
+- **Note fixes:** a second "New note" opened the previous note and overwrote it, and a new note jumped to reading view after its second save. The code on `main` has the same pattern, so **the live app very likely has both bugs**.
 
-- Live database: migration `0001_useful_shriek` applied (adds `faculty_teaching` only; existing data unchanged).
-- **Checked before merging, on one combined copy (dev database):** typecheck, lint (`app components lib proxy.ts`), 228 tests, production build, browser pass at 1440 px (dark + light) and 390 px.
-- **Checked on the live site:** demo student sign-in, Home, Notes, Graph, Assignments, Subjects, Profile, new palette, By subject. `/faculty` sends signed-out visitors to login and a student to Home. Storage accepts browser uploads (preflight only).
-- **Not checked on live:** a real email-code sign-in, any teacher page, a real PDF upload, push on a real phone. No load test exists.
+**Checked on 2026-12-26 (dev database, production build, fake AI provider):** types, lint, 415 unit tests, 8 repo end-to-end tests (phone + desktop), and browser tests of onboarding, offline notes, conflicts, update toast, quiz, chats, admin work, teacher forms and marking.
 
-## Teacher side: what is missing before a teacher can use it
-**No teacher can use the live teacher side yet.** The live database has one seeded placeholder faculty user, no `faculty_teaching` rows, and there is no admin screen.
-1. Get from the user, per teacher: name, email, subjects, divisions.
-2. On live, insert one `users` row per teacher (`id` has no default: generate a UUID; `role = 'faculty'`; email in lower case) and one `faculty_teaching` row per (subject, division). Show the user the exact rows and get a yes first.
-3. Sign in with a real code and check Today, one marking page and one PDF.
-- **Never run `db:seed` on live** (it adds fake students and notes). **Keep `DEMO_FACULTY_EMAIL` unset in production** (that account signs in without a code).
-- Announcing or adding an assignment on live can send a push to real devices.
+**Not tested:** real AI answers (no keys), push on a real phone, install on iOS, load test, Lighthouse, a real email code.
+
+### Release steps (each needs a yes from the user)
+1. Push `feat/ai`, open the PR.
+2. Live database: apply `0002_dear_captain_britain`, then `0003_student_finish`, **before** the merge.
+3. Vercel: Groq and Gemini keys. Without them the AI pages say that AI is not set up; the rest works.
+4. Merge (this deploys). Create the first admin with `lib/db/createAdmin.ts` (`docs/admin.md`).
+5. The admin adds the teachers in `/admin/teachers`; test one marking page with a real code.
+6. Reminder schedule for `/api/cron/push-reminders`, 8 AM Asia/Kolkata. It sends pushes to real devices.
+- **Never run `db:seed` on live.** Keep `DEMO_FACULTY_EMAIL` and `DEMO_ADMIN_EMAIL` unset in production (those accounts sign in without a code).
+- Existing students see the onboarding once after the release (`students.onboarded_at` is empty).
 
 ### Rules of the teacher UI (user decisions, do not change)
 - The floating pill that expands into the menu stays at every width. No sidebar.
@@ -41,39 +40,36 @@
 - Before a layout or nav change across several pages: restate it in 2–3 lines and wait for a yes.
 - Desktop first; phones work but are not polished.
 
-### Known gaps
-- Signing out does not warn about unsaved marks (every link does: `useLeaveGuard`).
+## Other work
+1. **PR #27 (PYQs, Farhin):** merge `main` in after the release, renumber its migration to `0004`, resolve `relations.ts`, `seed/index.ts`, `queries/index.ts`, `NOTES.md`. Its data must reach live through a targeted insert, not the full seed.
+2. **Aashi Sajjan:** tasks f1, f2 and the admin import are built. Give a new task.
+
+## Known gaps
 - "Read" on an announcement counts only after the student taps "Mark all read".
-- No separate push switch for announcements in Profile. No admin tools.
+- Reading a notification while writing a new note reloads that page into reading view. Nothing is lost.
+- New pages with a form need `components/ui/FreshOnReturn.tsx` (Next keeps left pages alive).
 
-## Work in flight
-1. **Graph canvas (pan/zoom)** — `feat/g1b-graph-canvas` (b028be5), pushed, worker done, **not reviewed visually**. It was stacked on #30, which is now squashed, so move it first: `git rebase --onto origin/main f516b8d feat/g1b-graph-canvas`. Spec: `tasks/g1b-graph-canvas.md`. Expect conflicts in `app/globals.css`. Let the user try pan/zoom before merging.
-2. **PR #27 (PYQs, Farhin)** — conflicts with `main`. Its migration is also numbered `0001`: merge `main` in, drop its `0001_messy_patriot.sql` + snapshot + journal entry, run `npm run db:generate` to get `0002`, resolve `relations.ts`, `seed/index.ts`, `queries/index.ts`, `NOTES.md`. Apply the migration on live **before** merging. Its data must reach live through a targeted insert, not the full seed.
-3. **Team page** `public/team/data.js` — still says 16 Dec; needs the PRs above, 228 tests and the faculty panel as done.
-4. **Aashi Sajjan** — tasks f1/f2 (faculty sign-in, marking) are covered by #31: tell them to stop, give a new task (admin import of teachers and students fits).
+## Open questions for the user
+1. Teacher names, emails, subjects and divisions. Real submission date?
+2. **Paper overclaims:** the paper and abstract claim a 200-user load test and a usability study. Neither was done. Reword as planned work? Do not submit the paper until then. Old numbers in the posters too.
+3. Report chapter 3 says no formal student survey was done: true?
+4. Keep the department name in all documents, or remove it as in paper III-A?
+5. Desktop redesign of Subjects, Assignments and Profile: wanted?
 
-## Open questions for the user (asked, not answered)
-1. Teacher names, emails, subjects and divisions (see above).
-2. Real submission date?
-3. **Paper overclaims:** the paper and abstract say the AI tutor works and that a 200-user load test and a usability study were done. None exist. Reword as planned work? Until then do not submit the paper. Old numbers in the docs too: posters say 70 tests, 19 tables and "Faculty tools next"; now 228 tests, 20 tables and a built teacher app.
-4. Report chapter 3 says no formal student survey was done: true?
-5. Keep the department name in all documents, or remove it as in paper III-A?
-
-## Next steps (in order)
-1. Add the real teachers on live and test with one of them.
-2. Paper and poster corrections once question 3 is answered.
-3. Graph canvas review → PR. PR #27 → migrate → merge → PYQ view in Subject → Unit.
-4. Team page update; new task for Aashi Sajjan; announcements task for Aashi Bindal.
-5. Reminder schedule for `/api/cron/push-reminders` (none set yet).
-6. Load test, accessibility and Lighthouse runs (needed for the paper's numbers).
-7. Phone polish of the teacher side; desktop polish of Subjects, Assignments, Profile.
+## Next steps
+1. User tries the build locally → release steps above.
+2. Real keys → check answer quality, the off-topic limit (0.6), quiz quality, Groq to Gemini fallback.
+3. Load test (`tests/load/`), Lighthouse, accessibility.
+4. Paper and poster corrections. PR #27.
 
 ## Local setup
-- **Teacher app locally:** worktree `../weave-wt/faculty-app` has its own real `node_modules` and a `.env.local` pointing at the **dev** database (it has `DEMO_FACULTY_EMAIL`). `npx next dev -p 3147`, sign in as `demo.faculty@weave.test`. Low on memory: `npx next build && npx next start -p 3147`.
+- **Run it:** worktree `../weave-wt/faculty-app` has its own `node_modules` and a `.env.local` for the **dev** database. `npx next build && npx next start -p 3147`. Sign in without a code: `demo.student@weave.test`, `demo.faculty@weave.test`, `demo.admin@weave.test`.
+- **End-to-end tests:** `E2E_BASE_URL=http://localhost:3147` and the three `DEMO_…_EMAIL` variables, then `npx playwright test --workers=2`.
 - **The root checkout's `.env.local` points at the LIVE database and storage**, and `spawn.sh` copies it into worker worktrees. Never run seed, tests that write, or experiments there. Vercel previews also use the live database.
-- `git stash list` in the root checkout: "pre-release working copy 2026-12-23" is a safety copy of what was committed in #30, #32, #33 and the docs PR. Drop it when the user agrees.
+- Pages look slow locally (1 to 5 s) because data comes from Singapore. The live app runs in the same region as the database.
+- `git stash list` in the root checkout: "pre-release working copy 2026-12-23" is a safety copy. Drop it when the user agrees.
 - `docs/academic/poster-technical/` and `docs/changes/2026-11-24-technical-poster.md` stay uncommitted on purpose: another team's poster.
-- About 35 finished worktrees (`../weave-wt/t*`) and their branches can be removed after a yes from the user. `faculty-trial/node_modules` is a junction into `faculty-app`: remove it only with `cmd /c rmdir`. Keep `faculty-app` and `g1b-graph-canvas`.
+- About 40 finished worktrees and their branches can be removed after a yes from the user. Several `node_modules` are junctions into `faculty-app`: remove them only with `cmd /c rmdir`. Keep `faculty-app`.
 
 ## How we work (user rules — don't re-ask)
 - Simple English. Decide implementation details, log them in `NOTES.md`. Ask before public or irreversible actions.
