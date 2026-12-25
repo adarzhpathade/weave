@@ -40,3 +40,6 @@ design/references/*
 .vercel
 .env*
 !.env.example
+
+# k6 student sessions (signed tokens)
+tests/load/sessions.json
