@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { NoteEditorScreen } from "@/components/notes/NoteEditorScreen";
+import { NoteEditorSlot } from "@/components/notes/NoteEditorSlot";
 import { addLink, deleteNote, removeLink, save } from "@/lib/actions/notes";
 import { getSessionStudent } from "@/lib/auth/session";
 import { getNoteEditor } from "@/lib/db/queries/notes";
@@ -23,7 +23,7 @@ async function NewNoteContent({ searchParams }: NewNotePageProps) {
     redirect("/login?expired=1");
   }
 
-  return <NoteEditorScreen note={note} actions={{ save, addLink, removeLink, deleteNote }} />;
+  return <NoteEditorSlot note={note} actions={{ save, addLink, removeLink, deleteNote }} />;
 }
 
 export default function NewNotePage({ searchParams }: NewNotePageProps) {
