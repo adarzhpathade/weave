@@ -80,7 +80,7 @@ export function MaterialsScreen({ data, initialSubject = null }: MaterialsScreen
           {data.items.length > 0 ? (
             <label
               htmlFor={searchId}
-              className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-pill border border-line bg-surface px-4 text-small text-muted transition-colors duration-fast focus-within:border-ink md:max-w-sm"
+              className="flex h-11 w-full min-w-0 items-center gap-2.5 rounded-pill border border-line bg-surface px-4 text-small text-muted transition-colors duration-fast focus-within:border-ink md:w-auto md:max-w-sm md:flex-1"
             >
               <SearchIcon className="size-4 flex-none" />
               <span className="sr-only">Search materials</span>

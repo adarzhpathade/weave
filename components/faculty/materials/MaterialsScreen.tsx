@@ -904,7 +904,7 @@ export function MaterialsScreen({ data, teaching, openNew }: MaterialsScreenProp
             }
           />
         ) : (
-          <div className="grid min-w-0 gap-5">
+          <div className="grid min-w-0 grid-cols-1 gap-5">
             <div
               style={step(1)}
               className="stagger flex animate-fade-up flex-col gap-3 border-y border-line py-3 lg:flex-row lg:items-center lg:justify-between"
