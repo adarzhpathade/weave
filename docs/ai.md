@@ -10,7 +10,7 @@ The code is the source of truth. This page describes it.
 | Feature | Who | What it does | State on this branch |
 |---|---|---|---|
 | Teacher materials | Teacher uploads, student reads | PDF upload. The text is indexed for the AI | Teacher and student screens built (`/faculty/materials`, `/materials`) |
-| AI tutor | Student | Answers from class material and the student's own notes, with sources | Server built (`POST /api/tutor`, page query, delete conversation). The `/tutor` screen (task `ai7`) is **not on this branch yet**, so the menu link shows "Coming next" |
+| AI tutor | Student | Answers from class material and the student's own notes, with sources | Built: `POST /api/tutor`, `/tutor` screen with chat list, sources panel, stop and delete |
 | Practice quizzes | Student | Multiple-choice questions from teacher material. Scores count in progress | Built (`/quizzes`, `/quizzes/[quizId]`) |
 
 ## Models and fallback

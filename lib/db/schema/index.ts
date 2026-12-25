@@ -2,6 +2,7 @@ export * from "./ai";
 export * from "./announcements";
 export * from "./assignments";
 export * from "./college";
+export * from "./limits";
 export * from "./notes";
 export * from "./people";
 export * from "./push";

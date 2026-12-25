@@ -51,7 +51,7 @@ Navigation: floating **menu pill** (opens a full-screen menu with all sections a
 
 ## Later (only after the core is finished and the faculty side exists)
 - **Teacher materials** (PDF upload and reading): built on branch `feat/ai`, not live yet.
-- **AI tutor** answering only from faculty material + own notes: server built on branch `feat/ai`, screen not on it yet, not live.
+- **AI tutor** answering only from faculty material + own notes: built on branch `feat/ai`, not live yet.
 - **Practice quizzes** per unit/topic (feed into progress): built on branch `feat/ai`, not live yet.
 - **Advanced graph view** (React Flow interactive layout; simple SVG tree is already built).
 - **Editing notes offline** (reading offline is in the core PWA).

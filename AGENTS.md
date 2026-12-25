@@ -11,7 +11,7 @@
 **Weave** is an installable PWA for the students of the CSIT department (programs CSIT and CY, 2nd–4th year).
 It shows their syllabus (Semester → Subject → Unit → Topic) with progress, lets them write private notes linked to topics and other notes,
 and keeps their assignments and deadlines in front of them with push reminders.
-AI features (teacher materials, tutor, quizzes) are extras built on branch `feat/ai` (tutor screen still open), not live yet; a simple SVG graph view is built (interactive tree with notes as diamonds; React Flow layout later).
+AI features (teacher materials, tutor, quizzes) are extras built on branch `feat/ai` (all screens built), not live yet; a simple SVG graph view is built (interactive tree with notes as diamonds; React Flow layout later).
 
 > *"Weave connects your syllabus, your notes and your deadlines into one fabric, and shows you what you know and what you're missing."*
 

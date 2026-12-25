@@ -1,7 +1,7 @@
 # AI features: teacher materials, tutor server, practice quizzes
 - Date / tool + model / branch: 2026-12-24. Code: tasks `ai1`–`ai6` and `ai8` (planned model in their task files: `gemini-4-hydrogen-high`), merged into `feat/ai`. Docs: Claude Code, Claude Sonnet 5.6, `feat/ai9-docs`.
 
-Status: not live. No check with real AI keys, no measurement, no load test. The tutor screen (`ai7`) is not on this branch.
+Status: not live. No check with real AI keys, no measurement, no load test. The tutor screen (`ai7`) is merged into the same branch.
 
 ## What changed
 The code list comes from reading the code and the task files, not from a git diff. It may miss a file.
@@ -39,10 +39,9 @@ Docs (this session):
 No tokens, spacing, type or motion values were reviewed or changed in the docs session.
 
 ## Assumptions
-Also in `NOTES.md`: daily limits, similarity bars, chunk and answer sizes, topic coverage with quizzes, notes indexed only on a question, scanned PDFs stay readable, migration `0002`, PR #27 moves to `0003`.
+Also in `NOTES.md`: daily limits, similarity bars, chunk and answer sizes, topic coverage with quizzes, notes indexed only on a question, scanned PDFs stay readable, migration `0002`, PR #27 moves to `0004` (`0003_student_finish` is taken).
 
 ## Not done / follow-ups
-- Tutor screen (`ai7`); update `docs/ai.md`, `roadmap.md` and `PROJECT_OVERVIEW.md` when it is merged.
 - Check with real keys; tune the similarity bars.
 - Check free-tier limits against the daily caps.
 - Check Google's and Groq's data terms before real students use it.

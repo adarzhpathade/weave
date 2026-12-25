@@ -1,4 +1,13 @@
-import { boolean, index, pgEnum, pgTable, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  index,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { divisions, programs } from "./college";
 import { timestamps } from "./common";
 import { subjects } from "./syllabus";
@@ -36,6 +45,9 @@ export const students = pgTable(
     notifyDeadline: boolean("notify_deadline").notNull().default(true),
     notifyNewAssignment: boolean("notify_new_assignment").notNull().default(true),
     notifyStatus: boolean("notify_status").notNull().default(true),
+    notifyAnnouncement: boolean("notify_announcement").notNull().default(true),
+    // Null until the student has finished (or skipped) the first-run onboarding.
+    onboardedAt: timestamp("onboarded_at", { withTimezone: true }),
     ...timestamps,
   },
   (table) => [

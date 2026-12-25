@@ -96,4 +96,7 @@ Newest at the bottom. Format: `- YYYY-MM-DD — decision/assumption — why`.
 - 2026-12-24 — Notes are indexed only when their owner asks a tutor question (up to 40 changed notes), never on auto-save. — fewer calls, and note text is not sent out unless the student uses the tutor.
 - 2026-12-24 — Scanned PDFs are marked failed for AI but students can still open them. — no OCR; the file is still useful.
 - 2026-12-24 — Migration `0002_dear_captain_britain` (pgvector + AI tables) must be applied before `feat/ai` goes live. — the new code needs these tables.
-- 2026-12-24 — PR #27 (PYQs) must renumber its migration to `0003`. — `0001` and `0002` are taken.
+- 2026-12-24 — PR #27 (PYQs) must renumber its migration to `0004`. — `0001` to `0003` are taken.
+- 2026-12-25 — Migration `0003_student_finish`: `students.notify_announcement`, `students.onboarded_at`, table `rate_limits`. Applied on the dev database only. — onboarding, the announcement switch and rate limits need them.
+- 2026-12-25 — Rate limits are fixed windows counted in Postgres (`lib/rateLimit.ts`), subjects stored hashed. — in-memory counters do not hold across Vercel instances; no new service needed.
+- 2026-12-25 — Sign-in lookup order: admin, student, teacher. One email has one role. — `users.email` is unique.
