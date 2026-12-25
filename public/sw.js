@@ -13,6 +13,9 @@ const NETWORK_TIMEOUT_MS = 3000;
 // Only /offline is precached: "/" and "/login" redirect depending on the session,
 // and a cached redirect breaks navigations (and can make install fail).
 const SHELL_URLS = ["/offline"];
+// Saved in the background after sign-in, so they open offline even if never visited before.
+const CORE_PAGES = ["/home", "/notes", "/assignments"];
+const CORE_PAGE_MAX_AGE_MS = 12 * 60 * 60 * 1000;
 const NO_CACHE_PREFIXES = ["/admin", "/faculty", "/onboarding", "/login", "/tutor"];
 
 self.addEventListener("install", (event) => {
@@ -40,10 +43,35 @@ self.addEventListener("message", (event) => {
   }
   if (type === "CLEAR_PAGE_CACHE") {
     event.waitUntil(clearCachedPages());
+    return;
+  }
+  if (type === "SAVE_CORE_PAGES") {
+    event.waitUntil(saveCorePages());
   }
 });
 
+// Goes up on every clear, so a page still loading at sign-out is not saved afterwards.
+let clearCount = 0;
+
+async function saveCorePages() {
+  const startedAt = clearCount;
+  const cache = await caches.open(SHELL_CACHE);
+  for (const path of CORE_PAGES) {
+    const cached = await cache.match(path);
+    const savedAt = cached ? Date.parse(cached.headers.get("date") ?? "") : NaN;
+    if (Date.now() - savedAt < CORE_PAGE_MAX_AGE_MS) continue;
+    try {
+      const response = await fetch(path, { headers: { Accept: "text/html" } });
+      if (clearCount !== startedAt) return;
+      if (response.ok && !response.redirected) await cache.put(path, response);
+    } catch {
+      return; // Offline: the next app start tries again.
+    }
+  }
+}
+
 async function clearCachedPages() {
+  clearCount += 1;
   const cache = await caches.open(SHELL_CACHE);
   const requests = await cache.keys();
   await Promise.all(
@@ -111,8 +139,9 @@ async function cacheFirstAsset(request, event) {
 function networkFirstPage(request, event) {
   let timedOut = false;
 
+  const startedAt = clearCount;
   const fetchPromise = fetch(request).then((response) => {
-    if (response.ok && !response.redirected) {
+    if (response.ok && !response.redirected && clearCount === startedAt) {
       const clone = response.clone();
       caches.open(SHELL_CACHE).then((cache) => cache.put(request, clone));
     }

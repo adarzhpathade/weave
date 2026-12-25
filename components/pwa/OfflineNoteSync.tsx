@@ -38,11 +38,19 @@ export function OfflineNoteSync({ studentId }: { studentId?: string }): JSX.Elem
       const detail = (event as CustomEvent<ConflictNotice>).detail;
       if (!detail) return;
       // If the user is actively viewing that exact note in NoteEditorScreen, let the editor banner show it.
-      if (window.location.pathname === `/notes/${detail.originalNoteId}`) return;
+      // The editor may already have moved on to the copy.
+      const path = window.location.pathname;
+      if (path === `/notes/${detail.originalNoteId}` || path === `/notes/${detail.copyId}`) return;
       setConflict(detail);
     };
 
     triggerSync();
+    // Navigation inside the app never loads full pages, so ask for the offline copies here.
+    if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
+      void navigator.serviceWorker.ready.then((registration) => {
+        registration.active?.postMessage({ type: "SAVE_CORE_PAGES" });
+      });
+    }
     window.addEventListener("online", triggerSync);
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener(NOTE_CONFLICT_EVENT, onConflict);

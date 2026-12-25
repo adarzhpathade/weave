@@ -150,6 +150,7 @@ export function NoteEditorScreen({
   const [poppedKey, setPoppedKey] = useState<string | null>(null);
   const [linkError, setLinkError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const deleteBoxRef = useRef<HTMLDivElement>(null);
   const [deleteState, setDeleteState] = useState<{ busy: boolean; error: string | null }>({
     busy: false,
     error: null,
@@ -699,6 +700,11 @@ export function NoteEditorScreen({
     });
   }
 
+  // On phones the box opens at the end of the page, where the menu pill would cover it.
+  useEffect(() => {
+    if (confirmDelete) deleteBoxRef.current?.scrollIntoView({ block: "nearest" });
+  }, [confirmDelete]);
+
   async function confirmDeleteNote() {
     const id = idRef.current;
     if (!id || !online) return;
@@ -1132,7 +1138,12 @@ export function NoteEditorScreen({
       {noteId ? (
         <div className="mt-2 grid gap-2 lg:hidden">
           {confirmDelete ? (
-            <div role="alertdialog" className="grid gap-2.5 rounded-md border border-missing bg-app p-4">
+            <div
+              ref={deleteBoxRef}
+              role="alertdialog"
+              aria-label="Delete this note?"
+              className="grid scroll-mb-28 gap-2.5 rounded-md border border-missing bg-app p-4"
+            >
               <b className="flex items-center gap-2 before:size-2 before:rounded-full before:bg-missing">Delete this note?</b>
               <p className="text-small text-muted">This can&apos;t be undone. Its links go with it.</p>
               {deleteState.error ? <p className="text-small font-semibold text-ink">{deleteState.error}</p> : null}
