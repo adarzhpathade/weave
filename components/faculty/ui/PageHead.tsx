@@ -36,7 +36,7 @@ export function PageHead({ label, title, muted, back, actions, className }: Page
             <Link
               href={backHref}
               aria-label={backLabel}
-              className="grid size-10 flex-none place-items-center rounded-full border border-line bg-surface text-ink transition duration-fast ease-out hover:border-ink active:scale-90"
+              className="grid size-11 flex-none place-items-center rounded-full border border-line bg-surface text-ink transition duration-fast ease-out hover:border-ink active:scale-90 lg:size-10"
             >
               <BackIcon className="size-5" />
             </Link>

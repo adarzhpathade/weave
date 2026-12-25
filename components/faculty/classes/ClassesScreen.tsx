@@ -163,7 +163,7 @@ function ClassFolderCard({
           href={classHref}
           data-panel-trigger
           aria-label={`Open ${cls.subjectName}, ${cls.divisionName}`}
-          className="absolute top-5 right-5 z-10 grid size-10 place-items-center rounded-full bg-night text-on-night transition-transform duration-base ease-spring hover:scale-105 focus-visible:scale-105 active:scale-95"
+          className="absolute top-5 right-5 z-10 grid size-11 place-items-center rounded-full bg-night text-on-night transition-transform duration-base ease-spring hover:scale-105 focus-visible:scale-105 active:scale-95 lg:size-10"
         >
           <ArrowIcon className="size-4.5" />
         </Link>

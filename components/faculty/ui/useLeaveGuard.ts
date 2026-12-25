@@ -8,15 +8,25 @@ function normalizePath(pathname: string): string {
 
 /**
  * Intercepts plain left-clicks on internal `<a href>` links anywhere in the document
- * (including navigation links outside the page container) while `active` is true.
+ * (including navigation links outside the page container) and optional sign-out form
+ * submissions in the navigation menu while `active` is true.
  * Calls `event.preventDefault()` without stopping propagation so menus can still close.
  */
-export function useLeaveGuard(active: boolean, onAttempt: (href: string) => void): void {
+export function useLeaveGuard(
+  active: boolean,
+  onAttempt: (href: string) => void,
+  onSignOut?: () => void,
+): void {
   const onAttemptRef = useRef(onAttempt);
+  const onSignOutRef = useRef(onSignOut);
 
   useEffect(() => {
     onAttemptRef.current = onAttempt;
   }, [onAttempt]);
+
+  useEffect(() => {
+    onSignOutRef.current = onSignOut;
+  }, [onSignOut]);
 
   useEffect(() => {
     if (!active) return;
@@ -65,9 +75,21 @@ export function useLeaveGuard(active: boolean, onAttempt: (href: string) => void
       onAttemptRef.current(`${url.pathname}${url.search}${url.hash}`);
     }
 
+    function handleSubmit(event: SubmitEvent) {
+      if (event.defaultPrevented || !onSignOutRef.current) return;
+      const form = event.target instanceof HTMLFormElement ? event.target : null;
+      if (!form) return;
+      if (!form.closest('#faculty-menu, [role="dialog"][aria-label="Menu"]')) return;
+
+      event.preventDefault();
+      onSignOutRef.current();
+    }
+
     document.addEventListener("click", handleClick, true);
+    document.addEventListener("submit", handleSubmit, true);
     return () => {
       document.removeEventListener("click", handleClick, true);
+      document.removeEventListener("submit", handleSubmit, true);
     };
   }, [active]);
 }

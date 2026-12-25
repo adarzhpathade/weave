@@ -144,7 +144,7 @@ function AllMarkedHero({
 
         <div className="flex flex-col gap-4 border-t border-night-line pt-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
           {nextDue ? (
-            <p className="flex min-w-0 flex-1 items-baseline gap-2 font-mono text-mono text-on-night/70">
+            <p className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-1 font-mono text-mono text-on-night/70 sm:flex-nowrap">
               <span className="flex-none">{`Next · ${dueText(nextDue.dueAt, now)}`}</span>
               <span aria-hidden="true" className="flex-none">
                 ·

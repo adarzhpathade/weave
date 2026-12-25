@@ -87,7 +87,7 @@ export function AnnouncementRow({
                 target="_blank"
                 rel="noopener"
                 data-panel-trigger
-                className="relative z-10 mt-0.5 inline-flex max-w-full items-center gap-1.5 justify-self-start rounded-pill border border-line bg-app px-2.5 py-1 font-mono text-mono text-ink transition-colors duration-fast hover:border-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                className="relative z-10 mt-0.5 inline-flex min-h-11 max-w-full items-center gap-1.5 justify-self-start rounded-pill border border-line bg-app px-2.5 py-1 font-mono text-mono text-ink transition-colors duration-fast hover:border-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink lg:min-h-0"
               >
                 <PaperclipIcon className="size-3.5 flex-none text-muted" />
                 <span className="truncate">{item.fileName}</span>

@@ -119,7 +119,7 @@ export function MarkingCompactSummary({
           <button
             type="button"
             onClick={onFillRemaining}
-            className="inline-flex min-h-10 min-w-0 shrink items-center justify-center rounded-pill stroke-field border-line bg-transparent px-3.5 py-1.5 text-center text-hint leading-snug font-bold text-ink transition duration-fast ease-out select-none hover:border-ink active:scale-95 sm:text-small md:order-4 md:h-10 md:flex-none md:px-4 md:py-0 md:whitespace-nowrap"
+            className="inline-flex min-h-11 min-w-0 shrink items-center justify-center rounded-pill stroke-field border-line bg-transparent px-3.5 py-1.5 text-center text-hint leading-snug font-bold text-ink transition duration-fast ease-out select-none hover:border-ink active:scale-95 sm:text-small md:order-4 md:flex-none md:px-4 md:py-0 md:whitespace-nowrap lg:h-10 lg:min-h-10"
           >
             {fillLabel}
           </button>

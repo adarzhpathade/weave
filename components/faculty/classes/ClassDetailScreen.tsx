@@ -112,7 +112,7 @@ export function ClassDetailScreen({ detail, initialTab }: ClassDetailScreenProps
               <Link
                 href="/faculty/classes"
                 aria-label="Back to classes"
-                className="grid size-10 flex-none place-items-center rounded-full border border-line bg-surface text-ink transition duration-fast ease-out hover:border-ink active:scale-90"
+                className="grid size-11 flex-none place-items-center rounded-full border border-line bg-surface text-ink transition duration-fast ease-out hover:border-ink active:scale-90 lg:size-10"
               >
                 <BackIcon className="size-5" />
               </Link>
@@ -123,7 +123,7 @@ export function ClassDetailScreen({ detail, initialTab }: ClassDetailScreenProps
 
             <Link
               href={createHref}
-              className="inline-flex h-10 flex-none items-center gap-2 rounded-pill bg-night px-4.5 text-small font-bold text-on-night transition duration-fast ease-out hover:opacity-90 active:scale-95"
+              className="inline-flex h-11 flex-none items-center gap-2 rounded-pill bg-night px-4.5 text-small font-bold text-on-night transition duration-fast ease-out hover:opacity-90 active:scale-95 lg:h-10"
             >
               <PlusIcon className="size-4" />
               <span>New assignment</span>

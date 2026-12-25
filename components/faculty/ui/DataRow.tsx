@@ -36,6 +36,12 @@ export type DataRowProps = {
   href?: string;
   /** Makes the entire row an interactive button with hover surface and a sliding arrow. */
   onClick?: () => void;
+  /** Optional id applied to the interactive button element (for focus restoration). */
+  buttonId?: string;
+  /** Marks the row button as a `SidePanel` trigger (`data-panel-trigger`). */
+  panelTrigger?: boolean;
+  ariaExpanded?: boolean;
+  ariaControls?: string;
   /** Optional inline style (e.g. `step(i)` stagger index). */
   style?: CSSProperties;
   className?: string;
@@ -52,7 +58,18 @@ const ARROW_CLASS =
  * 60px hairline table row used across faculty lists. Pass `href` or `onClick` to make the
  * whole row clickable with a sliding arrow; omit both for rows with inline controls (e.g. marking).
  */
-export function DataRow({ columns, href, onClick, style, className, children }: DataRowProps) {
+export function DataRow({
+  columns,
+  href,
+  onClick,
+  buttonId,
+  panelTrigger,
+  ariaExpanded,
+  ariaControls,
+  style,
+  className,
+  children,
+}: DataRowProps) {
   const grid = <div className={cx("grid min-w-0 flex-1 items-center gap-x-4 gap-y-1.5", columns)}>{children}</div>;
 
   if (href) {
@@ -69,7 +86,15 @@ export function DataRow({ columns, href, onClick, style, className, children }: 
   if (onClick) {
     return (
       <div style={style} className={cx("border-b border-line", className)}>
-        <button type="button" onClick={onClick} className={ROW_INNER}>
+        <button
+          type="button"
+          id={buttonId}
+          data-panel-trigger={panelTrigger ? "" : undefined}
+          aria-expanded={ariaExpanded}
+          aria-controls={ariaControls}
+          onClick={onClick}
+          className={ROW_INNER}
+        >
           {grid}
           <ArrowIcon className={ARROW_CLASS} />
         </button>
