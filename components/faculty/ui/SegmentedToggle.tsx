@@ -42,7 +42,7 @@ export function SegmentedToggle<T extends string>({
             aria-pressed={pressed}
             onClick={() => onChange(option.id)}
             className={cx(
-              "h-7.5 rounded-pill px-3 text-hint font-bold whitespace-nowrap transition-colors duration-fast",
+              "min-h-11 rounded-pill px-3 text-hint font-bold whitespace-nowrap transition-colors duration-fast lg:h-7.5 lg:min-h-0",
               pressed ? "bg-ink text-app" : "bg-transparent text-muted hover:text-ink",
             )}
           >

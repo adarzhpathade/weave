@@ -26,6 +26,7 @@ import { SaveBar } from "@/components/faculty/ui/SaveBar";
 import { useLeaveGuard } from "@/components/faculty/ui/useLeaveGuard";
 import { Button } from "@/components/ui/button";
 import { SearchIcon } from "@/components/ui/icons";
+import { signOutFaculty } from "@/lib/actions/auth";
 import { saveMarks } from "@/lib/actions/facultyAssignments";
 import {
   MarkingRow,
@@ -61,6 +62,8 @@ type FocusIntent =
   | { kind: "marks-select"; studentId: string; seq: number }
   | { kind: "marks-end"; studentId: string; seq: number };
 
+type PendingLeave = { kind: "href"; href: string } | { kind: "signout" } | null;
+
 const SAVED_NOTICE_MS = 4000;
 const STUDENT_PANEL_ID = "student-panel";
 
@@ -95,7 +98,7 @@ export function MarkingScreen({ initialData }: MarkingScreenProps) {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [savedNotice, setSavedNotice] = useState(false);
-  const [pendingHref, setPendingHref] = useState<string | null>(null);
+  const [pendingLeave, setPendingLeave] = useState<PendingLeave>(null);
   const [bypassed, setBypassed] = useState(false);
   const [focusIntent, setFocusIntent] = useState<FocusIntent | null>(null);
 
@@ -134,19 +137,19 @@ export function MarkingScreen({ initialData }: MarkingScreenProps) {
     state: MarkingState;
     visibleStudents: typeof visibleStudents;
     saving: boolean;
-    pendingHref: string | null;
+    pendingLeave: PendingLeave;
     panelOpen: boolean;
   }>({
     state,
     visibleStudents,
     saving,
-    pendingHref,
+    pendingLeave,
     panelOpen,
   });
 
   useEffect(() => {
-    latestRef.current = { state, visibleStudents, saving, pendingHref, panelOpen };
-  }, [state, visibleStudents, saving, pendingHref, panelOpen]);
+    latestRef.current = { state, visibleStudents, saving, pendingLeave, panelOpen };
+  }, [state, visibleStudents, saving, pendingLeave, panelOpen]);
 
   const clearFeedback = useCallback(() => {
     setSaveError(null);
@@ -319,7 +322,7 @@ export function MarkingScreen({ initialData }: MarkingScreenProps) {
         return;
       }
 
-      if (latestRef.current.pendingHref !== null) return;
+      if (latestRef.current.pendingLeave !== null) return;
       if (event.ctrlKey || event.altKey || event.metaKey) return;
       if (event.key === "/" && !isTextField(event.target)) {
         if (latestRef.current.state.serverRows.length === 0) return;
@@ -617,19 +620,33 @@ export function MarkingScreen({ initialData }: MarkingScreenProps) {
     // Defer opening one frame so FacultyShell clears `inert` as the menu closes.
     leaveFrameRef.current = window.requestAnimationFrame(() => {
       leaveFrameRef.current = null;
-      setPendingHref(href);
+      setPendingLeave({ kind: "href", href });
     });
   }, []);
 
-  useLeaveGuard(hasUnsaved && !bypassed, handleLeaveAttempt);
+  const handleSignOutAttempt = useCallback(() => {
+    if (leaveFrameRef.current !== null) {
+      window.cancelAnimationFrame(leaveFrameRef.current);
+    }
+    leaveFrameRef.current = window.requestAnimationFrame(() => {
+      leaveFrameRef.current = null;
+      setPendingLeave({ kind: "signout" });
+    });
+  }, []);
+
+  useLeaveGuard(hasUnsaved && !bypassed, handleLeaveAttempt, handleSignOutAttempt);
 
   function handleConfirmLeave() {
-    const target = pendingHref;
-    setPendingHref(null);
+    const target = pendingLeave;
+    setPendingLeave(null);
     if (!target) return;
     bypassBeforeUnloadRef.current = true;
     setBypassed(true);
-    router.push(target);
+    if (target.kind === "signout") {
+      void signOutFaculty();
+      return;
+    }
+    router.push(target.href);
   }
 
   const dueFormatted = dueText(assignment.dueAt, initialData.now);
@@ -697,7 +714,7 @@ export function MarkingScreen({ initialData }: MarkingScreenProps) {
               assignment.canEdit ? (
                 <Link
                   href={`/faculty/assignments/${assignment.id}/edit`}
-                  className="inline-flex h-10 items-center justify-center rounded-pill stroke-field border-line bg-transparent px-4.5 text-small font-bold text-ink transition duration-fast ease-out hover:border-ink active:scale-95"
+                  className="inline-flex h-11 items-center justify-center rounded-pill stroke-field border-line bg-transparent px-4.5 text-small font-bold text-ink transition duration-fast ease-out hover:border-ink active:scale-95 lg:h-10"
                 >
                   Edit
                 </Link>
@@ -751,7 +768,7 @@ export function MarkingScreen({ initialData }: MarkingScreenProps) {
                         dispatch({ type: "SET_QUERY", query: "" });
                         requestFocus({ kind: "find", select: false });
                       }}
-                      className="grid size-8 flex-none place-items-center rounded-full text-muted transition-colors duration-fast hover:bg-app hover:text-ink"
+                      className="grid size-11 flex-none place-items-center rounded-full text-muted transition-colors duration-fast hover:bg-app hover:text-ink lg:size-8"
                     >
                       <CloseIcon className="size-4" />
                     </button>
@@ -950,18 +967,18 @@ export function MarkingScreen({ initialData }: MarkingScreenProps) {
       />
 
       <ConfirmDialog
-        open={pendingHref !== null}
-        title="Leave without saving?"
+        open={pendingLeave !== null}
+        title={pendingLeave?.kind === "signout" ? "Sign out without saving?" : "Leave without saving?"}
         body={
           unsavedCount === 1
             ? "You have 1 unsaved change. Leaving this page will discard it."
             : `You have ${unsavedCount} unsaved changes. Leaving this page will discard them.`
         }
-        confirmLabel="Discard and leave"
+        confirmLabel={pendingLeave?.kind === "signout" ? "Discard and sign out" : "Discard and leave"}
         cancelLabel="Stay"
         tone="danger"
         onConfirm={handleConfirmLeave}
-        onCancel={() => setPendingHref(null)}
+        onCancel={() => setPendingLeave(null)}
       />
     </>
   );

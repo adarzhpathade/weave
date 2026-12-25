@@ -196,7 +196,7 @@ function PanelBody({
                 aria-describedby={effective.marksError ? marksErrorId : undefined}
                 placeholder="—"
                 className={cx(
-                  "h-10 w-24 rounded-xs stroke-field px-3 text-right font-mono text-small font-bold tabular-nums transition-colors duration-fast outline-none placeholder:text-muted disabled:cursor-not-allowed disabled:opacity-45",
+                  "h-11 w-24 rounded-xs stroke-field px-3 text-right font-mono text-small font-bold tabular-nums transition-colors duration-fast outline-none placeholder:text-muted disabled:cursor-not-allowed disabled:opacity-45 lg:h-10",
                   effective.marksError
                     ? "border-missing bg-app text-ink"
                     : "border-line bg-app text-ink focus:border-ink",
@@ -279,7 +279,7 @@ function PanelFooter({
           variant="ghost"
           disabled={!hasPrevious}
           onClick={onPrevious}
-          className="h-10 flex-1 text-small"
+          className="h-11 flex-1 text-small lg:h-10"
         >
           Previous
         </Button>
@@ -287,7 +287,7 @@ function PanelFooter({
           variant="ghost"
           disabled={!hasNext}
           onClick={onNext}
-          className="h-10 flex-1 text-small"
+          className="h-11 flex-1 text-small lg:h-10"
         >
           Next
         </Button>
@@ -296,7 +296,7 @@ function PanelFooter({
         <button
           type="button"
           onClick={onFillRemaining}
-          className="inline-flex h-10 w-full items-center justify-center rounded-pill px-4 text-hint font-bold text-muted transition-colors duration-fast hover:bg-app hover:text-ink active:scale-95"
+          className="inline-flex h-11 w-full items-center justify-center rounded-pill px-4 text-hint font-bold text-muted transition-colors duration-fast hover:bg-app hover:text-ink active:scale-95 lg:h-10"
         >
           {getFillLabel(stats)}
         </button>

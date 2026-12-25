@@ -116,7 +116,7 @@ export function ConfirmDialog({
             aria-label="Close"
             disabled={busy}
             onClick={requestCancel}
-            className="grid size-10 flex-none place-items-center rounded-full border border-line bg-app text-ink transition-transform duration-fast ease-out active:scale-90 disabled:pointer-events-none disabled:opacity-50"
+            className="grid size-11 flex-none place-items-center rounded-full border border-line bg-app text-ink transition-transform duration-fast ease-out active:scale-90 disabled:pointer-events-none disabled:opacity-50 lg:size-10"
           >
             <CloseIcon className="size-4.5" />
           </button>

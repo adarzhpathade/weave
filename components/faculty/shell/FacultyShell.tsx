@@ -82,6 +82,20 @@ export function FacultyShell({ faculty, signOutAction, children }: FacultyShellP
 
   useFocusTrap(layerRef, menuOpen, close);
 
+  // If a page-level leave guard prevents a menu form submission (e.g. Sign out with unsaved
+  // marks), close the menu immediately so `inert` clears before the confirmation dialog opens.
+  useEffect(() => {
+    const layer = layerRef.current;
+    if (!layer || !menuOpen) return;
+    function onSubmit(event: SubmitEvent) {
+      if (event.defaultPrevented) {
+        setMenuOpen(false);
+      }
+    }
+    layer.addEventListener("submit", onSubmit);
+    return () => layer.removeEventListener("submit", onSubmit);
+  }, [menuOpen]);
+
   const context = useMemo<FacultyShellContextValue>(
     () => ({ name: faculty.name, email: faculty.email, teaching: faculty.teaching }),
     [faculty.name, faculty.email, faculty.teaching],

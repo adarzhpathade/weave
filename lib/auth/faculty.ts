@@ -13,6 +13,7 @@ import {
   subjects,
   users,
 } from "@/lib/db/schema";
+import { ADMIN_COOKIE_NAME } from "./adminCookie";
 import { SESSION_COOKIE_NAME } from "./cookie";
 import {
   FACULTY_COOKIE_NAME,
@@ -57,7 +58,7 @@ function sessionCookieOptions(maxAge: number) {
 
 /**
  * Sets the signed httpOnly `weave_faculty` cookie for 30 days and clears any
- * student session cookie so only one role cookie is active at a time.
+ * student or admin session cookies so only one role cookie is active at a time.
  */
 export async function createFacultySession(userId: string): Promise<void> {
   const token = signFacultyToken(userId, getSessionSecret());
@@ -68,6 +69,7 @@ export async function createFacultySession(userId: string): Promise<void> {
     sessionCookieOptions(FACULTY_SESSION_MAX_AGE_SECONDS),
   );
   cookieStore.set(SESSION_COOKIE_NAME, "", sessionCookieOptions(0));
+  cookieStore.set(ADMIN_COOKIE_NAME, "", sessionCookieOptions(0));
 }
 
 /**

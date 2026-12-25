@@ -381,7 +381,7 @@ export function AssignmentsListScreen({
                         title={subject.name}
                         onClick={() => handleSubjectToggle(subject.id)}
                         className={cx(
-                          "inline-flex h-8.5 flex-none items-center gap-1.5 rounded-pill border px-3 text-hint font-bold whitespace-nowrap transition-colors duration-fast active:scale-96",
+                          "inline-flex min-h-11 flex-none items-center gap-1.5 rounded-pill border px-3 text-hint font-bold whitespace-nowrap transition-colors duration-fast active:scale-96 lg:h-8.5 lg:min-h-0",
                           pressed
                             ? `border-transparent text-on-sub ${subjectBg(subject.colorIndex)}`
                             : "border-line bg-surface text-muted hover:border-ink hover:text-ink",
@@ -397,7 +397,7 @@ export function AssignmentsListScreen({
 
               <label
                 htmlFor={searchId}
-                className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-pill border border-line bg-surface px-3.5 text-small text-muted transition-colors duration-fast focus-within:border-ink sm:w-56 sm:flex-none lg:w-64"
+                className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-pill border border-line bg-surface px-3.5 text-small text-muted transition-colors duration-fast focus-within:border-ink sm:w-56 sm:flex-none lg:h-9 lg:w-64"
               >
                 <SearchIcon className="size-4 flex-none" />
                 <span className="sr-only">Search assignments</span>
@@ -565,7 +565,7 @@ function AssignmentTableRow({
             href={editHref}
             data-panel-trigger
             aria-label={`Edit ${row.title}`}
-            className="relative z-10 inline-flex h-8 items-center rounded-pill px-2.5 text-hint font-bold text-muted transition duration-fast hover:bg-app hover:text-ink focus-visible:text-ink pointer-fine:opacity-0 pointer-fine:group-focus-within:opacity-100 pointer-fine:group-hover:opacity-100 pointer-fine:focus-visible:opacity-100"
+            className="relative z-10 inline-flex min-h-11 items-center rounded-pill px-2.5 text-hint font-bold text-muted transition duration-fast hover:bg-app hover:text-ink focus-visible:text-ink lg:h-8 lg:min-h-0 pointer-fine:opacity-0 pointer-fine:group-focus-within:opacity-100 pointer-fine:group-hover:opacity-100 pointer-fine:focus-visible:opacity-100"
           >
             Edit
           </Link>
@@ -576,7 +576,7 @@ function AssignmentTableRow({
             href={markingHref}
             data-panel-trigger
             aria-label={`Mark ${row.title}`}
-            className="relative z-10 inline-flex h-8 flex-none items-center rounded-pill bg-lime px-3.5 text-hint font-extrabold text-on-lime transition-transform duration-fast ease-out group-hover:translate-x-0.5 active:scale-95"
+            className="relative z-10 inline-flex min-h-11 flex-none items-center rounded-pill bg-lime px-3.5 text-hint font-extrabold text-on-lime transition-transform duration-fast ease-out group-hover:translate-x-0.5 active:scale-95 lg:h-8 lg:min-h-0"
           >
             Mark
           </Link>

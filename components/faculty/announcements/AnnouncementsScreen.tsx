@@ -523,7 +523,7 @@ export function AnnouncementsScreen({
                           )
                         }
                         className={cx(
-                          "inline-flex h-8.5 flex-none items-center gap-1.5 rounded-pill border px-3 text-hint font-bold whitespace-nowrap transition-colors duration-fast active:scale-96",
+                          "inline-flex min-h-11 flex-none items-center gap-1.5 rounded-pill border px-3 text-hint font-bold whitespace-nowrap transition-colors duration-fast active:scale-96 lg:h-8.5 lg:min-h-0",
                           pressed
                             ? `border-transparent text-on-sub ${subjectBg(subject.colorIndex)}`
                             : "border-line bg-surface text-muted hover:border-ink hover:text-ink",

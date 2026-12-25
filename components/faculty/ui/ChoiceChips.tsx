@@ -79,7 +79,7 @@ export function ChoiceChips<T extends string>(props: ChoiceChipsProps<T>) {
             disabled={option.disabled}
             onClick={() => handleSelect(option.id)}
             className={cx(
-              "inline-flex h-9.5 items-center gap-2 rounded-pill border px-3.5 text-small font-bold transition-colors duration-fast active:scale-96 disabled:pointer-events-none disabled:opacity-45",
+              "inline-flex min-h-11 items-center gap-2 rounded-pill border px-3.5 text-small font-bold transition-colors duration-fast active:scale-96 disabled:pointer-events-none disabled:opacity-45 lg:h-9.5 lg:min-h-0",
               selected ? selectedTone : "border-line bg-surface text-muted hover:border-ink hover:text-ink",
             )}
           >
