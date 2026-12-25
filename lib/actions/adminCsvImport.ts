@@ -1,7 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { eq } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { ActionResult } from "@/lib/actions/types";
@@ -519,6 +519,12 @@ type EvaluatedSyllabusRow = {
   departmentId: string;
 };
 
+/** Limits unit and topic reads to the subjects named in the file. */
+function subjectsInFile(rows: ParsedCsvRow[]) {
+  const codes = [...new Set(rows.map((row) => (row.values.subject_code ?? "").trim().toUpperCase()))];
+  return inArray(sql`upper(${subjects.code})`, codes);
+}
+
 async function evaluateSyllabusCsv(rows: ParsedCsvRow[]): Promise<{
   preview: CsvImportPreview;
   applicable: EvaluatedSyllabusRow[];
@@ -558,7 +564,9 @@ async function evaluateSyllabusCsv(rows: ParsedCsvRow[]): Promise<{
         order: units.order,
         title: units.title,
       })
-      .from(units),
+      .from(units)
+      .innerJoin(subjects, eq(units.subjectId, subjects.id))
+      .where(subjectsInFile(rows)),
     db
       .select({
         id: topics.id,
@@ -566,7 +574,10 @@ async function evaluateSyllabusCsv(rows: ParsedCsvRow[]): Promise<{
         order: topics.order,
         title: topics.title,
       })
-      .from(topics),
+      .from(topics)
+      .innerJoin(units, eq(topics.unitId, units.id))
+      .innerJoin(subjects, eq(units.subjectId, subjects.id))
+      .where(subjectsInFile(rows)),
   ]);
 
   const programByCode = new Map<string, (typeof programRows)[number]>();
@@ -1037,7 +1048,9 @@ export async function commitCsvImport(input: {
           order: units.order,
           title: units.title,
         })
-        .from(units),
+        .from(units)
+        .innerJoin(subjects, eq(units.subjectId, subjects.id))
+        .where(subjectsInFile(parsedCsv.rows)),
       db
         .select({
           id: topics.id,
@@ -1045,7 +1058,10 @@ export async function commitCsvImport(input: {
           order: topics.order,
           title: topics.title,
         })
-        .from(topics),
+        .from(topics)
+        .innerJoin(units, eq(topics.unitId, units.id))
+        .innerJoin(subjects, eq(units.subjectId, subjects.id))
+        .where(subjectsInFile(parsedCsv.rows)),
     ]);
 
     const subjectMap = new Map<

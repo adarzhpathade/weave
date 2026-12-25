@@ -1,4 +1,7 @@
+import { lt } from "drizzle-orm";
 import { NextResponse } from "next/server";
+import { db } from "@/lib/db";
+import { rateLimits } from "@/lib/db/schema";
 import { runDeadlineReminders } from "@/lib/push/reminders";
 
 export function checkCronAuth(
@@ -24,6 +27,15 @@ export function checkCronAuth(
   return { ok: true };
 }
 
+/** Daily housekeeping. A failure is logged and must not mark the reminder run as failed. */
+async function deleteExpiredRateLimits(): Promise<void> {
+  try {
+    await db.delete(rateLimits).where(lt(rateLimits.expiresAt, new Date()));
+  } catch (error) {
+    console.error("Deleting expired rate limits failed:", error);
+  }
+}
+
 export async function GET(request: Request) {
   const authHeader = request.headers.get("authorization");
   const cronSecret = process.env.CRON_SECRET?.trim();
@@ -38,6 +50,7 @@ export async function GET(request: Request) {
 
   try {
     const result = await runDeadlineReminders();
+    await deleteExpiredRateLimits();
     return NextResponse.json(result);
   } catch (error) {
     console.error("Cron push-reminders run failed:", error);

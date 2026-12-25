@@ -18,6 +18,8 @@ import { getSessionAdmin } from "@/lib/auth/admin";
 import { db } from "@/lib/db";
 import {
   assignments,
+  divisions,
+  facultyTeaching,
   noteLinks,
   programs,
   programSubjects,
@@ -229,6 +231,29 @@ export async function updateSubjectAndPlans(
     const toInsert = placements.filter((p) => !existingByProgram.has(p.programId));
     const toUpdate = placements.filter((p) => existingByProgram.has(p.programId));
     const toDeleteIds: string[] = [];
+
+    const removedProgramIds = existingPlans
+      .map((plan) => plan.programId)
+      .filter((programId) => !desiredByProgram.has(programId));
+    if (removedProgramIds.length > 0) {
+      const [taught] = await db
+        .select({ id: facultyTeaching.id })
+        .from(facultyTeaching)
+        .innerJoin(divisions, eq(facultyTeaching.divisionId, divisions.id))
+        .where(
+          and(eq(facultyTeaching.subjectId, id), inArray(divisions.programId, removedProgramIds)),
+        )
+        .limit(1);
+      if (taught) {
+        return {
+          ok: false,
+          error: {
+            code: "IN_USE",
+            message: "Can't remove this subject from a program while a teacher is assigned to it there.",
+          },
+        };
+      }
+    }
 
     for (const plan of existingPlans) {
       if (!desiredByProgram.has(plan.programId)) {

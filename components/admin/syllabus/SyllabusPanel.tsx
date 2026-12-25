@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, useTransition, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, useTransition, type FormEvent, type KeyboardEvent } from "react";
 import { cx } from "@/components/assignments/classes";
 import { UnsavedConfirmDialog } from "@/components/admin/ui/UnsavedConfirmDialog";
 import { ConfirmDialog } from "@/components/faculty/ui/ConfirmDialog";
@@ -97,6 +97,13 @@ function buildInitialPlacements(
     };
   }
   return map;
+}
+
+/** Enter in a unit or topic field runs that field's own button instead of saving the whole subject. */
+function submitOnEnter(event: KeyboardEvent<HTMLInputElement>, action: () => void): void {
+  if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+  event.preventDefault();
+  action();
 }
 
 export function SyllabusPanel({
@@ -785,6 +792,7 @@ export function SyllabusPanel({
                                   value={renamingUnit.title}
                                   readOnly={treeBusy}
                                   aria-label="New unit title"
+                                  onKeyDown={(event) => submitOnEnter(event, handleRenameUnitSubmit)}
                                   onChange={(event) =>
                                     setRenamingUnit({ ...renamingUnit, title: event.target.value })
                                   }
@@ -878,6 +886,7 @@ export function SyllabusPanel({
                                             value={renamingTopic.title}
                                             readOnly={treeBusy}
                                             aria-label="New topic title"
+                                            onKeyDown={(event) => submitOnEnter(event, handleRenameTopicSubmit)}
                                             onChange={(event) =>
                                               setRenamingTopic({
                                                 ...renamingTopic,
@@ -909,6 +918,7 @@ export function SyllabusPanel({
                                 readOnly={treeBusy}
                                 placeholder="Add topic title…"
                                 aria-label={`Add topic to unit ${unit.order}`}
+                                onKeyDown={(event) => submitOnEnter(event, () => handleAddTopic(unit.id))}
                                 onChange={(event) =>
                                   setNewTopicTitleByUnit((prev) => ({
                                     ...prev,
@@ -938,6 +948,7 @@ export function SyllabusPanel({
                     value={newUnitTitle}
                     readOnly={treeBusy}
                     placeholder="New unit title…"
+                    onKeyDown={(event) => submitOnEnter(event, handleAddUnit)}
                     aria-label="New unit title"
                     onChange={(event) => {
                       setNewUnitTitle(event.target.value);

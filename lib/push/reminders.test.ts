@@ -12,6 +12,7 @@ import {
 import { checkCronAuth } from "@/app/api/cron/push-reminders/route";
 
 vi.mock("server-only", () => ({}));
+vi.mock("@/lib/db", () => ({ db: {} }));
 
 const mockClaimPushLog = vi.fn();
 const mockGetDue2dCandidates = vi.fn();
