@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useMemo, useState, type CSSProperties } from "react";
 import { useOnlineStatus } from "@/components/pwa/useOnlineStatus";
 import { PlusIcon, SearchIcon } from "@/components/ui/icons";
+import { OFFLINE_DRAFT_SESSION_KEY } from "@/lib/offline/cache";
 import { listOfflineNotes, type OfflineNoteEntry } from "@/lib/offline/idb";
 import { NOTE_CONFLICT_EVENT, NOTE_QUEUE_ERROR_EVENT, NOTE_SYNCED_EVENT } from "@/lib/offline/sync";
 import { CloseIcon } from "./icons";
@@ -453,7 +454,7 @@ function NoteCard({
       onClick={() => {
         if (item.isLocalNew && typeof window !== "undefined") {
           try {
-            window.sessionStorage.setItem("weave-offline-draft", item.id);
+            window.sessionStorage.setItem(OFFLINE_DRAFT_SESSION_KEY, item.id);
           } catch {
             // ignore storage errors
           }

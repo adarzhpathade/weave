@@ -21,8 +21,8 @@ function contentOf(data: unknown): string | undefined {
  * save) values from before the last change.
  *
  * `data` is what the server sent for the form. After a return the old data is shown first; when the
- * new data arrives and differs, the form starts once more from it. Updates while the user stays on
- * the page never restart the form.
+ * new data arrives and differs, the form starts once more from it, but never after the user has
+ * touched the page: restarting then would throw away what they just did.
  */
 export function FreshOnReturn({
   data,
@@ -41,8 +41,14 @@ export function FreshOnReturn({
       oldDataRef.current = { value: dataRef.current };
       setRound((current) => current + 1);
     }
+    const keepForm = () => {
+      oldDataRef.current = null;
+    };
+    const events = ["pointerdown", "keydown", "input"] as const;
+    events.forEach((name) => document.addEventListener(name, keepForm, true));
     return () => {
       leftRef.current = true;
+      events.forEach((name) => document.removeEventListener(name, keepForm, true));
     };
   }, []);
 

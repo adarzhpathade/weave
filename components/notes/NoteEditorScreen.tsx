@@ -36,7 +36,6 @@ import { cx, dangerButtonSm, ghostButtonSm, inkButtonSm } from "./styles";
 import type { ActionResult, NoteEditorActions, NoteEditorData, NoteLinkChip } from "./types";
 
 const SAVE_DELAY_MS = 800;
-const OFFLINE_DRAFT_SESSION_KEY = "weave-offline-draft";
 
 type SaveState =
   | { kind: "idle" }
@@ -132,11 +131,14 @@ export function NoteEditorScreen({
   note,
   studentId = "",
   actions,
+  draftId = null,
   onAddressChange,
 }: {
   note: NoteEditorData;
   studentId?: string;
   actions: NoteEditorActions;
+  /** A new note that is only on this device so far. */
+  draftId?: string | null;
   /** Called just before the editor puts another note id in the address. */
   onAddressChange?: (noteId: string) => void;
 }) {
@@ -238,18 +240,7 @@ export function NoteEditorScreen({
     if (!studentId) return;
     let active = true;
 
-    let targetId = note.id;
-    if (!targetId && typeof window !== "undefined") {
-      try {
-        const draftId = window.sessionStorage.getItem(OFFLINE_DRAFT_SESSION_KEY);
-        if (draftId) {
-          targetId = draftId;
-          window.sessionStorage.removeItem(OFFLINE_DRAFT_SESSION_KEY);
-        }
-      } catch {
-        // ignore storage errors
-      }
-    }
+    const targetId = note.id ?? draftId;
 
     if (targetId) {
       void getOfflineNote(studentId, targetId).then((entry) => {
@@ -316,7 +307,7 @@ export function NoteEditorScreen({
       window.removeEventListener(NOTE_SYNCED_EVENT, onSynced);
       window.removeEventListener(NOTE_CONFLICT_EVENT, onConflict);
     };
-  }, [note.id, showAddress, studentId, switchToCopy]);
+  }, [draftId, note.id, showAddress, studentId, switchToCopy]);
 
   const updateLinks = useCallback((next: (current: NoteLinkChip[]) => NoteLinkChip[]) => {
     linksRef.current = next(linksRef.current);

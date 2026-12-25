@@ -1,7 +1,7 @@
 import { clearOfflineQueue } from "./idb";
 
 const LAST_STUDENT_KEY = "weave-last-student";
-const OFFLINE_DRAFT_SESSION_KEY = "weave-offline-draft";
+export const OFFLINE_DRAFT_SESSION_KEY = "weave-offline-draft";
 const SHELL_CACHE_PATTERN = /^weave-.*-shell$/;
 
 function clearOfflineDraftSession(): void {
