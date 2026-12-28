@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ExportCsvButton } from "@/components/faculty/export/ExportCsvButton";
 import type { FacultyAssignmentRow } from "@/components/faculty/types";
 import { MarkBar } from "@/components/faculty/ui/MarkBar";
 import { SidePanel } from "@/components/faculty/ui/SidePanel";
@@ -112,13 +113,17 @@ function PanelActions({ row }: { row: FacultyAssignmentRow }) {
     row.marked === 0 ? "Start marking" : row.marked < row.studentCount ? "Continue marking" : "Open marks";
 
   return (
-    <>
+    <div className="flex w-full flex-wrap items-center gap-2">
       <Link
         href={`/faculty/assignments/${row.id}`}
-        className="inline-flex h-button flex-1 items-center justify-center rounded-pill bg-lime px-5.5 text-button font-extrabold text-on-lime transition-transform duration-fast ease-out active:scale-95"
+        className="inline-flex h-button min-w-36 flex-1 items-center justify-center rounded-pill bg-lime px-5.5 text-button font-extrabold whitespace-nowrap text-on-lime transition-transform duration-fast ease-out active:scale-95"
       >
         {label}
       </Link>
+      <ExportCsvButton
+        target={{ kind: "assignment", assignmentId: row.id }}
+        className="h-button lg:h-button"
+      />
       {row.canEdit ? (
         <Link
           href={`/faculty/assignments/${row.id}/edit`}
@@ -127,6 +132,6 @@ function PanelActions({ row }: { row: FacultyAssignmentRow }) {
           Edit
         </Link>
       ) : null}
-    </>
+    </div>
   );
 }
