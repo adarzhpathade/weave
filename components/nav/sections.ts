@@ -33,6 +33,7 @@ export const MENU: MenuItem[] = [
     word: "Study",
     meta: (s) => `Sem ${s.semester}`,
     subs: [
+      { kind: "link", label: "Search", href: "/search" },
       { kind: "link", label: "Subjects & progress", href: "/subjects" },
       { kind: "link", label: "Graph", href: "/graph" },
       { kind: "link", label: "Materials", href: "/materials" },
@@ -55,6 +56,7 @@ export const MENU: MenuItem[] = [
 
 const SECTION_PREFIXES: { prefix: string; id: SectionId }[] = [
   { prefix: "/home", id: "home" },
+  { prefix: "/search", id: "study" },
   { prefix: "/subjects", id: "study" },
   { prefix: "/graph", id: "study" },
   { prefix: "/materials", id: "study" },
