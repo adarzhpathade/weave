@@ -258,7 +258,7 @@ export const MarkingRow = memo(function MarkingRow({
                     aria-describedby={effective.marksError ? marksErrorId : undefined}
                     placeholder="—"
                     className={cx(
-                      "h-9 w-16 rounded-xs border px-2.5 text-right font-mono text-small font-bold tabular-nums transition-colors duration-fast outline-none placeholder:text-muted disabled:cursor-not-allowed disabled:opacity-45",
+                      "h-11 w-16 rounded-xs border px-2.5 text-right font-mono text-small font-bold tabular-nums transition-colors duration-fast outline-none placeholder:text-muted disabled:cursor-not-allowed disabled:opacity-45 lg:h-9",
                       effective.marksError
                         ? "border-missing bg-app text-ink"
                         : "border-line bg-app text-ink focus:border-ink",
@@ -292,7 +292,7 @@ export const MarkingRow = memo(function MarkingRow({
                 onKeyDown={(event) => onRemarkKeyDown(student.studentId, event)}
                 aria-label={`Remark for ${student.fullName}`}
                 placeholder="Add a remark"
-                className="h-9 w-full min-w-0 rounded-xs border border-transparent bg-transparent px-2.5 text-small text-ink transition-colors duration-fast outline-none placeholder:text-muted hover:border-line focus:border-ink focus:bg-app disabled:cursor-not-allowed disabled:opacity-40"
+                className="h-11 w-full min-w-0 rounded-xs border border-transparent bg-transparent px-2.5 text-small text-ink transition-colors duration-fast outline-none placeholder:text-muted hover:border-line focus:border-ink focus:bg-app disabled:cursor-not-allowed disabled:opacity-40 lg:h-9"
               />
             </div>
           </div>

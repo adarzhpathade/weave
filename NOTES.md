@@ -89,4 +89,25 @@ Newest at the bottom. Format: `- YYYY-MM-DD — decision/assumption — why`.
 - 2026-12-23 — Migration `0001_useful_shriek` was applied to the live database before PR #31 was merged — it only adds `faculty_teaching`, and the new code needs that table.
 - 2026-12-23 — `DEMO_FACULTY_EMAIL` stays unset in production — that account signs in without a code.
 - 2026-12-23 — Academic documents committed as they were; the claims about the AI tutor, load test and usability study are not reworded yet — waiting for the user.
+- 2026-12-24 — AI daily limits (IST day): 20 tutor questions and 5 new quizzes per student; 300 and 80 for the department. Not yet checked against the providers' current free-tier limits. — keep use inside a small budget.
+- 2026-12-24 — Similarity bars: 0.6 for the tutor (`RETRIEVAL.minSimilarity`), 0.45 for quiz material (`lib/ai/quiz/service.ts`). To be tuned on real material. — starting values, not tuned yet.
+- 2026-12-24 — Chunks are about 1600 characters with 200 overlap and never cross a PDF page; tutor uses at most 5 sources, last 4 messages, 600 output tokens. — page numbers in citations; small token budget.
+- 2026-12-24 — A topic with a note is not covered if its quiz was attempted and the best score is below 50; a whole-unit quiz only changes the unit average. — one definition in `lib/progress`.
+- 2026-12-24 — Notes are indexed only when their owner asks a tutor question (up to 40 changed notes), never on auto-save. — fewer calls, and note text is not sent out unless the student uses the tutor.
+- 2026-12-24 — Scanned PDFs are marked failed for AI but students can still open them. — no OCR; the file is still useful.
+- 2026-12-24 — Migration `0002_dear_captain_britain` (pgvector + AI tables) must be applied before `feat/ai` goes live. — the new code needs these tables.
+- 2026-12-24 — PR #27 (PYQs) must renumber its migration to `0004`. — `0001` to `0003` are taken.
+- 2026-12-25 — Migration `0003_student_finish`: `students.notify_announcement`, `students.onboarded_at`, table `rate_limits`. Applied on the dev database only. — onboarding, the announcement switch and rate limits need them.
+- 2026-12-25 — Rate limits are fixed windows counted in Postgres (`lib/rateLimit.ts`), subjects stored hashed. — in-memory counters do not hold across Vercel instances; no new service needed.
+- 2026-12-25 — Sign-in lookup order: admin, student, teacher. One email has one role. — `users.email` is unique.
+- 2026-12-25 — Rate-limit error copy uses `"1 minute"` when `N === 1` and `"${N} minutes"` otherwise. — clean English when `hitRateLimit` rejects a request.
+- 2026-12-25 — `lib/db/createAdmin.ts` refuses emails already in `students`. — one email cannot belong to both a student and an admin.
+- 2026-12-25 — Teachers CSV import requires each `subject_code` to belong to the division's current semester in `program_subjects`. — keeps teacher assignments aligned with the active semester plan.
+- 2026-12-25 — `lib/actions/auth.ts` calls `destroyAdminSession()` before `createSession()`. — `lib/auth/session.ts` was outside the admin task's allowed files.
+- 2026-12-25 — `OnboardingFlow` Step 3 uses app-surface tokens for `PushToggle` and `InstallRow` instead of login's forced-dark `bg-night`. — `PushToggle` uses light/dark surface tokens.
+- 2026-12-25 — `InstallRow` sits inside the Notifications hairline list in Profile (matching Onboarding Step 3). — avoids an empty heading when running in standalone mode.
+- 2026-12-25 — Background offline sync dispatches `CustomEvent` (`weave:note-synced`, `weave:note-conflict`) on `window`. — open `NoteEditorScreen` and `NotesScreen` instances react immediately on reconnect.
+- 2026-12-25 — Offline-created new notes opened from `/notes` pass the draft ID via `sessionStorage` to `/notes/new`. — navigation hits the service worker's cached `/notes/new` shell cleanly.
+- 2026-12-25 — `tests/load/sessions.json` is meant to stay git-ignored via `.gitignore`. — k6 load test writes signed cookies there (outside the student-finish task's allowed files).
+- 2026-12-26 — New pages with a form need `FreshOnReturn`. — Next.js keeps left pages alive (`cacheComponents`), so returning to a form would otherwise show old values.
 - 2026-12-26 — "New note" always starts empty, except when the last new note could not be saved. — Next keeps left pages alive; the old editor came back and saved over the previous note.

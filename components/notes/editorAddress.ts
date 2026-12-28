@@ -1,4 +1,4 @@
-const NEW_NOTE_PATH = "/notes/new";
+export const NEW_NOTE_PATH = "/notes/new";
 const NOTE_PATH = /^\/notes\/([^/]+)$/;
 
 /**

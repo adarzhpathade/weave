@@ -6,6 +6,9 @@ import {
 } from "./push";
 import { sendPushToStudent } from "@/lib/push/send";
 
+vi.mock("@/lib/rateLimit", () => ({
+  hitRateLimit: vi.fn(async () => ({ allowed: true, retryAfterSeconds: 1 })),
+}));
 vi.mock("server-only", () => ({}));
 
 const mockGetSessionStudent = vi.fn();

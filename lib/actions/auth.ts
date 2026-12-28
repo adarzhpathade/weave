@@ -3,6 +3,11 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import {
+  createAdminSession,
+  destroyAdminSession,
+  getAdminUserByEmail,
+} from "@/lib/auth/admin";
+import {
   createFacultySession,
   destroyFacultySession,
   getFacultyUserByEmail,
@@ -12,9 +17,10 @@ import { createSession, destroySession } from "@/lib/auth/session";
 import { ensureStudentUser, getStudentByEmail } from "@/lib/db/queries";
 import { linkStudentToAuthUser } from "@/lib/db/queries/students";
 import { env } from "@/lib/env";
+import { hitRateLimit } from "@/lib/rateLimit";
 import type { ActionResult } from "./types";
 
-export type SignInRole = "student" | "faculty";
+export type SignInRole = "admin" | "student" | "faculty";
 
 const NOT_ON_LIST_MESSAGE = "This email isn't on the department list.";
 const INVALID_EMAIL_MESSAGE = "Enter your college email.";
@@ -23,8 +29,19 @@ const TOO_MANY_TRIES_MESSAGE = "Too many tries. Wait a minute and try again.";
 const CODE_REQUIRED_MESSAGE = "We've moved to email codes. Request a code to sign in.";
 const SIGN_IN_FAILED_MESSAGE = "Couldn't sign you in right now. Please try again.";
 
+const RATE_LIMIT_WINDOW_SECONDS = 15 * 60;
+const REQUEST_CODE_LIMIT = 5;
+const VERIFY_CODE_LIMIT = 10;
+
 const signInEmailSchema = z.string().trim().toLowerCase().email(INVALID_EMAIL_MESSAGE);
 const signInCodeSchema = z.string().trim().regex(/^\d{6}$/, INVALID_CODE_MESSAGE);
+
+function getDemoAdminEmail(): string {
+  if (process.env.VERCEL_ENV === "production") {
+    return "";
+  }
+  return process.env.DEMO_ADMIN_EMAIL?.trim().toLowerCase() ?? "";
+}
 
 function getDemoStudentEmail(): string {
   return process.env.DEMO_STUDENT_EMAIL?.trim().toLowerCase() ?? "";
@@ -34,22 +51,44 @@ function getDemoFacultyEmail(): string {
   return process.env.DEMO_FACULTY_EMAIL?.trim().toLowerCase() ?? "";
 }
 
+function isActiveDemoEmail(
+  email: string,
+  demoAdminEmail: string,
+  demoStudentEmail: string,
+  demoFacultyEmail: string,
+): boolean {
+  return (
+    (demoAdminEmail !== "" && email === demoAdminEmail) ||
+    (demoStudentEmail !== "" && email === demoStudentEmail) ||
+    (demoFacultyEmail !== "" && email === demoFacultyEmail)
+  );
+}
+
 function isDomainAllowed(
   email: string,
+  demoAdminEmail: string,
   demoStudentEmail: string,
   demoFacultyEmail: string,
 ): boolean {
   if (env.ALLOWED_EMAIL_DOMAINS.length === 0) {
     return true;
   }
-  if (
-    (demoStudentEmail !== "" && email === demoStudentEmail) ||
-    (demoFacultyEmail !== "" && email === demoFacultyEmail)
-  ) {
+  if (isActiveDemoEmail(email, demoAdminEmail, demoStudentEmail, demoFacultyEmail)) {
     return true;
   }
   const domain = email.split("@")[1] ?? "";
   return env.ALLOWED_EMAIL_DOMAINS.includes(domain);
+}
+
+function rateLimitedResult(retryAfterSeconds: number): ActionResult<never> {
+  const minutes = Math.max(1, Math.ceil(retryAfterSeconds / 60));
+  return {
+    ok: false,
+    error: {
+      code: "RATE_LIMITED",
+      message: `Too many tries. Please wait ${minutes} ${minutes === 1 ? "minute" : "minutes"} and try again.`,
+    },
+  };
 }
 
 function mapSendCodeFailure(error: "rate_limited" | "failed"): ActionResult<never> {
@@ -120,7 +159,7 @@ async function signOutNeonAuth(): Promise<void> {
 }
 
 /**
- * Step 1: validate email, check the student list first then faculty users, and send the code.
+ * Step 1: validate email, check admin -> student -> teacher, and send the code.
  * For configured demo accounts: do NOT send a code; sign in straight away and return { demo: true, role }.
  */
 export async function requestSignInCode(
@@ -138,10 +177,11 @@ export async function requestSignInCode(
   }
 
   const normalizedEmail = parsed.data;
+  const demoAdminEmail = getDemoAdminEmail();
   const demoStudentEmail = getDemoStudentEmail();
   const demoFacultyEmail = getDemoFacultyEmail();
 
-  if (!isDomainAllowed(normalizedEmail, demoStudentEmail, demoFacultyEmail)) {
+  if (!isDomainAllowed(normalizedEmail, demoAdminEmail, demoStudentEmail, demoFacultyEmail)) {
     return {
       ok: false,
       error: {
@@ -152,6 +192,39 @@ export async function requestSignInCode(
   }
 
   try {
+    const isDemo = isActiveDemoEmail(
+      normalizedEmail,
+      demoAdminEmail,
+      demoStudentEmail,
+      demoFacultyEmail,
+    );
+    if (!isDemo) {
+      const limit = await hitRateLimit({
+        action: "requestSignInCode",
+        subject: normalizedEmail,
+        limit: REQUEST_CODE_LIMIT,
+        windowSeconds: RATE_LIMIT_WINDOW_SECONDS,
+      });
+      if (!limit.allowed) {
+        return rateLimitedResult(limit.retryAfterSeconds);
+      }
+    }
+
+    const admin = await getAdminUserByEmail(normalizedEmail);
+    if (admin) {
+      if (demoAdminEmail !== "" && normalizedEmail === demoAdminEmail) {
+        await createAdminSession(admin.id);
+        return { ok: true, data: { demo: true, role: "admin" } };
+      }
+
+      const sendResult = await sendEmailCode(normalizedEmail);
+      if (!sendResult.ok) {
+        return mapSendCodeFailure(sendResult.error);
+      }
+
+      return { ok: true, data: { demo: false, role: "admin" } };
+    }
+
     const student = await getStudentByEmail(normalizedEmail);
     if (student) {
       if (student.status !== "active") {
@@ -167,6 +240,7 @@ export async function requestSignInCode(
       if (demoStudentEmail !== "" && normalizedEmail === demoStudentEmail) {
         const userId =
           student.userId ?? (await ensureStudentUser(student.id, student.email, student.fullName));
+        await destroyAdminSession();
         await createSession(student.id, userId);
         return { ok: true, data: { demo: true, role: "student" } };
       }
@@ -192,6 +266,7 @@ export async function requestSignInCode(
 
     // Fail closed: demo teacher login is only active when DEMO_FACULTY_EMAIL is explicitly set.
     if (demoFacultyEmail !== "" && normalizedEmail === demoFacultyEmail) {
+      await destroyAdminSession();
       await createFacultySession(faculty.id);
       return { ok: true, data: { demo: true, role: "faculty" } };
     }
@@ -216,6 +291,7 @@ export async function requestSignInCode(
 
 /**
  * Step 2: check the code with Neon Auth, then create the role-appropriate session cookie.
+ * Lookup order is admin -> student -> teacher.
  */
 export async function verifySignInCode(
   email: string,
@@ -245,10 +321,11 @@ export async function verifySignInCode(
 
   const normalizedEmail = parsedEmail.data;
   const trimmedCode = parsedCode.data;
+  const demoAdminEmail = getDemoAdminEmail();
   const demoStudentEmail = getDemoStudentEmail();
   const demoFacultyEmail = getDemoFacultyEmail();
 
-  if (!isDomainAllowed(normalizedEmail, demoStudentEmail, demoFacultyEmail)) {
+  if (!isDomainAllowed(normalizedEmail, demoAdminEmail, demoStudentEmail, demoFacultyEmail)) {
     return {
       ok: false,
       error: {
@@ -259,6 +336,47 @@ export async function verifySignInCode(
   }
 
   try {
+    const isDemo = isActiveDemoEmail(
+      normalizedEmail,
+      demoAdminEmail,
+      demoStudentEmail,
+      demoFacultyEmail,
+    );
+    if (!isDemo) {
+      const limit = await hitRateLimit({
+        action: "verifySignInCode",
+        subject: normalizedEmail,
+        limit: VERIFY_CODE_LIMIT,
+        windowSeconds: RATE_LIMIT_WINDOW_SECONDS,
+      });
+      if (!limit.allowed) {
+        return rateLimitedResult(limit.retryAfterSeconds);
+      }
+    }
+
+    const admin = await getAdminUserByEmail(normalizedEmail);
+    if (admin) {
+      const verifyResult = await verifyEmailCode(normalizedEmail, trimmedCode);
+      if (!verifyResult.ok) {
+        return mapVerifyCodeFailure(verifyResult.error);
+      }
+
+      const verifiedEmail = verifyResult.user.email.trim().toLowerCase();
+      if (verifiedEmail !== normalizedEmail) {
+        console.error("verifySignInCode email mismatch for admin sign-in.");
+        return {
+          ok: false,
+          error: {
+            code: "SIGN_IN_FAILED",
+            message: SIGN_IN_FAILED_MESSAGE,
+          },
+        };
+      }
+
+      await createAdminSession(admin.id);
+      return { ok: true, data: { role: "admin" } };
+    }
+
     const student = await getStudentByEmail(normalizedEmail);
     if (student) {
       if (student.status !== "active") {
@@ -284,6 +402,7 @@ export async function verifySignInCode(
         authUser.name || student.fullName,
       );
 
+      await destroyAdminSession();
       await createSession(student.id, userId);
 
       return { ok: true, data: { role: "student" } };
@@ -317,6 +436,7 @@ export async function verifySignInCode(
       };
     }
 
+    await destroyAdminSession();
     await createFacultySession(faculty.id);
 
     return { ok: true, data: { role: "faculty" } };
@@ -375,6 +495,7 @@ export async function signIn(email: string): Promise<ActionResult<{ studentId: s
     const userId =
       student.userId ?? (await ensureStudentUser(student.id, student.email, student.fullName));
 
+    await destroyAdminSession();
     await createSession(student.id, userId);
 
     return { ok: true, data: { studentId: student.id } };
@@ -399,5 +520,11 @@ export async function signOut(): Promise<void> {
 export async function signOutFaculty(): Promise<void> {
   await signOutNeonAuth();
   await destroyFacultySession();
+  redirect("/login");
+}
+
+export async function signOutAdmin(): Promise<void> {
+  await signOutNeonAuth();
+  await destroyAdminSession();
   redirect("/login");
 }

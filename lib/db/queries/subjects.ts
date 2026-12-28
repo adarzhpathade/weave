@@ -12,7 +12,16 @@ import {
   topics,
   units,
 } from "@/lib/db/schema";
-import { computeSubjectPercent, computeUnitProgress, type UnitProgressInput } from "@/lib/progress";
+import {
+  computeSubjectPercent,
+  computeUnitProgress,
+  isTopicCovered,
+  summarizeUnitQuizScopes,
+  type QuizScopeBest,
+  type UnitProgressInput,
+  type UnitQuizSummary,
+} from "@/lib/progress";
+import { getBestQuizScores, type QuizScopeScoreRow } from "./quizScores";
 import { getVisibleSubjectIds } from "./visibleSubjects";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -25,6 +34,26 @@ function mapSubjectKind(
   kind: "core" | "departmental_elective" | "open_elective",
 ): SubjectCard["kind"] {
   return kind === "departmental_elective" ? "dept_elective" : kind;
+}
+
+function summarizeQuizzesByUnit(
+  rows: readonly QuizScopeScoreRow[],
+): Map<string, UnitQuizSummary> {
+  const scopesByUnit = new Map<string, QuizScopeBest[]>();
+  for (const row of rows) {
+    let list = scopesByUnit.get(row.unitId);
+    if (!list) {
+      list = [];
+      scopesByUnit.set(row.unitId, list);
+    }
+    list.push({ topicId: row.topicId, bestScore: row.bestScore });
+  }
+
+  const summaryByUnit = new Map<string, UnitQuizSummary>();
+  for (const [unitId, scopes] of scopesByUnit.entries()) {
+    summaryByUnit.set(unitId, summarizeUnitQuizScopes(scopes));
+  }
+  return summaryByUnit;
 }
 
 async function loadStudentContext(studentId: string) {
@@ -46,8 +75,8 @@ async function loadStudentContext(studentId: string) {
 
 /**
  * Loads the student's current-semester subjects (core + picked electives) with
- * unit-averaged coverage percentages. Uses a single grouped query for note
- * counts across all visible subjects (no N+1).
+ * unit-averaged coverage and quiz percentages. Uses single grouped queries for
+ * note counts and quiz scope bests across all visible subjects (no N+1).
  */
 export async function getSubjectsPage(studentId: string): Promise<SubjectsPageData | null> {
   const studentRow = await loadStudentContext(studentId);
@@ -87,7 +116,7 @@ export async function getSubjectsPage(studentId: string): Promise<SubjectsPageDa
 
   const subjectIds = visiblePlanRows.map((row) => row.id);
 
-  const [unitTopicRows, noteCountRows] = await Promise.all([
+  const [unitTopicRows, noteCountRows, quizScoreRows] = await Promise.all([
     db
       .select({
         subjectId: units.subjectId,
@@ -117,6 +146,9 @@ export async function getSubjectsPage(studentId: string): Promise<SubjectsPageDa
           )
           .groupBy(noteLinks.topicId)
       : Promise.resolve([]),
+    studentRow.userId
+      ? getBestQuizScores([studentRow.userId], subjectIds)
+      : Promise.resolve([]),
   ]);
 
   const noteCountByTopic = new Map<string, number>();
@@ -125,6 +157,8 @@ export async function getSubjectsPage(studentId: string): Promise<SubjectsPageDa
       noteCountByTopic.set(row.topicId, row.noteCount);
     }
   }
+
+  const quizSummaryByUnit = summarizeQuizzesByUnit(quizScoreRows);
 
   const unitsBySubject = new Map<string, Map<string, string[]>>();
   for (const row of unitTopicRows) {
@@ -148,9 +182,20 @@ export async function getSubjectsPage(studentId: string): Promise<SubjectsPageDa
   const cards: SubjectCard[] = visiblePlanRows.map((row, index) => {
     const unitMap = unitsBySubject.get(row.id);
     const unitProgressList = unitMap
-      ? Array.from(unitMap.values(), (topicIds) =>
-          computeUnitProgress(topicIds.map((topicId) => noteCountByTopic.get(topicId) ?? 0)),
-        )
+      ? Array.from(unitMap.entries(), ([unitId, topicIds]) => {
+          const quizSummary = quizSummaryByUnit.get(unitId);
+          return computeUnitProgress(
+            topicIds.map((topicId) => noteCountByTopic.get(topicId) ?? 0),
+            quizSummary
+              ? {
+                  topicBestScores: topicIds.map(
+                    (topicId) => quizSummary.topicBest.get(topicId) ?? null,
+                  ),
+                  unitQuizAverage: quizSummary.unitAverage,
+                }
+              : undefined,
+          );
+        })
       : [];
 
     let coveredTopics = 0;
@@ -181,9 +226,9 @@ export async function getSubjectsPage(studentId: string): Promise<SubjectsPageDa
 }
 
 /**
- * Loads one subject's syllabus (units and ordered topics) and the student's
- * own note counts and coverage. Returns null if the subject does not exist or
- * is not visible to the student.
+ * Loads one subject's syllabus (units and ordered topics), the student's own
+ * note counts, and best quiz scores per topic/unit. Returns null if the
+ * subject does not exist or is not visible to the student.
  */
 export async function getSubjectDetail(
   studentId: string,
@@ -225,7 +270,7 @@ export async function getSubjectDetail(
     return null;
   }
 
-  const [semesterPlanRows, unitTopicRows, noteCountRows] = await Promise.all([
+  const [semesterPlanRows, unitTopicRows, noteCountRows, quizScoreRows] = await Promise.all([
     db
       .select({ subjectId: programSubjects.subjectId })
       .from(programSubjects)
@@ -269,6 +314,9 @@ export async function getSubjectDetail(
           )
           .groupBy(noteLinks.topicId)
       : Promise.resolve([]),
+    studentRow.userId
+      ? getBestQuizScores([studentRow.userId], [subjectId])
+      : Promise.resolve([]),
   ]);
 
   const visibleSemesterSubjectIds = semesterPlanRows
@@ -283,6 +331,8 @@ export async function getSubjectDetail(
       noteCountByTopic.set(row.topicId, row.noteCount);
     }
   }
+
+  const quizSummaryByUnit = summarizeQuizzesByUnit(quizScoreRows);
 
   const groupedUnits = new Map<
     string,
@@ -301,11 +351,15 @@ export async function getSubjectDetail(
     }
 
     if (row.topicId !== null && row.topicOrder !== null && row.topicTitle !== null) {
+      const noteCount = noteCountByTopic.get(row.topicId) ?? 0;
+      const bestQuizScore = quizSummaryByUnit.get(row.unitId)?.topicBest.get(row.topicId) ?? null;
       unitGroup.topics.push({
         id: row.topicId,
         order: row.topicOrder,
         title: row.topicTitle,
-        noteCount: noteCountByTopic.get(row.topicId) ?? 0,
+        noteCount,
+        covered: isTopicCovered(noteCount, bestQuizScore),
+        bestQuizScore,
       });
     }
   }
@@ -315,10 +369,18 @@ export async function getSubjectDetail(
   let totalNoteCount = 0;
 
   for (const group of groupedUnits.values()) {
-    const progress = computeUnitProgress(group.topics.map((topic) => topic.noteCount));
+    const unitQuizAverage = quizSummaryByUnit.get(group.id)?.unitAverage ?? null;
+    const progress = computeUnitProgress(
+      group.topics.map((topic) => topic.noteCount),
+      {
+        topicBestScores: group.topics.map((topic) => topic.bestQuizScore),
+        unitQuizAverage,
+      },
+    );
     unitProgressInputs.push({
       coveredTopics: progress.coveredTopics,
       totalTopics: progress.totalTopics,
+      quizAverage: unitQuizAverage,
     });
 
     for (const topic of group.topics) {
@@ -331,6 +393,8 @@ export async function getSubjectDetail(
       title: group.title,
       covered: progress.coveredTopics,
       total: progress.totalTopics,
+      percent: progress.percent,
+      quizAverage: unitQuizAverage,
       topics: group.topics,
     });
   }

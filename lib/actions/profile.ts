@@ -7,12 +7,14 @@ import type { ProfileData } from "@/components/profile/types";
 import { getSessionStudent } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { students } from "@/lib/db/schema";
+import { hitRateLimit } from "@/lib/rateLimit";
 import type { ActionResult } from "./types";
 
 const notifySchema = z.object({
   deadline: z.boolean(),
   newAssignment: z.boolean(),
   status: z.boolean(),
+  announcement: z.boolean(),
 });
 
 export async function updateNotify(
@@ -25,6 +27,22 @@ export async function updateNotify(
       error: {
         code: "UNAUTHORIZED",
         message: "Please sign in to continue.",
+      },
+    };
+  }
+
+  const rl = await hitRateLimit({
+    action: "profile.updateNotify",
+    subject: student.studentId,
+    limit: 30,
+    windowSeconds: 60,
+  });
+  if (!rl.allowed) {
+    return {
+      ok: false,
+      error: {
+        code: "RATE_LIMITED",
+        message: `Too many updates. Wait ${rl.retryAfterSeconds}s and try again.`,
       },
     };
   }
@@ -47,6 +65,7 @@ export async function updateNotify(
         notifyDeadline: parsed.data.deadline,
         notifyNewAssignment: parsed.data.newAssignment,
         notifyStatus: parsed.data.status,
+        notifyAnnouncement: parsed.data.announcement,
         updatedAt: new Date(),
       })
       .where(eq(students.id, student.studentId));

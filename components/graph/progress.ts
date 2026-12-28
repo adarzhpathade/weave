@@ -18,6 +18,7 @@ export type UnitProgressSummary = {
   coveredTopics: number;
   totalTopics: number;
   percent: number;
+  quizAverage: number | null;
   band: ProgressStatusBand;
   statusLabel: string;
   noteCount: number;
@@ -63,7 +64,10 @@ export function computeGraphProgress(data: GraphData): GraphProgress {
 
   for (const unit of sortedUnits) {
     const counts = unit.topics.map((topic) => topicNoteCounts.get(topic.id) ?? 0);
-    const unitProg = computeUnitProgress(counts);
+    const unitProg = computeUnitProgress(counts, {
+      topicBestScores: unit.topics.map((topic) => topic.bestQuizScore ?? null),
+      unitQuizAverage: unit.quizAverage ?? null,
+    });
     const band = getProgressStatusBand(unitProg.percent);
 
     const unitTopicIds = new Set(unit.topics.map((topic) => topic.id));
@@ -87,6 +91,7 @@ export function computeGraphProgress(data: GraphData): GraphProgress {
       coveredTopics: unitProg.coveredTopics,
       totalTopics: unitProg.totalTopics,
       percent: unitProg.percent,
+      quizAverage: unitProg.quizAverage ?? null,
       band,
       statusLabel: STATUS_LABEL[band],
       noteCount,

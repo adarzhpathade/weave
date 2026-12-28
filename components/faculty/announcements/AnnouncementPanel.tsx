@@ -85,7 +85,7 @@ function PanelBody({ announcement, now }: { announcement: FacultyAnnouncement; n
             href={`/api/files/${announcement.id}`}
             target="_blank"
             rel="noopener"
-            className="inline-flex min-h-9 max-w-full items-center gap-2 justify-self-start rounded-pill border border-line bg-app px-3.5 py-1.5 text-small font-bold text-ink transition-colors duration-fast hover:border-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            className="inline-flex min-h-11 max-w-full items-center gap-2 justify-self-start rounded-pill border border-line bg-app px-3.5 py-1.5 text-small font-bold text-ink transition-colors duration-fast hover:border-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink lg:min-h-9"
           >
             <PaperclipIcon className="size-3.5 flex-none text-muted" />
             <span className="flex-none">Open PDF</span>

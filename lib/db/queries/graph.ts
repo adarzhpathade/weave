@@ -12,7 +12,13 @@ import {
   topics,
   units,
 } from "@/lib/db/schema";
-import { isTopicCovered } from "@/lib/progress";
+import {
+  isTopicCovered,
+  summarizeUnitQuizScopes,
+  type QuizScopeBest,
+  type UnitQuizSummary,
+} from "@/lib/progress";
+import { getBestQuizScores } from "./quizScores";
 import { getVisibleSubjectIds } from "./visibleSubjects";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -22,9 +28,9 @@ type GraphNote = GraphData["notes"][number];
 type GraphSubjectOption = GraphData["subjects"][number];
 
 /**
- * Loads the syllabus tree and the student's own linked notes (plus note-to-note
- * links among them) for one subject visible to the student. Defaults to the
- * first visible subject of the current semester in plan order.
+ * Loads the syllabus tree, the student's own linked notes (plus note-to-note
+ * links among them), and their best quiz scores for one subject visible to the
+ * student. Defaults to the first visible subject of the current semester in plan order.
  */
 export async function getGraphData(
   studentId: string,
@@ -160,7 +166,7 @@ export async function getGraphData(
     }
   }
 
-  const [unitTopicRows, noteTopicRows] = await Promise.all([
+  const [unitTopicRows, noteTopicRows, quizScoreRows] = await Promise.all([
     db
       .select({
         unitId: units.id,
@@ -191,6 +197,7 @@ export async function getGraphData(
         ),
       )
       .orderBy(asc(notes.title), asc(notes.id)),
+    getBestQuizScores([userId], [targetSubject.id]),
   ]);
 
   const noteCountByTopic = new Map<string, number>();
@@ -239,24 +246,44 @@ export async function getGraphData(
     }
   }
 
+  const quizScopesByUnit = new Map<string, QuizScopeBest[]>();
+  for (const row of quizScoreRows) {
+    let list = quizScopesByUnit.get(row.unitId);
+    if (!list) {
+      list = [];
+      quizScopesByUnit.set(row.unitId, list);
+    }
+    list.push({ topicId: row.topicId, bestScore: row.bestScore });
+  }
+
+  const quizSummaryByUnit = new Map<string, UnitQuizSummary>();
+  for (const [unitId, scopes] of quizScopesByUnit.entries()) {
+    quizSummaryByUnit.set(unitId, summarizeUnitQuizScopes(scopes));
+  }
+
   const groupedUnits = new Map<string, GraphUnit>();
   for (const row of unitTopicRows) {
+    const quizSummary = quizSummaryByUnit.get(row.unitId);
     let unitGroup = groupedUnits.get(row.unitId);
     if (!unitGroup) {
       unitGroup = {
         id: row.unitId,
         order: row.unitOrder,
         title: row.unitTitle,
+        quizAverage: quizSummary?.unitAverage ?? null,
         topics: [],
       };
       groupedUnits.set(row.unitId, unitGroup);
     }
 
     if (row.topicId !== null && row.topicTitle !== null) {
+      const noteCount = noteCountByTopic.get(row.topicId) ?? 0;
+      const bestQuizScore = quizSummary?.topicBest.get(row.topicId) ?? null;
       unitGroup.topics.push({
         id: row.topicId,
         title: row.topicTitle,
-        covered: isTopicCovered(noteCountByTopic.get(row.topicId) ?? 0),
+        covered: isTopicCovered(noteCount, bestQuizScore),
+        bestQuizScore,
       });
     }
   }

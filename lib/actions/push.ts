@@ -7,6 +7,7 @@ import {
   upsertPushSubscription,
 } from "@/lib/db/queries/push";
 import { getVapidKeys } from "@/lib/push/config";
+import { hitRateLimit } from "@/lib/rateLimit";
 import type { ActionResult } from "./types";
 
 export type PushSubscriptionInput = {
@@ -57,6 +58,22 @@ export async function savePushSubscription(
     return {
       ok: false,
       error: { code: "UNAUTHORIZED", message: "Please sign in again." },
+    };
+  }
+
+  const rl = await hitRateLimit({
+    action: "push.save",
+    subject: student.studentId,
+    limit: 30,
+    windowSeconds: 60,
+  });
+  if (!rl.allowed) {
+    return {
+      ok: false,
+      error: {
+        code: "RATE_LIMITED",
+        message: `Too many requests. Wait ${rl.retryAfterSeconds}s and try again.`,
+      },
     };
   }
 
@@ -112,6 +129,22 @@ export async function removePushSubscription(
     };
   }
 
+  const rl = await hitRateLimit({
+    action: "push.remove",
+    subject: student.studentId,
+    limit: 30,
+    windowSeconds: 60,
+  });
+  if (!rl.allowed) {
+    return {
+      ok: false,
+      error: {
+        code: "RATE_LIMITED",
+        message: `Too many requests. Wait ${rl.retryAfterSeconds}s and try again.`,
+      },
+    };
+  }
+
   const parsedEndpoint = endpointSchema.safeParse(endpoint);
   if (!parsedEndpoint.success) {
     return {
@@ -141,6 +174,22 @@ export async function getVapidPublicKey(): Promise<ActionResult<{ publicKey: str
     return {
       ok: false,
       error: { code: "UNAUTHORIZED", message: "Please sign in again." },
+    };
+  }
+
+  const rl = await hitRateLimit({
+    action: "push.vapid",
+    subject: student.studentId,
+    limit: 30,
+    windowSeconds: 60,
+  });
+  if (!rl.allowed) {
+    return {
+      ok: false,
+      error: {
+        code: "RATE_LIMITED",
+        message: `Too many requests. Wait ${rl.retryAfterSeconds}s and try again.`,
+      },
     };
   }
 

@@ -83,7 +83,7 @@ export function ClassStudentsTab({
             <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2.5">
               <label
                 htmlFor={searchId}
-                className="flex h-10 min-w-56 max-w-sm flex-1 items-center gap-2.5 rounded-pill border border-line bg-surface px-3.5 text-small text-muted focus-within:border-ink focus-within:outline-2 focus-within:outline-offset-3 focus-within:outline-accent"
+                className="flex h-11 w-full min-w-0 max-w-sm flex-1 items-center gap-2.5 rounded-pill border border-line bg-surface px-3.5 text-small text-muted focus-within:border-ink focus-within:outline-2 focus-within:outline-offset-3 focus-within:outline-accent sm:w-auto sm:min-w-56 lg:h-10"
               >
                 <SearchIcon className="size-4 flex-none" />
                 <span className="sr-only">Search students by name or enrollment number</span>
@@ -104,7 +104,7 @@ export function ClassStudentsTab({
                 aria-pressed={missingOnly}
                 onClick={handleToggleMissingOnly}
                 className={cx(
-                  "inline-flex h-10 flex-none items-center gap-2 rounded-pill border pr-2.5 pl-3.5 text-small font-semibold whitespace-nowrap transition-colors duration-fast active:scale-96",
+                  "inline-flex h-11 flex-none items-center gap-2 rounded-pill border pr-2.5 pl-3.5 text-small font-semibold whitespace-nowrap transition-colors duration-fast active:scale-96 lg:h-10",
                   missingOnly
                     ? "border-ink bg-surface text-ink"
                     : "border-line bg-transparent text-muted hover:border-ink hover:text-ink",

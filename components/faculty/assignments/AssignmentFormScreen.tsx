@@ -30,6 +30,7 @@ import { useLeaveGuard } from "@/components/faculty/ui/useLeaveGuard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SpinnerIcon } from "@/components/ui/icons";
+import { signOutFaculty } from "@/lib/actions/auth";
 import {
   createAssignment,
   deleteAssignment,
@@ -297,6 +298,7 @@ function AssignmentFormBody(props: BodyProps) {
   const [busy, setBusy] = useState(false);
 
   const [leaveTarget, setLeaveTarget] = useState<string | null>(null);
+  const [signOutPending, setSignOutPending] = useState(false);
   const [bypassed, setBypassed] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -391,7 +393,7 @@ function AssignmentFormBody(props: BodyProps) {
 
   // Ctrl/Cmd + Enter submits from anywhere inside the screen unless a dialog is open.
   useEffect(() => {
-    if (leaveTarget !== null || deleteOpen || busy) return;
+    if (leaveTarget !== null || signOutPending || deleteOpen || busy) return;
     function handleKeyDown(event: KeyboardEvent) {
       if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
         event.preventDefault();
@@ -400,7 +402,7 @@ function AssignmentFormBody(props: BodyProps) {
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [leaveTarget, deleteOpen, busy]);
+  }, [leaveTarget, signOutPending, deleteOpen, busy]);
 
   function handleSubjectChange(nextSubjectId: string) {
     if (nextSubjectId === subjectId) return;
@@ -447,7 +449,17 @@ function AssignmentFormBody(props: BodyProps) {
     });
   }, []);
 
-  useLeaveGuard(isDirty && !busy && !deleting && !bypassed, handleLeaveAttempt);
+  const handleSignOutAttempt = useCallback(() => {
+    if (leaveFrameRef.current !== null) {
+      window.cancelAnimationFrame(leaveFrameRef.current);
+    }
+    leaveFrameRef.current = window.requestAnimationFrame(() => {
+      leaveFrameRef.current = null;
+      setSignOutPending(true);
+    });
+  }, []);
+
+  useLeaveGuard(isDirty && !busy && !deleting && !bypassed, handleLeaveAttempt, handleSignOutAttempt);
 
   const requestLeave = useCallback(
     (href: string) => {
@@ -903,7 +915,7 @@ function AssignmentFormBody(props: BodyProps) {
                             aria-pressed={pressed}
                             onClick={() => applyQuickDue(chip.offset)}
                             className={cx(
-                              "inline-flex h-9 items-center rounded-pill border px-3.5 text-small font-bold transition-colors duration-fast active:scale-96",
+                              "inline-flex min-h-11 items-center rounded-pill border px-3.5 text-small font-bold transition-colors duration-fast active:scale-96 lg:min-h-0 lg:h-9",
                               pressed
                                 ? "border-ink bg-ink text-app"
                                 : "border-line bg-surface text-muted hover:border-ink hover:text-ink",
@@ -1057,7 +1069,7 @@ function AssignmentFormBody(props: BodyProps) {
                       setDeleteError(null);
                       setDeleteOpen(true);
                     }}
-                    className="inline-flex h-10 items-center justify-center rounded-pill border border-line bg-transparent px-4 text-small font-bold text-missing transition duration-fast hover:border-missing hover:bg-surface active:scale-95 disabled:pointer-events-none disabled:opacity-45"
+                    className="inline-flex h-11 items-center justify-center rounded-pill border border-line bg-transparent px-4 text-small font-bold text-missing transition duration-fast hover:border-missing hover:bg-surface active:scale-95 disabled:pointer-events-none disabled:opacity-45 lg:h-10"
                   >
                     Delete assignment
                   </button>
@@ -1104,20 +1116,29 @@ function AssignmentFormBody(props: BodyProps) {
 
       {/* Leave with unsaved changes confirmation */}
       <ConfirmDialog
-        open={leaveTarget !== null}
-        title="Discard unsaved changes?"
+        open={leaveTarget !== null || signOutPending}
+        title={signOutPending ? "Sign out without saving?" : "Discard unsaved changes?"}
         body="Your changes haven't been saved yet. If you leave now, they'll be lost."
-        confirmLabel="Discard changes"
+        confirmLabel={signOutPending ? "Discard and sign out" : "Discard changes"}
         cancelLabel="Keep editing"
         tone="danger"
         onConfirm={() => {
+          const isSignOut = signOutPending;
           const nextHref = leaveTarget ?? LIST_HREF;
           bypassUnloadRef.current = true;
           setBypassed(true);
           setLeaveTarget(null);
+          setSignOutPending(false);
+          if (isSignOut) {
+            void signOutFaculty();
+            return;
+          }
           router.push(nextHref);
         }}
-        onCancel={() => setLeaveTarget(null)}
+        onCancel={() => {
+          setLeaveTarget(null);
+          setSignOutPending(false);
+        }}
       />
 
       {/* Delete assignment confirmation (Edit mode) */}

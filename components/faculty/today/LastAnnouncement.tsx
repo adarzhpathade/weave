@@ -48,7 +48,7 @@ export function LastAnnouncement({
   const newAction = (
     <Link
       href="/faculty/announcements?new=1"
-      className="inline-flex h-7.5 items-center gap-1 rounded-pill border border-line bg-surface px-2.5 text-hint font-bold text-ink transition duration-fast ease-out hover:border-ink active:scale-95"
+      className="inline-flex min-h-11 items-center gap-1 rounded-pill border border-line bg-surface px-2.5 text-hint font-bold text-ink transition duration-fast ease-out hover:border-ink active:scale-95 lg:h-7.5 lg:min-h-0"
     >
       <PlusIcon className="size-3.5" />
       <span>New</span>

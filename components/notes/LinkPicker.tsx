@@ -73,7 +73,7 @@ export function LinkPicker({
               <button
                 type="button"
                 onClick={() => onPick(option)}
-                className="grid min-h-10.5 w-full grid-cols-picker items-center gap-2 border-t border-line py-1.5 text-left text-picker font-bold text-ink"
+                className="grid min-h-11 w-full grid-cols-picker items-center gap-2 border-t border-line py-2 text-left text-picker font-bold text-ink lg:min-h-10.5 lg:py-1.5"
               >
                 <span className="font-mono text-label font-medium tracking-label text-muted uppercase">
                   {option.kind === "topic" ? "Topic" : "Note"}

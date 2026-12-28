@@ -37,13 +37,13 @@ export function SubjectDetailScreen({ subject }: { subject: SubjectDetail }) {
           <Link
             href="/subjects"
             aria-label="Back to subjects"
-            className="grid size-10 place-items-center rounded-full border border-line bg-surface text-ink transition-transform duration-fast ease-out active:scale-90"
+            className="grid size-11 place-items-center rounded-full border border-line bg-surface text-ink transition-transform duration-fast ease-out active:scale-90 lg:size-10"
           >
             <BackIcon className="size-5" />
           </Link>
           <span className="font-mono text-label tracking-label uppercase">{subject.code}</span>
         </div>
-        <h1 className="font-display text-hero-title font-black tracking-display">{subject.name}</h1>
+        <h1 className="font-display text-hero-title font-black tracking-display break-words">{subject.name}</h1>
         <dl className="grid grid-cols-2 border-t border-current">
           <div className="pt-2.5">
             <dt className="text-small font-normal italic opacity-70">Progress</dt>
@@ -60,7 +60,14 @@ export function SubjectDetailScreen({ subject }: { subject: SubjectDetail }) {
         {subject.units.length > 0 ? (
           <ul aria-label="Units" className="grid gap-2.5">
             {subject.units.map((unit, i) => (
-              <UnitCard key={unit.id} unit={unit} index={i} open={openUnits.has(unit.id)} onToggle={() => toggle(unit.id)} />
+              <UnitCard
+                key={unit.id}
+                subjectId={subject.id}
+                unit={unit}
+                index={i}
+                open={openUnits.has(unit.id)}
+                onToggle={() => toggle(unit.id)}
+              />
             ))}
           </ul>
         ) : (
@@ -71,12 +78,12 @@ export function SubjectDetailScreen({ subject }: { subject: SubjectDetail }) {
   );
 }
 
-type UnitCardProps = { unit: UnitBlock; index: number; open: boolean; onToggle: () => void };
+type UnitCardProps = { subjectId: string; unit: UnitBlock; index: number; open: boolean; onToggle: () => void };
 
-function UnitCard({ unit, index, open, onToggle }: UnitCardProps) {
+function UnitCard({ subjectId, unit, index, open, onToggle }: UnitCardProps) {
   const topicsId = useId();
-  const ratio = unit.total > 0 ? Math.min(1, Math.max(0, unit.covered / unit.total)) : 0;
-  const complete = unit.total > 0 && unit.covered >= unit.total;
+  const percent = clampPercent(unit.percent);
+  const complete = unit.total > 0 && percent >= 100;
 
   return (
     <li style={step(index)} className="grid animate-lift rounded-md bg-surface px-4 py-3.5 delay-list">
@@ -85,7 +92,7 @@ function UnitCard({ unit, index, open, onToggle }: UnitCardProps) {
         aria-expanded={open}
         aria-controls={topicsId}
         onClick={onToggle}
-        className="grid gap-2.5 rounded-sm text-left"
+        className="grid min-h-11 gap-2.5 rounded-sm text-left lg:min-h-0"
       >
         <span className="flex justify-between gap-2.5 text-small font-bold">
           <span>{`${unit.order} · ${unit.title}`}</span>
@@ -96,7 +103,7 @@ function UnitCard({ unit, index, open, onToggle }: UnitCardProps) {
         </span>
         <span aria-hidden="true" className="block h-2 overflow-hidden rounded-pill bg-line">
           <span
-            style={{ width: `${ratio * 100}%` }}
+            style={{ width: `${percent}%` }}
             className={cn("block h-full origin-left animate-grow rounded-pill", complete ? "bg-lime" : "bg-ink")}
           />
         </span>
@@ -113,22 +120,44 @@ function UnitCard({ unit, index, open, onToggle }: UnitCardProps) {
           ) : (
             <p className="mt-3 border-t border-line py-1.75 text-topic text-muted">Topics not added yet</p>
           )}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line pt-1 text-hint font-semibold text-muted lg:pt-2.5">
+            <Link
+              href={`/quizzes?subject=${encodeURIComponent(subjectId)}`}
+              className="inline-flex min-h-11 items-center transition-colors duration-fast hover:text-ink lg:min-h-0"
+            >
+              Quiz this unit
+            </Link>
+            <span aria-hidden="true" className="text-line">
+              ·
+            </span>
+            <Link
+              href={`/tutor?subject=${encodeURIComponent(subjectId)}`}
+              className="inline-flex min-h-11 items-center transition-colors duration-fast hover:text-ink lg:min-h-0"
+            >
+              Ask the tutor
+            </Link>
+          </div>
         </div>
       </div>
     </li>
   );
 }
 
-// Kit .topic: tick turns lime once the topic has a note; tapping opens its notes or starts the first one.
+// Kit .topic: tick turns lime once the topic is covered; tapping opens its notes or starts the first one.
 function TopicLink({ topic }: { topic: TopicRow }) {
-  const done = topic.noteCount > 0;
-  const href = done ? `/notes?topic=${encodeURIComponent(topic.id)}` : `/notes/new?topic=${encodeURIComponent(topic.id)}`;
+  const hasNotes = topic.noteCount > 0;
+  const done = topic.covered;
+  const failedQuizScore =
+    hasNotes && !done && topic.bestQuizScore !== null ? Math.round(topic.bestQuizScore) : null;
+  const href = hasNotes
+    ? `/notes?topic=${encodeURIComponent(topic.id)}`
+    : `/notes/new?topic=${encodeURIComponent(topic.id)}`;
 
   return (
     <li>
       <Link
         href={href}
-        className="flex items-center gap-2.5 border-t border-line py-1.75 text-topic transition-opacity duration-fast active:opacity-60"
+        className="flex min-h-11 items-center gap-2.5 border-t border-line py-2.5 text-topic transition-opacity duration-fast active:opacity-60 lg:min-h-0 lg:py-1.75"
       >
         <span
           aria-hidden="true"
@@ -141,7 +170,14 @@ function TopicLink({ topic }: { topic: TopicRow }) {
         </span>
         <span className="min-w-0 flex-1">{topic.title}</span>
         <span className="ml-auto pl-2 font-mono text-mono whitespace-nowrap text-muted">
-          {done ? noteCountText(topic.noteCount) : (
+          {failedQuizScore !== null ? (
+            <>
+              <span>{`Quiz ${failedQuizScore}%`}</span>
+              <span className="sr-only">{`, not covered, ${noteCountText(topic.noteCount)}`}</span>
+            </>
+          ) : hasNotes ? (
+            noteCountText(topic.noteCount)
+          ) : (
             <>
               <span aria-hidden="true">{noteCountText(0)}</span>
               <span className="sr-only">No notes yet, write one</span>

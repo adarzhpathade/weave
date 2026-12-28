@@ -26,7 +26,13 @@ async function NoteDetailContent({ params }: NoteDetailPageProps) {
     notFound();
   }
 
-  return <NoteEditorSlot note={note} actions={{ save, addLink, removeLink, deleteNote }} />;
+  return (
+    <NoteEditorSlot
+      note={note}
+      studentId={student.studentId}
+      actions={{ save, addLink, removeLink, deleteNote }}
+    />
+  );
 }
 
 export default function NoteDetailPage({ params }: NoteDetailPageProps) {

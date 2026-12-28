@@ -1,6 +1,12 @@
 import type { MenuPanelItem } from "@/components/nav/sections";
 
-export type FacultySectionId = "today" | "classes" | "assignments" | "announcements" | "profile";
+export type FacultySectionId =
+  | "today"
+  | "classes"
+  | "assignments"
+  | "announcements"
+  | "materials"
+  | "profile";
 
 /** Teacher navigation menu rows rendered by `MenuPanel` inside `FacultyShell`. */
 export const FACULTY_MENU: readonly MenuPanelItem<FacultySectionId>[] = [
@@ -20,6 +26,14 @@ export const FACULTY_MENU: readonly MenuPanelItem<FacultySectionId>[] = [
     subs: [
       { kind: "link", label: "All announcements", href: "/faculty/announcements" },
       { kind: "link", label: "New announcement", href: "/faculty/announcements?new=1" },
+    ],
+  },
+  {
+    id: "materials",
+    word: "Materials",
+    subs: [
+      { kind: "link", label: "All materials", href: "/faculty/materials" },
+      { kind: "link", label: "Upload PDF", href: "/faculty/materials?new=1" },
     ],
   },
   {
@@ -44,11 +58,12 @@ export function facultySectionFromPath(pathname: string): FacultySectionId | nul
   if (path === "/faculty/classes" || path.startsWith("/faculty/classes/")) return "classes";
   if (path === "/faculty/assignments" || path.startsWith("/faculty/assignments/")) return "assignments";
   if (path === "/faculty/announcements" || path.startsWith("/faculty/announcements/")) return "announcements";
+  if (path === "/faculty/materials" || path.startsWith("/faculty/materials/")) return "materials";
   if (path === "/faculty/profile" || path.startsWith("/faculty/profile/")) return "profile";
   return null;
 }
 
-/** Pill label shown in the bottom bar: "Today", "Classes", "Assignments", "Marking", "Announce", "Profile". */
+/** Pill label shown in the bottom bar: "Today", "Classes", "Assignments", "Marking", "Announce", "Materials", "Profile". */
 export function facultyPillLabel(pathname: string): string {
   const path = normalizePath(pathname);
   if (path === "/faculty") return "Today";
@@ -59,6 +74,7 @@ export function facultyPillLabel(pathname: string): string {
     return "Assignments";
   }
   if (path === "/faculty/announcements" || path.startsWith("/faculty/announcements/")) return "Announce";
+  if (path === "/faculty/materials" || path.startsWith("/faculty/materials/")) return "Materials";
   if (path === "/faculty/profile" || path.startsWith("/faculty/profile/")) return "Profile";
   return "Today";
 }

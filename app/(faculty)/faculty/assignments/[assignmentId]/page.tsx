@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { MarkingScreen } from "@/components/faculty/marking/MarkingScreen";
 import { MarkingSkeleton } from "@/components/faculty/marking/MarkingSkeleton";
+import { FreshOnReturn } from "@/components/ui/FreshOnReturn";
 import { getSessionFaculty } from "@/lib/auth/faculty";
 import { getMarkingData } from "@/lib/db/queries/faculty/assignments";
 
@@ -22,7 +23,11 @@ async function MarkingContent({ params }: MarkingPageProps) {
     notFound();
   }
 
-  return <MarkingScreen initialData={data} />;
+  return (
+    <FreshOnReturn data={data}>
+      <MarkingScreen initialData={data} />
+    </FreshOnReturn>
+  );
 }
 
 export default function MarkingPage({ params }: MarkingPageProps) {

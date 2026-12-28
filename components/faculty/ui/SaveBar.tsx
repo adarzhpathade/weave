@@ -67,7 +67,7 @@ export function SaveBar({
               type="button"
               disabled={busy}
               onClick={onDiscard}
-              className="inline-flex h-10 items-center justify-center rounded-pill border border-night-line bg-transparent px-4 text-small font-bold text-on-night transition duration-fast ease-out hover:bg-night-line active:scale-95 disabled:pointer-events-none disabled:opacity-50"
+              className="inline-flex h-11 items-center justify-center rounded-pill border border-night-line bg-transparent px-4 text-small font-bold text-on-night transition duration-fast ease-out hover:bg-night-line active:scale-95 disabled:pointer-events-none disabled:opacity-50 lg:h-10"
             >
               {discardLabel}
             </button>
@@ -76,7 +76,7 @@ export function SaveBar({
               disabled={busy}
               aria-busy={busy}
               onClick={onSave}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-pill bg-lime px-4.5 text-small font-extrabold text-on-lime transition-transform duration-fast ease-out active:scale-95 disabled:pointer-events-none disabled:opacity-50"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-pill bg-lime px-4.5 text-small font-extrabold text-on-lime transition-transform duration-fast ease-out active:scale-95 disabled:pointer-events-none disabled:opacity-50 lg:h-10"
             >
               {busy ? <SpinnerIcon className="size-4 animate-spin" /> : null}
               <span>{primaryLabel}</span>

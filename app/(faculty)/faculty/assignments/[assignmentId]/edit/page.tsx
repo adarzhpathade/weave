@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { AssignmentFormScreen } from "@/components/faculty/assignments/AssignmentFormScreen";
 import { AssignmentFormSkeleton } from "@/components/faculty/assignments/AssignmentFormSkeleton";
+import { FreshOnReturn } from "@/components/ui/FreshOnReturn";
 import { getSessionFaculty } from "@/lib/auth/faculty";
 import {
   getAssignmentForEdit,
@@ -30,12 +31,14 @@ async function EditFacultyAssignmentContent({ params }: EditFacultyAssignmentPag
   }
 
   return (
-    <AssignmentFormScreen
-      mode="edit"
-      facultyName={faculty.name}
-      options={options}
-      initial={existing}
-    />
+    <FreshOnReturn data={existing}>
+      <AssignmentFormScreen
+        mode="edit"
+        facultyName={faculty.name}
+        options={options}
+        initial={existing}
+      />
+    </FreshOnReturn>
   );
 }
 

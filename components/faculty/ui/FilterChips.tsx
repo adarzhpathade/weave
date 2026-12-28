@@ -41,7 +41,7 @@ export function FilterChips<T extends string>({ label, options, value, onChange,
             aria-pressed={pressed}
             onClick={() => onChange(option.id)}
             className={cx(
-              "inline-flex h-8.5 flex-none items-center gap-1.75 rounded-pill border text-small font-semibold whitespace-nowrap transition-colors duration-fast active:scale-96",
+              "inline-flex min-h-11 flex-none items-center gap-1.75 rounded-pill border text-small font-semibold whitespace-nowrap transition-colors duration-fast active:scale-96 lg:h-8.5 lg:min-h-0",
               hasCount ? "pr-2 pl-3.5" : "px-3.5",
               pressed
                 ? "border-ink bg-surface text-ink"

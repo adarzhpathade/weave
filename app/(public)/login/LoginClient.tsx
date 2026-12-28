@@ -19,7 +19,7 @@ export function LoginClient() {
   const [stage, setStage] = useState<Stage>({ name: "email", email: "" });
 
   function goHome(role: SignInRole) {
-    router.replace(role === "faculty" ? "/faculty" : "/home");
+    router.replace(role === "admin" ? "/admin" : role === "faculty" ? "/faculty" : "/home");
   }
 
   return (

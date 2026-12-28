@@ -47,7 +47,7 @@ export function HomeScreen({ home, now }: { home: HomeData; now: string }) {
             aria-haspopup="dialog"
             aria-expanded={notificationsOpen}
             aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} new` : "Notifications"}
-            className="relative grid size-10 place-items-center rounded-full border border-line bg-surface text-ink transition-transform duration-fast ease-out active:scale-92"
+            className="relative grid size-11 place-items-center rounded-full border border-line bg-surface text-ink transition-transform duration-fast ease-out active:scale-92 lg:size-10"
           >
             <BellIcon className="size-4.75" />
             {unreadCount > 0 ? (
@@ -62,7 +62,7 @@ export function HomeScreen({ home, now }: { home: HomeData; now: string }) {
           <Link
             href="/profile"
             aria-label={`Profile, ${student.fullName}`}
-            className="grid size-10 flex-none place-items-center rounded-full bg-sub-1 text-small font-extrabold text-on-sub transition-transform duration-fast ease-out active:scale-92"
+            className="grid size-11 flex-none place-items-center rounded-full bg-sub-1 text-small font-extrabold text-on-sub transition-transform duration-fast ease-out active:scale-92 lg:size-10"
           >
             {initials(student.fullName)}
           </Link>
@@ -107,7 +107,7 @@ function DueNextCard({ due, serverNow }: { due: HomeDueNext | null; serverNow: D
             </h2>
             <DueChip due={due} serverNow={serverNow} />
           </div>
-          <p className="text-title font-extrabold tracking-title text-on-night">{due.title}</p>
+          <p className="text-title font-extrabold tracking-title break-words text-on-night">{due.title}</p>
           <div className="flex items-end justify-between gap-3 border-t border-night-line pt-3.5">
             <Countdown target={toDate(due.dueAt)} serverNow={serverNow} />
             <span className="inline-flex h-9 flex-none items-center gap-1.5 rounded-pill bg-lime px-3.5 text-hint font-extrabold text-on-lime transition-transform duration-fast ease-out group-hover:translate-x-0.5">
@@ -158,7 +158,7 @@ function ProgressCard({ semester, progress }: { semester: number; progress: Home
     <section style={step(3)} className="stagger grid animate-fade-up gap-3.5 rounded-md border border-line bg-surface p-4.5">
       <div className="flex items-center justify-between gap-2.5">
         <h2 className="font-mono text-label tracking-label text-muted uppercase">{`Semester ${semester} progress`}</h2>
-        <Link href="/subjects" className="inline-flex items-center gap-1 text-hint font-bold text-ink">
+        <Link href="/subjects" className="-mr-2 inline-flex min-h-11 items-center gap-1 px-2 text-hint font-bold text-ink lg:mr-0 lg:min-h-0 lg:px-0">
           Subjects
           <ArrowIcon className="size-3.5" />
         </Link>
@@ -192,7 +192,7 @@ function ProgressCard({ semester, progress }: { semester: number; progress: Home
               key={subject.id}
               href={`/subjects/${subject.id}`}
               aria-label={`${subject.name}: ${subject.percent}%, ${statusBand(subject.percent)}`}
-              className={`flex items-center justify-between gap-2 rounded-sm px-3 py-2.5 text-on-sub transition-transform duration-fast ease-out active:scale-96 ${subjectBg(subject.colorIndex)}`}
+              className={`flex min-h-11 items-center justify-between gap-2 rounded-sm px-3 py-2.5 text-on-sub transition-transform duration-fast ease-out active:scale-96 lg:min-h-0 ${subjectBg(subject.colorIndex)}`}
             >
               <span className="truncate text-small font-extrabold">{subject.shortName}</span>
               <span className="font-mono text-hint font-extrabold tabular-nums">{`${subject.percent}%`}</span>
@@ -212,7 +212,7 @@ function WeekCard({ items }: { items: HomeWeekItem[] }) {
     <section style={step(4)} className="stagger grid animate-fade-up gap-3 rounded-md border border-line bg-surface p-4.5">
       <div className="flex items-center justify-between gap-2.5">
         <h2 className="font-mono text-label tracking-label text-muted uppercase">Also this week</h2>
-        <Link href="/assignments" className="inline-flex items-center gap-1 text-hint font-bold text-ink">
+        <Link href="/assignments" className="-mr-2 inline-flex min-h-11 items-center gap-1 px-2 text-hint font-bold text-ink lg:mr-0 lg:min-h-0 lg:px-0">
           See all
           <ArrowIcon className="size-3.5" />
         </Link>
@@ -228,7 +228,7 @@ function WeekCard({ items }: { items: HomeWeekItem[] }) {
               <li key={item.id} className="py-2.5 first:pt-0 last:pb-0">
                 <Link
                   href={`/assignments?open=${item.id}`}
-                  className="group flex items-center gap-3"
+                  className="group flex min-h-11 items-center gap-3 lg:min-h-0"
                 >
                   <span className="grid w-11 flex-none place-items-center rounded-sm border border-line bg-app py-1.5">
                     <small className="font-mono text-mono-2xs tracking-label text-muted uppercase">
@@ -240,7 +240,7 @@ function WeekCard({ items }: { items: HomeWeekItem[] }) {
                     <span className="font-mono text-mono-2xs tracking-label text-muted uppercase">
                       {item.subjectShort}
                     </span>
-                    <span className="line-clamp-2 text-small leading-snug font-bold text-ink">{item.title}</span>
+                    <span className="line-clamp-2 text-small leading-snug font-bold break-words text-ink">{item.title}</span>
                   </span>
                   <ArrowIcon className="size-4 flex-none text-muted transition-transform duration-fast ease-out group-hover:translate-x-0.5" />
                 </Link>
@@ -260,7 +260,7 @@ function KeepWritingCard({ note, serverNow }: { note: HomeLastNote | null; serve
         <h2 className="font-mono text-label tracking-label text-muted uppercase">Keep writing</h2>
         <Link
           href="/notes/new"
-          className="inline-flex items-center gap-1 rounded-pill border border-line bg-app px-2.5 py-1 text-hint font-bold text-ink transition-transform duration-fast ease-out active:scale-95"
+          className="inline-flex min-h-11 items-center gap-1 rounded-pill border border-line bg-app px-3.5 text-hint font-bold text-ink transition-transform duration-fast ease-out active:scale-95 lg:min-h-0 lg:px-2.5 lg:py-1"
         >
           <PlusIcon className="size-3.5" />
           New

@@ -79,7 +79,7 @@ export function NotificationsPanel({
             onClick={onMarkAllRead}
             disabled={unreadCount === 0 || pending}
             aria-busy={pending}
-            className="h-8 rounded-pill border border-night-line px-3 text-hint font-bold text-on-night transition-opacity duration-fast disabled:opacity-40"
+            className="min-h-11 rounded-pill border border-night-line px-3.5 text-hint font-bold text-on-night transition-opacity duration-fast disabled:opacity-40 lg:min-h-0 lg:h-8 lg:px-3"
           >
             {pending ? "Marking…" : "Mark all read"}
           </button>
@@ -180,7 +180,7 @@ function AnnouncementBody({ item, unread }: { item: Extract<NotificationItem, { 
           href={`/api/files/${item.id}`}
           target="_blank"
           rel="noopener"
-          className="mt-1.5 inline-flex h-7 items-center gap-1.5 justify-self-start rounded-pill border border-night-line px-3 text-hint font-bold text-on-night transition-colors duration-fast hover:border-on-night focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime"
+          className="mt-1.5 inline-flex min-h-11 items-center gap-1.5 justify-self-start rounded-pill border border-night-line px-3.5 text-hint font-bold text-on-night transition-colors duration-fast hover:border-on-night focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime lg:min-h-0 lg:h-7 lg:px-3"
         >
           <span>Open PDF</span>
           <ArrowIcon className="size-3.5 flex-none -rotate-45" />

@@ -3,11 +3,16 @@ import { redirect } from "next/navigation";
 import { AppShell } from "@/components/nav/AppShell";
 import { signOut } from "@/lib/actions/auth";
 import { markAllRead } from "@/lib/actions/notifications";
+import { resolveOnboardingRedirect } from "@/lib/actions/onboardingValidation";
 import { getSessionStudent } from "@/lib/auth/session";
 import { getNotifications } from "@/lib/db/queries";
 
 async function AuthenticatedAppShell({ children }: { children: ReactNode }) {
   const student = await getSessionStudent();
+  const gateRedirect = resolveOnboardingRedirect("app", student);
+  if (gateRedirect) {
+    redirect(gateRedirect);
+  }
   if (!student) {
     redirect("/login?expired=1");
   }
@@ -17,6 +22,7 @@ async function AuthenticatedAppShell({ children }: { children: ReactNode }) {
   return (
     <AppShell
       student={{
+        studentId: student.studentId,
         firstName: student.firstName,
         fullName: student.fullName,
         divisionCode: student.divisionCode,

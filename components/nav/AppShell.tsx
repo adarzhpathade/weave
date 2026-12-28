@@ -14,6 +14,9 @@ import {
   type ReactNode,
 } from "react";
 import type { NotificationItem } from "@/lib/db/queries";
+import { syncActiveStudentBrowserSession } from "@/lib/offline/cache";
+import { OfflineBanner } from "@/components/pwa/OfflineBanner";
+import { OfflineNoteSync } from "@/components/pwa/OfflineNoteSync";
 import { MenuPanel } from "./MenuPanel";
 import { NavPill } from "./NavPill";
 import { NotificationsPanel } from "./NotificationsPanel";
@@ -122,6 +125,13 @@ export function AppShell({ student, notifications, markAllReadAction, signOutAct
     };
   }, [mode]);
 
+  // Clear cached pages from an earlier student session on the same browser.
+  useEffect(() => {
+    if (student.studentId) {
+      void syncActiveStudentBrowserSession(student.studentId);
+    }
+  }, [student.studentId]);
+
   useFocusTrap(layerRef, mode !== "closed", close);
 
   function onMarkAllRead() {
@@ -161,6 +171,9 @@ export function AppShell({ student, notifications, markAllReadAction, signOutAct
       <div inert={openAny} className="flex min-h-screen-safe flex-1 flex-col">
         {children}
       </div>
+
+      <OfflineBanner />
+      <OfflineNoteSync studentId={student.studentId} />
 
       <div ref={layerRef}>
         <div

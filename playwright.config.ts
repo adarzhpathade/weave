@@ -1,6 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
+import { assertSafeE2eTarget } from "./e2e/helpers";
 
 const PORT = 3000;
+const envBaseUrl = process.env.E2E_BASE_URL?.trim();
+const baseURL = envBaseUrl ? assertSafeE2eTarget(envBaseUrl) : `http://localhost:${PORT}`;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -9,7 +12,7 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: "list",
   use: {
-    baseURL: `http://localhost:${PORT}`,
+    baseURL,
     trace: "on-first-retry",
   },
   // Primary viewports from docs/testing.md: mobile 390×844, desktop 1440×900.
@@ -23,10 +26,12 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
     },
   ],
-  webServer: {
-    command: "npm run dev",
-    url: `http://localhost:${PORT}`,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  webServer: envBaseUrl
+    ? undefined
+    : {
+        command: "npm run dev",
+        url: `http://localhost:${PORT}`,
+        reuseExistingServer: !process.env.CI,
+        timeout: 120_000,
+      },
 });
