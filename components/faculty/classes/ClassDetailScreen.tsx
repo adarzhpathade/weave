@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { cx } from "@/components/assignments/classes";
 import { AssignmentPanel } from "@/components/faculty/assignments/AssignmentPanel";
+import { ExportCsvButton } from "@/components/faculty/export/ExportCsvButton";
 import { step } from "@/components/faculty/format";
 import type {
   ClassRosterRow,
@@ -168,12 +169,16 @@ export function ClassDetailScreen({ detail, initialTab }: ClassDetailScreenProps
           </dl>
         </header>
 
-        <div style={step(1)} className="stagger flex animate-fade-up items-center justify-between gap-3">
+        <div style={step(1)} className="stagger flex animate-fade-up flex-wrap items-center justify-between gap-3">
           <SegmentedToggle
             label="Class section"
             options={CLASS_TAB_OPTIONS}
             value={tab}
             onChange={handleTabChange}
+          />
+          <ExportCsvButton
+            target={{ kind: "class", subjectId: detail.subjectId, divisionId: detail.divisionId }}
+            label="Download marks"
           />
         </div>
 
